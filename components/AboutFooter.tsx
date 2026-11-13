@@ -9,6 +9,7 @@ import { Blog } from "./Blog";
 import { Location } from "./Location";
 import { DrawLine, Item, Reveal, Stagger } from "./Motion";
 import { Tilt } from "./Tilt";
+import { JozziCredit } from "./JozziCredit";
 import { photos, site, whatsappUrl } from "@/lib/site";
 
 export function AboutFooter() {
@@ -126,7 +127,7 @@ export function AboutFooter() {
                 {site.name} · {site.profession}
                 {site.cro ? ` · ${site.cro}` : ""} · CNPJ {site.cnpj}
               </span>
-              <span>Desenvolvido por Jozzi Creative Lab</span>
+              <JozziCredit />
             </div>
           </Item>
         </Stagger>

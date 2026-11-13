@@ -10,9 +10,9 @@ const info = [
 ];
 
 const options = [
+  { label: "Maps", href: maps.route, icon: Route, cls: "border border-brown/30 text-brown hover:border-brown hover:bg-brown hover:text-white" },
   { label: "Waze", href: maps.waze, icon: Navigation, cls: "bg-brown text-white hover:bg-wine" },
   { label: "Uber", href: maps.uber, icon: Car, cls: "bg-wine text-white hover:bg-olive" },
-  { label: "Maps", href: maps.route, icon: Route, cls: "border border-brown/30 text-brown hover:border-brown hover:bg-brown hover:text-white" },
 ];
 
 /** Como chegar ao consultório: endereço, horário e mapa. */

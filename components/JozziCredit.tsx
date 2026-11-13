@@ -1,0 +1,74 @@
+"use client";
+
+import { AnimatePresence, motion } from "framer-motion";
+import { ArrowUpRight, X } from "lucide-react";
+import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
+
+// TODO: confirmar o endereço do site e o texto institucional da Jozzi
+const JOZZI_URL = "https://jozzicreative.com.br";
+
+/** "Desenvolvido por Jozzi Creative Lab": abre um pop-up com a apresentação e o link do site. */
+export function JozziCredit() {
+  const [open, setOpen] = useState(false);
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
+
+  return (
+    <>
+      <button type="button" onClick={() => setOpen(true)} aria-haspopup="dialog" className="link-draw w-fit text-left tracking-[0.16em] uppercase transition-colors hover:text-[#E6CFA5]">
+        Desenvolvido por Jozzi Creative Lab
+      </button>
+      {mounted &&
+        createPortal(
+          <AnimatePresence>
+            {open && (
+              <motion.div
+                key="jozzi"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.3 }}
+                onClick={() => setOpen(false)}
+                className="fixed inset-0 z-[100] flex items-center justify-center bg-brown/70 p-5 backdrop-blur-sm"
+              >
+                <motion.div
+                  role="dialog"
+                  aria-modal="true"
+                  aria-labelledby="jozzi-title"
+                  initial={{ opacity: 0, y: 24, scale: 0.96 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, y: 12, scale: 0.97 }}
+                  transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+                  onClick={(e) => e.stopPropagation()}
+                  className="relative w-full max-w-md rounded-3xl bg-white p-7 text-brown shadow-2xl"
+                >
+                  <button type="button" onClick={() => setOpen(false)} aria-label="Fechar" className="absolute top-4 right-4 flex h-9 w-9 items-center justify-center rounded-full border border-brown/15 transition-colors hover:bg-brown hover:text-white">
+                    <X size={16} strokeWidth={1.5} />
+                  </button>
+                  <p className="eyebrow text-olive">Desenvolvido por</p>
+                  <h2 id="jozzi-title" className="mt-1 text-3xl leading-none tracking-tighter uppercase">
+                    Jozzi <span className="text-wine">Creative Lab</span>
+                  </h2>
+                  <p className="mt-4 text-[0.95rem] leading-relaxed">
+                    A Jozzi Creative Lab é um estúdio criativo que une estratégia, design e tecnologia para criar identidades, sites e experiências digitais com cuidado em cada detalhe, de acordo com o jeito de cada marca.
+                  </p>
+                  <a href={JOZZI_URL} target="_blank" rel="noopener noreferrer" className="btn-shine fat-sm relative mt-6 inline-flex items-center gap-2 overflow-hidden rounded-full bg-brown px-6 py-3 text-sm text-white transition-colors hover:bg-wine">
+                    <span className="relative">Visitar o site da Jozzi</span>
+                    <ArrowUpRight size={15} strokeWidth={1.75} className="relative" />
+                  </a>
+                </motion.div>
+              </motion.div>
+            )}
+          </AnimatePresence>,
+          document.body,
+        )}
+    </>
+  );
+}
