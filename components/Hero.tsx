@@ -64,7 +64,7 @@ export function Hero() {
             <div aria-hidden className="absolute inset-0 hidden translate-x-4 translate-y-4 rounded-t-[999px] border border-caramelo/50 md:block" />
             <div className="relative h-[20vh] w-full overflow-hidden rounded-sm md:h-[62vh] md:rounded-t-[999px] md:rounded-b-none">
               <Reveal className="absolute inset-0">
-                <Image src={photos.mirror} alt={`${site.name}, ${site.profession.toLowerCase()}`} fill priority sizes="(min-width: 768px) 26vw, 90vw" className="object-cover object-[58%_30%]" />
+                <Image src={photos.mirror} alt={`${site.name}, ${site.profession.toLowerCase()}`} fill priority sizes="(min-width: 768px) 26vw, 90vw" className="parallax object-cover object-[58%_30%]" />
               </Reveal>
             </div>
             <p className="eyebrow mt-[2.2vh] hidden !text-[0.56rem] md:block" style={{ textAlign: "right" }}>

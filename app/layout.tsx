@@ -57,7 +57,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="pt-BR" className={`${fallback.variable} ${serif.variable}`}>
       <head>
-        {/* Fontes oficiais da marca: IvyOra Display e Gopher (Adobe Fonts) */}
+        {/* Fontes oficiais da marca: IvyOra Display e Gopher (Adobe Fonts); a pré-conexão adianta o carregamento */}
+        <link rel="preconnect" href="https://use.typekit.net" crossOrigin="anonymous" />
+        <link rel="preconnect" href="https://p.typekit.net" crossOrigin="anonymous" />
         {/* eslint-disable-next-line @next/next/no-page-custom-font */}
         <link rel="stylesheet" href="https://use.typekit.net/fkc4jbr.css" />
       </head>

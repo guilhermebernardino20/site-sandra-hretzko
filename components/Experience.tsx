@@ -24,7 +24,7 @@ export function Experience() {
                 alt="Mesa do consultório com o mapa de anatomia facial"
                 fill
                 sizes="(min-width: 768px) 35vw, 70vw"
-                className="object-cover object-[100%_66%]"
+                className="parallax object-cover object-[100%_66%]"
               />
             </Reveal>
           </div>

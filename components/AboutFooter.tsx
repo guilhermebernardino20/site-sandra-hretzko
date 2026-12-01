@@ -20,7 +20,7 @@ export function AboutFooter() {
             <div className="relative mx-auto w-full md:max-w-md">
               <div className="relative">
                 <Reveal className="relative h-[24vh] w-full overflow-hidden rounded-sm md:h-[64vh]">
-                  <Image src={photos.desk} alt="Dra. Sandra Hretzko em seu consultório" fill sizes="(min-width: 768px) 35vw, 90vw" className="object-cover object-[18%_16%]" />
+                  <Image src={photos.desk} alt="Dra. Sandra Hretzko em seu consultório" fill sizes="(min-width: 768px) 35vw, 90vw" className="parallax object-cover object-[18%_16%]" />
                 </Reveal>
               </div>
               {/* selo de formação */}

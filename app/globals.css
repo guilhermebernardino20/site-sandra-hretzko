@@ -26,6 +26,9 @@ body {
   -webkit-font-smoothing: antialiased;
   font-synthesis: none;
   text-size-adjust: 100%;
+  text-rendering: optimizeLegibility;
+  font-kerning: normal;
+  font-variant-ligatures: common-ligatures;
   overflow: hidden;
 }
 
@@ -39,6 +42,9 @@ h1, h2, h3, .font-display {
   letter-spacing: -0.012em;
   word-spacing: 0.08em;
   text-transform: none !important;
+  text-wrap: balance; /* quebras de linha equilibradas, sem palavra sozinha */
+  hyphens: manual;
+  font-feature-settings: "kern", "liga", "dlig";
 }
 .fat, .fat-sm { font-weight: 500; }
 
@@ -56,6 +62,7 @@ article p {
   text-align: justify;
   text-justify: inter-word;
   hyphens: auto;
+  text-wrap: pretty; /* evita viúvas e órfãs */
 }
 main .eyebrow,
 article .eyebrow,
@@ -164,3 +171,21 @@ main footer p {
 /* O logotipo da navbar espera o logotipo da tela de carregamento chegar, e aparece sem fade */
 html:has(#loader) .nav-logo { opacity: 0 !important; }
 html[data-logo-landed] .nav-logo { transition-property: height !important; }
+
+/* Paralaxe suave das fotos: a imagem desliza um pouco enquanto a seção passa (CSS puro, na GPU).
+   Só onde o navegador suporta animações guiadas pelo scroll; nos demais a foto fica parada. */
+@supports (animation-timeline: view()) {
+  .parallax {
+    scale: 1.14;
+    animation: parallax-drift linear both;
+    animation-timeline: view();
+    animation-range: cover;
+  }
+  @keyframes parallax-drift {
+    from { translate: 0 -4%; }
+    to { translate: 0 4%; }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .parallax { animation: none; scale: 1; }
+}
