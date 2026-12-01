@@ -116,7 +116,7 @@ export function Procedures() {
               Indicação precisa, <span className="text-caramelo">sempre.</span>
             </h2>
           </div>
-          <p className="hidden max-w-xs text-sm md:block">
+          <p className="hidden max-w-xs text-sm xl:block">
             Prazos são médias; na avaliação você recebe uma estimativa honesta para o seu caso.
           </p>
         </Item>
@@ -219,7 +219,7 @@ export function Procedures() {
           </div>
         </Item>
 
-        <Item className="mt-[2.5vh] hidden lg:block">
+        <Item className="mt-[2.5vh] hidden xl:block">
           <Button href={whatsappUrl} variant="wine">
             Quero uma avaliação
           </Button>

@@ -21,11 +21,11 @@ export function Hero() {
   return (
     <Section id="inicio" theme="white">
       <Stagger animate={loaded ? "visible" : "hidden"} viewport={undefined} className="grid items-center gap-[2.5vh] md:grid-cols-12 md:gap-16">
-        <div className="md:col-span-7">
+        <div className="@container md:col-span-7">
           <Item>
             <p className="eyebrow mb-[2.4vh] text-caramelo">Harmonização orofacial natural</p>
           </Item>
-          <motion.h1 className="text-[clamp(2.7rem,min(13.5vw,12.5vh),8.2rem)] leading-[0.92] whitespace-nowrap">
+          <motion.h1 className="text-[clamp(2.6rem,min(15.5cqw,12.5vh),8.2rem)] leading-[0.95] whitespace-nowrap">
             <MaskLine>Realçar</MaskLine>
             <MaskLine>
               o que já é <span className="text-caramelo">seu</span>

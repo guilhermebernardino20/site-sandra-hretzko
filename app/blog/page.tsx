@@ -13,7 +13,7 @@ export default function BlogIndex() {
     <main className="mx-auto max-w-5xl px-6 py-12 md:px-12 md:py-20">
       <p className="eyebrow text-caramelo">Blog da Dra.</p>
       <h1 className="mt-3 text-[clamp(2.4rem,9vw,5rem)] leading-[1]">
-        Informação <span className="text-caramelo">com calma.</span>
+        Informação com <span className="text-caramelo">calma.</span>
       </h1>
       <div className="mt-10 grid gap-8 md:grid-cols-3">
         {posts.map((p) => (

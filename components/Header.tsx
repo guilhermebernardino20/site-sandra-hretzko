@@ -85,8 +85,8 @@ export function Header() {
   return (
     <>
       <motion.header
-        initial={{ y: -40, opacity: 0 }}
-        animate={loaded ? { y: 0, opacity: 1 } : { y: -40, opacity: 0 }}
+        initial={{ opacity: 0 }}
+        animate={{ opacity: loaded ? 1 : 0 }}
         transition={{ duration: 0.8, ease: "easeOut" }}
         className="fixed inset-x-0 top-0 z-50"
       >
@@ -113,9 +113,9 @@ export function Header() {
             {/* Centro: logotipo oficial */}
             <a href="#inicio" onClick={() => setOpen(false)} className="relative block px-3 sm:px-6" aria-label="Dra. Sandra Hretzko, início">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/brand/logo-linha-vinho.svg" alt="" className={`w-auto transition-all duration-700 ${scrolled ? "h-[0.95rem] sm:h-5 xl:h-[1.3rem]" : "h-[1.05rem] sm:h-6 xl:h-7"} ${dark ? "opacity-0" : "opacity-100"}`} />
+              <img id="nav-logo" src="/brand/logo-linha-vinho.svg" alt="" className={`nav-logo w-auto transition-all duration-700 ${scrolled ? "h-[0.95rem] sm:h-5 xl:h-[1.3rem]" : "h-[1.05rem] sm:h-6 xl:h-7"} ${dark ? "opacity-0" : "opacity-100"}`} />
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/brand/logo-linha-claro.svg" alt="" className={`absolute inset-x-3 top-1/2 -translate-y-1/2 w-auto transition-all duration-700 sm:inset-x-6 ${scrolled ? "h-[0.95rem] sm:h-5 xl:h-[1.3rem]" : "h-[1.05rem] sm:h-6 xl:h-7"} ${dark ? "opacity-100" : "opacity-0"}`} />
+              <img src="/brand/logo-linha-claro.svg" alt="" className={`nav-logo absolute inset-x-3 top-1/2 -translate-y-1/2 w-auto transition-all duration-700 sm:inset-x-6 ${scrolled ? "h-[0.95rem] sm:h-5 xl:h-[1.3rem]" : "h-[1.05rem] sm:h-6 xl:h-7"} ${dark ? "opacity-100" : "opacity-0"}`} />
             </a>
 
             {/* Direita: links, agendar e menu */}

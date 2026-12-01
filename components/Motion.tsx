@@ -4,11 +4,11 @@ import { motion, type HTMLMotionProps } from "framer-motion";
 
 const container = {
   hidden: {},
-  visible: { transition: { staggerChildren: 0.12, delayChildren: 0.05 } },
+  visible: { transition: { staggerChildren: 0.09, delayChildren: 0 } },
 };
 const item = {
-  hidden: { opacity: 0, y: 20 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.8, ease: "easeOut" as const } },
+  hidden: { opacity: 0, y: 22 },
+  visible: { opacity: 1, y: 0, transition: { duration: 1.4, ease: [0.16, 1, 0.3, 1] as const } },
 };
 
 /** Container que revela os filhos <Item> em cascata ao entrar na viewport. */
@@ -34,13 +34,13 @@ export function ItemLi(props: HTMLMotionProps<"li">) {
 
 const maskLine = {
   hidden: { y: "108%" },
-  visible: { y: "0%", transition: { duration: 0.8, ease: [0.76, 0, 0.24, 1] as const } },
+  visible: { y: "0%", transition: { duration: 1.3, ease: [0.16, 1, 0.3, 1] as const } },
 };
 
 /** Linha de título que "sobe" de dentro de uma máscara (use dentro de <Stagger>). */
 export function MaskLine({ children, className = "" }: { children: React.ReactNode; className?: string }) {
   return (
-    <span className="block overflow-hidden pt-[0.3em] pb-[0.18em] -mt-[0.3em] -mb-[0.18em]">
+    <span className="block overflow-hidden pt-[0.3em] pr-[0.12em] pb-[0.22em] -mt-[0.3em] -mr-[0.12em] -mb-[0.22em]">
       <motion.span variants={maskLine} className={`block ${className}`}>
         {children}
       </motion.span>
@@ -48,13 +48,14 @@ export function MaskLine({ children, className = "" }: { children: React.ReactNo
   );
 }
 
+// Fotos surgem por dissolução, sem recorte: só opacity e transform, para tudo parecer um bloco só
 const clip = {
-  hidden: { clipPath: "inset(100% 0% 0% 0%)" },
-  visible: { clipPath: "inset(0% 0% 0% 0%)", transition: { duration: 0.9, ease: [0.76, 0, 0.24, 1] as const } },
+  hidden: { opacity: 0 },
+  visible: { opacity: 1, transition: { duration: 1.6, ease: [0.4, 0, 0.2, 1] as const } },
 };
 const zoomOut = {
-  hidden: { scale: 1.25 },
-  visible: { scale: 1, transition: { duration: 1.4, ease: "easeOut" as const } },
+  hidden: { scale: 1.08 },
+  visible: { scale: 1, transition: { duration: 1.9, ease: [0.16, 1, 0.3, 1] as const } },
 };
 
 /** Moldura de foto: revela com clip-path e a imagem assenta com um zoom suave (use dentro de <Stagger>). */
@@ -73,7 +74,7 @@ export function DrawLine({ className = "", delay = 0 }: { className?: string; de
   return (
     <motion.span
       aria-hidden
-      variants={{ hidden: { scaleX: 0 }, visible: { scaleX: 1, transition: { duration: 1.1, delay, ease: [0.76, 0, 0.24, 1] as const } } }}
+      variants={{ hidden: { scaleX: 0 }, visible: { scaleX: 1, transition: { duration: 1.3, delay, ease: [0.16, 1, 0.3, 1] as const } } }}
       className={`block h-px origin-left ${className}`}
     />
   );

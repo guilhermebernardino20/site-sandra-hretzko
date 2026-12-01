@@ -1,110 +1,87 @@
 "use client";
 
 import { animate, motion, useMotionValue, useMotionValueEvent, useReducedMotion, useTransform } from "framer-motion";
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { LOGO_CENTER_X, LOGO_VIEWBOX, PART_VIEWBOX, logoLeft, logoRight, logoSymbol, type Glyph } from "@/lib/logo";
 
-const EASE = [0.76, 0, 0.24, 1] as const; // lenta nas pontas, rápida no meio
-const SOFT = [0.22, 1, 0.36, 1] as const; // chegada suave
-const MIN_MS = 4300; // tempo mínimo, para a animação respirar
+const MIN_MS = 3600; // tempo mínimo, para a animação respirar
 const MAX_MS = 7000; // nunca prende o visitante, mesmo com rede lenta
 
 type Part = "left" | "symbol" | "right";
-/** Início e fim (no eixo x) de cada parte, para o reflexo de luz */
-const PV = { left: [1138, 1344], symbol: [1386, 1454], right: [1512, 1736] } as const;
+const vars = (v: Record<string, string>) => v as CSSProperties;
+const flip = (g: Glyph) => `matrix(1,0,0,-1,${g.x},${g.y})`;
+const vbWidth = (vb: string) => Number(vb.split(" ")[2]);
+const aspect = (vb: string) => {
+  const [, , w, h] = vb.split(" ").map(Number);
+  return { aspectRatio: `${w} / ${h}` } as CSSProperties;
+};
 
-/** Uma letra: sai do centro (símbolo) e desliza até o seu lugar, as de dentro primeiro. */
-function Letter({ g, rank, side, spread, rise, reduce, gid }: { g: Glyph; rank: number; side: -1 | 1; spread: boolean; rise: boolean; reduce: boolean | null; gid: string }) {
-  const fromCenter = spread ? (LOGO_CENTER_X - g.x) * 0.22 : 0;
+/**
+ * Cada letra é um <svg> próprio, sobreposto aos outros, e vira uma camada da GPU.
+ * Todo o movimento é CSS em transform e opacity (ver .ld-* em globals.css): roda no
+ * compositor, sem passar pelo JavaScript, e continua fluido mesmo enquanto o site hidrata.
+ */
+function Layer({ vb, children, style, className = "" }: { vb: string; children: ReactNode; style?: CSSProperties; className?: string }) {
   return (
-    <g transform={`matrix(1,0,0,-1,${g.x},${g.y})`}>
-      <motion.path
-        d={g.d}
-        fill={`url(#${gid})`}
-        initial={{ opacity: 0, x: reduce ? 0 : fromCenter, y: rise && !reduce ? -10 * side : 0 }}
-        animate={{ opacity: 1, x: 0, y: 0 }}
-        transition={{
-          delay: reduce ? 0 : 1.15 + rank * 0.09,
-          opacity: { duration: 1.1, ease: "easeOut", delay: reduce ? 0 : 1.4 + rank * 0.09 },
-          x: { duration: 1.5, ease: SOFT, delay: reduce ? 0 : 1.15 + rank * 0.09 },
-          y: { duration: 1.2, ease: SOFT, delay: reduce ? 0 : 1.15 + rank * 0.09 },
-        }}
-      />
-    </g>
+    <svg aria-hidden viewBox={vb} className={`absolute inset-0 h-full w-full overflow-visible ${className}`} style={style}>
+      {children}
+    </svg>
   );
 }
 
-/** Símbolo dos dois S: o traço se desenha, depois se preenche e passa a respirar devagar. */
-function Symbol({ reduce, gid }: { reduce: boolean | null; gid: string }) {
+/** Símbolo dos dois S: o traço se desenha e depois se preenche. */
+function SymbolLayer({ vb }: { vb: string }) {
   return (
-    <g transform={`matrix(1,0,0,-1,${logoSymbol.x},${logoSymbol.y})`}>
-      <motion.path
-        d={logoSymbol.d}
-        fill="none"
-        stroke="currentColor"
-        strokeWidth={0.5}
-        strokeLinejoin="round"
-        initial={{ pathLength: 0, opacity: 1 }}
-        animate={{ pathLength: 1, opacity: reduce ? 0 : [1, 1, 0] }}
-        transition={{ pathLength: { delay: 0.2, duration: 1.7, ease: EASE }, opacity: { delay: 0.2, duration: 2.6, times: [0, 0.65, 1] } }}
-      />
-      <motion.path
-        d={logoSymbol.d}
-        fill={`url(#${gid})`}
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: reduce ? 0 : 1.2, duration: 1, ease: "easeOut" }}
-      />
-    </g>
+    <Layer vb={vb}>
+      <g transform={flip(logoSymbol)}>
+        <path d={logoSymbol.d} pathLength={1} className="ld-stroke" />
+        <path d={logoSymbol.d} fill="currentColor" className="ld-fill" />
+      </g>
+    </Layer>
   );
 }
 
-/** Peças do logotipo; as mesmas servem para a linha única (desktop) e para a versão empilhada (celular). */
-function Pieces({ parts, spread, reduce, gid }: { parts: Part[]; spread: boolean; reduce: boolean | null; gid: string }) {
-  const leftRanks = [...logoLeft].map((_, i) => logoLeft.length - 1 - i); // "A" final (mais perto do símbolo) entra primeiro
+/** Uma letra: desliza do símbolo até o seu lugar (desktop) ou sobe (celular). */
+function LetterLayer({ g, vb, rank, spread, side }: { g: Glyph; vb: string; rank: number; spread: boolean; side: -1 | 1 }) {
+  // deslocamento inicial em % da largura da própria camada: sai do centro, as letras de dentro primeiro
+  const from = spread ? `${(((LOGO_CENTER_X - g.x) * 0.22) / vbWidth(vb)) * 100}%` : "0%";
+  const rise = spread ? "0%" : `${40 * side}%`;
+  return (
+    <Layer vb={vb} className="ld-letter" style={vars({ "--from": from, "--rise": rise, "--d": `${1.15 + rank * 0.09}s`, "--d2": `${1.35 + rank * 0.09}s` })}>
+      <g transform={flip(g)}>
+        <path d={g.d} fill="currentColor" />
+      </g>
+    </Layer>
+  );
+}
+
+function Pieces({ parts, vb, spread }: { parts: Part[]; vb: string; spread: boolean }) {
+  const leftRank = (i: number) => logoLeft.length - 1 - i; // "A" final (mais perto do símbolo) entra primeiro
   return (
     <>
-      {parts.includes("symbol") && <Symbol reduce={reduce} gid={gid} />}
-      {parts.includes("left") && logoLeft.map((g, i) => <Letter key={`l${i}`} g={g} rank={leftRanks[i]} side={-1} spread={spread} rise={!spread} reduce={reduce} gid={gid} />)}
-      {parts.includes("right") && logoRight.map((g, i) => <Letter key={`r${i}`} g={g} rank={i} side={1} spread={spread} rise={!spread} reduce={reduce} gid={gid} />)}
+      {parts.includes("symbol") && <SymbolLayer vb={vb} />}
+      {parts.includes("left") && logoLeft.map((g, i) => <LetterLayer key={`l${i}`} g={g} vb={vb} rank={leftRank(i)} spread={spread} side={-1} />)}
+      {parts.includes("right") && logoRight.map((g, i) => <LetterLayer key={`r${i}`} g={g} vb={vb} rank={i} spread={spread} side={1} />)}
     </>
   );
 }
 
-/** Gradiente com um reflexo de luz que atravessa o logotipo depois de pronto. */
-function Shine({ id, reduce, x0, x1 }: { id: string; reduce: boolean | null; x0: number; x1: number }) {
-  const w = x1 - x0;
-  return (
-    <defs>
-      <motion.linearGradient
-        id={id}
-        gradientUnits="userSpaceOnUse"
-        y1={0}
-        y2={0}
-        initial={{ x1: x0 - w, x2: x0 }}
-        animate={reduce ? { x1: x0 - w, x2: x0 } : { x1: [x0 - w * 0.6, x1 + w * 0.2], x2: [x0 + w * 0.1, x1 + w * 0.9] }}
-        transition={{ delay: 3, duration: 2.4, ease: "easeInOut", repeat: Infinity, repeatDelay: 1.6 }}
-      >
-        <stop offset="0" stopColor="#58272C" />
-        <stop offset="0.5" stopColor="#9A6B3E" />
-        <stop offset="1" stopColor="#58272C" />
-      </motion.linearGradient>
-    </defs>
-  );
-}
-
 /**
- * Tela de carregamento da home. O símbolo dos dois S se desenha no centro, em vinho sobre marfim, e,
+ * Tela de carregamento da home. O símbolo dos dois S se desenha no centro e,
  * dele, as palavras SANDRA e HRETZKO se abrem para os lados. Ao terminar,
- * a tela se abre ao meio e revela o site. Mínimo 4,3 s, máximo 7 s; o progresso
- * acompanha as fontes e a página de verdade.
+ * o logotipo voa até a navbar e o fundo se dissolve no do site. Aparece em toda visita: mínimo 3,6 s, máximo 7 s;
+ * o progresso acompanha as fontes e a página de verdade.
+ *
+ * Desempenho: o movimento é todo CSS (compositor). O JavaScript só atualiza o número,
+ * a barra de progresso e decide a hora de sair.
  */
 export function Loader() {
   const reduce = useReducedMotion();
-  const uid = useId().replace(/:/g, "");
   const [phase, setPhase] = useState<"loading" | "exit" | "done">("loading");
   const progress = useMotionValue(0);
   const counter = useRef<HTMLSpanElement>(null);
+  const root = useRef<HTMLDivElement>(null);
+  const logo = useRef<HTMLDivElement>(null);
   const barScale = useTransform(progress, (v) => v / 100);
 
   useMotionValueEvent(progress, "change", (v) => {
@@ -112,16 +89,6 @@ export function Loader() {
   });
 
   useEffect(() => {
-    // já viu nesta sessão: não mostra de novo (o CSS já a escondeu antes da pintura)
-    if (document.documentElement.dataset.seen) {
-      // espera um instante para o Header e o Hero já estarem escutando o aviso
-      const t = setTimeout(() => {
-        document.documentElement.dataset.loaded = "true";
-        window.dispatchEvent(new Event("loader:done"));
-        setPhase("done");
-      }, 60);
-      return () => clearTimeout(t);
-    }
     const timers: ReturnType<typeof setTimeout>[] = [];
     const minWait = new Promise<void>((r) => timers.push(setTimeout(r, reduce ? 700 : MIN_MS)));
     const fonts = document.fonts?.ready ?? Promise.resolve();
@@ -145,19 +112,38 @@ export function Loader() {
     };
   }, [progress, reduce]);
 
-  // saída: o site começa a animar quando a tela já está se abrindo
+  // saída: o logotipo voa até a navbar enquanto a tela se abre; o site começa a animar no meio do voo
   useEffect(() => {
     if (phase !== "exit") return;
-    const t1 = setTimeout(() => {
-      document.documentElement.dataset.loaded = "true";
-      window.dispatchEvent(new Event("loader:done"));
-      try {
-        sessionStorage.setItem("sandra-loader", "1");
-      } catch {
-        /* navegação privada: segue sem lembrar */
+    const html = document.documentElement;
+    let flies = false;
+
+    // desktop e tablet: FLIP do logotipo até o logotipo da navbar (só transform, na GPU)
+    const el = logo.current;
+    const target = document.getElementById("nav-logo");
+    if (el && target && !reduce && window.matchMedia("(min-width: 640px)").matches) {
+      const a = el.getBoundingClientRect();
+      const b = target.getBoundingClientRect();
+      if (a.width > 0 && b.width > 0) {
+        const dx = b.left + b.width / 2 - (a.left + a.width / 2);
+        const dy = b.top + b.height / 2 - (a.top + a.height / 2);
+        el.style.transition = "transform 1.2s cubic-bezier(0.65, 0, 0.2, 1)";
+        el.style.transform = `translate3d(${dx}px, ${dy}px, 0) scale(${b.width / a.width})`;
+        root.current?.setAttribute("data-flight", "true");
+        flies = true;
       }
-    }, reduce ? 0 : 500);
-    const t2 = setTimeout(() => setPhase("done"), reduce ? 400 : 1800);
+    }
+
+    const t1 = setTimeout(() => {
+      html.dataset.loaded = "true";
+      window.dispatchEvent(new Event("loader:done"));
+    }, reduce ? 0 : 150);
+    // o logotipo da navbar aparece no instante em que o voo termina (sem fade, sem piscar)
+    const t2 = setTimeout(() => {
+      html.dataset.logoLanded = "true";
+      setPhase("done");
+      setTimeout(() => delete html.dataset.logoLanded, 150);
+    }, reduce ? 400 : flies ? 1450 : 1700);
     return () => {
       clearTimeout(t1);
       clearTimeout(t2);
@@ -165,75 +151,47 @@ export function Loader() {
   }, [phase, reduce]);
 
   if (phase === "done") return null;
-  const out = phase === "exit";
-  const half = { duration: reduce ? 0.35 : 1.1, ease: EASE, delay: out && !reduce ? 0.45 : 0 };
   const L = LOGO_VIEWBOX;
+  const wide = `${L.x} ${L.y} ${L.w} ${L.h}`;
 
   return (
-    <div id="loader" role="status" aria-live="polite" aria-label="Carregando o site da Dra. Sandra Hretzko" className="fixed inset-0 z-[200] overflow-hidden text-vinho">
+    <div id="loader" ref={root} data-phase={phase} role="status" aria-live="polite" aria-label="Carregando o site da Dra. Sandra Hretzko" className="ld-root fixed inset-0 z-[200] overflow-hidden text-vinho">
       <noscript>
         <style>{`#loader{display:none}`}</style>
       </noscript>
-      <style>{`html[data-seen] #loader{display:none}`}</style>
 
-      {/* Duas metades que se abrem ao final */}
-      <motion.div aria-hidden className="absolute inset-x-0 top-0 h-1/2 bg-marfim" animate={{ y: out ? "-101%" : "0%" }} transition={half} />
-      <motion.div aria-hidden className="absolute inset-x-0 bottom-0 h-1/2 bg-marfim" animate={{ y: out ? "101%" : "0%" }} transition={half} />
+      {/* Fundo igual ao do site: ao final só se dissolve, sem recorte, para tudo parecer um bloco só */}
+      <div aria-hidden className="ld-bg absolute inset-0 bg-marfim" />
 
       {/* Luz suave que respira */}
-      <motion.div
-        aria-hidden
-        className="absolute inset-0"
-        style={{ background: "radial-gradient(50% 42% at 50% 50%, rgba(255,255,255,0.75), transparent 72%), radial-gradient(120% 100% at 50% 50%, transparent 55%, rgba(218,212,201,0.45))" }}
-        animate={reduce ? undefined : { opacity: [0.5, 1, 0.5] }}
-        transition={{ duration: 6, ease: "easeInOut", repeat: Infinity }}
-      />
+      <div aria-hidden className="ld-glow absolute inset-0" />
 
-      <motion.div
-        className="absolute inset-0 flex flex-col items-center justify-center px-6"
-        animate={out ? { opacity: 0, scale: reduce ? 1 : 1.03 } : { opacity: 1, scale: 1 }}
-        transition={{ duration: out ? 0.5 : 0, ease: "easeIn" }}
-      >
+      <div className="ld-content absolute inset-0 flex flex-col items-center justify-center px-6">
         {/* Desktop e tablet: SANDRA  símbolo  HRETZKO numa linha só */}
-        <svg viewBox={`${L.x} ${L.y} ${L.w} ${L.h}`} role="img" aria-label="Sandra Hretzko" className="hidden h-auto w-[min(86vw,58rem)] overflow-visible sm:block">
-          <Shine id={`${uid}-d`} reduce={reduce} x0={L.x} x1={L.x + L.w} />
-          <Pieces parts={["left", "symbol", "right"]} spread reduce={reduce} gid={`${uid}-d`} />
-        </svg>
+        <div ref={logo} role="img" aria-label="Sandra Hretzko" className="relative hidden w-[min(86vw,58rem)] sm:block" style={aspect(wide)}>
+          <Pieces parts={["left", "symbol", "right"]} vb={wide} spread />
+          <span aria-hidden className="ld-shine" />
+        </div>
 
         {/* Celular: empilhado, para as letras continuarem grandes */}
         <div className="flex flex-col items-center gap-[3.5vh] sm:hidden" role="img" aria-label="Sandra Hretzko">
           {(["left", "symbol", "right"] as const).map((p) => (
-            <motion.svg
-              key={p}
-              viewBox={PART_VIEWBOX[p]}
-              aria-hidden
-              className={`h-auto overflow-visible ${p === "symbol" ? "w-[26vw]" : "w-[62vw]"}`}
-              initial={{ y: p === "left" && !reduce ? 24 : p === "right" && !reduce ? -24 : 0 }}
-              animate={{ y: 0 }}
-              transition={{ delay: reduce ? 0 : 1.15, duration: 1.6, ease: SOFT }}
-            >
-              <Shine id={`${uid}-${p}`} reduce={reduce} x0={PV[p][0]} x1={PV[p][1]} />
-              <Pieces parts={[p]} spread={false} reduce={reduce} gid={`${uid}-${p}`} />
-            </motion.svg>
+            <div key={p} className={`relative ${p === "symbol" ? "w-[26vw]" : "w-[62vw]"}`} style={aspect(PART_VIEWBOX[p])}>
+              <Pieces parts={[p]} vb={PART_VIEWBOX[p]} spread={false} />
+            </div>
           ))}
         </div>
 
         {/* Progresso discreto: filete curto e número */}
-        <motion.div
-          aria-hidden
-          className="mt-[7vh] flex flex-col items-center gap-3"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: out ? 0 : 1 }}
-          transition={{ delay: out || reduce ? 0 : 1.6, duration: out ? 0.3 : 1.2 }}
-        >
+        <div aria-hidden className="ld-meter mt-[7vh] flex flex-col items-center gap-3">
           <div className="h-px w-[min(44vw,12rem)] bg-vinho/15">
-            <motion.div className="h-full origin-left bg-vinho" style={{ scaleX: barScale }} />
+            <motion.div className="h-full origin-left bg-vinho will-change-transform" style={{ scaleX: barScale }} />
           </div>
           <span className="font-display text-[0.95rem] leading-none tracking-[0.25em] tabular-nums opacity-80">
             <span ref={counter}>00</span>
           </span>
-        </motion.div>
-      </motion.div>
+        </div>
+      </div>
     </div>
   );
 }

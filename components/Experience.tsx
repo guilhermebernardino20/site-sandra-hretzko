@@ -34,7 +34,7 @@ export function Experience() {
           <Item>
             <p className="eyebrow mb-[1.5vh] text-oliva">A experiência</p>
             <h2 className="text-[clamp(2.1rem,min(9.6vw,7.4vh),5.4rem)] leading-[0.95] tracking-tighter uppercase">
-              Como ser recebida <span className="text-oliva">em casa.</span>
+              Como ser recebida em <span className="text-oliva">casa.</span>
             </h2>
           </Item>
           <ul className="mt-[2.5vh] border-t border-caramelo/30">

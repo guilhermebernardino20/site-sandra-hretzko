@@ -40,7 +40,7 @@ export function Protocol() {
           <div>
             <p className="eyebrow mb-[1.5vh] text-caramelo">Protocolo Sandra</p>
             <h2 className="text-[clamp(2.1rem,min(9.6vw,7.4vh),5.4rem)] leading-[0.95] tracking-tighter uppercase">
-              Três técnicas, <span className="text-caramelo">um só plano.</span>
+              Três técnicas, um só <span className="text-caramelo">plano.</span>
             </h2>
           </div>
           <p className="hidden max-w-sm text-[0.9rem] leading-relaxed text-vinho/85 md:block md:text-base">
