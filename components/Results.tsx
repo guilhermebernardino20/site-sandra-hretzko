@@ -31,7 +31,7 @@ export function Results() {
           <div>
             <p className="eyebrow mb-[1.5vh] text-[#DAD4C9]">Resultados naturais</p>
             <h2 className="text-[clamp(1.9rem,min(9vw,6.5vh),4.5rem)] leading-[0.95] tracking-tighter uppercase">
-              Resultados que <span className="shimmer shimmer-gold">ninguém percebe.</span>
+              Resultados que <span className="text-areia">ninguém percebe.</span>
             </h2>
           </div>
           <p className="max-w-xs text-[0.85rem] leading-snug text-marfim/85 md:text-base">Quem vê, nota você, não o procedimento.</p>

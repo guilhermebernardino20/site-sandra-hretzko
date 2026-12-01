@@ -55,8 +55,10 @@ export const viewport: Viewport = { themeColor: "#F4F1EE", width: "device-width"
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="pt-BR" className={`${fallback.variable} ${serif.variable}`}>
+    <html lang="pt-BR" className={`${fallback.variable} ${serif.variable}`} suppressHydrationWarning>
       <head>
+        {/* Quem já viu a tela de carregamento nesta sessão não a vê de novo */}
+        <script dangerouslySetInnerHTML={{ __html: "try{if(sessionStorage.getItem('sandra-loader'))document.documentElement.dataset.seen='1'}catch(e){}" }} />
         {/* Fontes oficiais da marca: IvyOra Display e Gopher (Adobe Fonts) */}
         {/* eslint-disable-next-line @next/next/no-page-custom-font */}
         <link rel="stylesheet" href="https://use.typekit.net/fkc4jbr.css" />

@@ -46,7 +46,7 @@ export function BeforeAfter({ data, className = "" }: { data: Case; className?: 
         if (e.key === "ArrowLeft") setPos((p) => Math.max(0, p - 5));
         if (e.key === "ArrowRight") setPos((p) => Math.min(100, p + 5));
       }}
-      className={`relative cursor-ew-resize touch-pan-y overflow-hidden rounded-[1.5rem] bg-vinho/10 select-none ${className}`}
+      className={`relative cursor-ew-resize touch-pan-y overflow-hidden rounded-sm bg-vinho/10 select-none ${className}`}
     >
       {/* DEPOIS (fundo) */}
       <Side label="Depois" src={real ? data.after : undefined} tone="after" />

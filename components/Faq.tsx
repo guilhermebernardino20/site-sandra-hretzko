@@ -39,34 +39,34 @@ const faqs = [
 export function Faq() {
   const [open, setOpen] = useState<number | null>(0);
   return (
-    <Section id="duvidas" theme="olive">
+    <Section id="duvidas" theme="white">
       <Stagger className="grid gap-[3vh] md:grid-cols-12 md:gap-14">
         <Item className="md:col-span-5">
-          <p className="eyebrow mb-[1.5vh] text-[#DAD4C9]">Dúvidas frequentes</p>
+          <p className="eyebrow mb-[1.5vh] text-caramelo">Dúvidas frequentes</p>
           <h2 className="text-[clamp(1.9rem,min(9vw,6.5vh),4.5rem)] leading-[0.95] tracking-tighter uppercase">
-            O que mais <span className="shimmer shimmer-gold">perguntam.</span>
+            O que mais <span className="text-caramelo">perguntam.</span>
           </h2>
           <div className="mt-[3vh] hidden md:block">
-            <Button href={waLink("Olá, Dra. Sandra! Tenho uma dúvida antes de agendar.")} variant="light">
+            <Button href={waLink("Olá, Dra. Sandra! Tenho uma dúvida antes de agendar.")} variant="brown">
               Tirar uma dúvida
             </Button>
           </div>
         </Item>
 
         <Item className="md:col-span-7">
-          <ul className="border-b border-marfim/30">
+          <ul className="border-b border-vinho/30">
             {faqs.map((f, i) => {
               const isOpen = open === i;
               return (
-                <li key={f.q} className="border-t border-marfim/30">
+                <li key={f.q} className="border-t border-vinho/30">
                   <button
                     type="button"
                     aria-expanded={isOpen}
                     onClick={() => setOpen(isOpen ? null : i)}
-                    className="fat-sm flex w-full items-center justify-between gap-4 py-[1.6vh] text-left transition-all duration-300 hover:pl-2 hover:text-[#DAD4C9] text-[0.95rem] md:py-5 md:text-xl"
+                    className="fat-sm flex w-full items-center justify-between gap-4 py-[1.6vh] text-left transition-all duration-300 hover:pl-2 hover:text-caramelo text-[0.95rem] md:py-5 md:text-xl"
                   >
                     {f.q}
-                    <motion.span animate={{ rotate: isOpen ? 45 : 0 }} transition={{ duration: 0.4 }} className="shrink-0 text-[#DAD4C9]">
+                    <motion.span animate={{ rotate: isOpen ? 45 : 0 }} transition={{ duration: 0.4 }} className="shrink-0 text-caramelo">
                       <Plus size={20} strokeWidth={1.5} />
                     </motion.span>
                   </button>

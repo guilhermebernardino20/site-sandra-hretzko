@@ -1,5 +1,5 @@
+import { Loader } from "@/components/Loader";
 import { Header } from "@/components/Header";
-import { Cursor } from "@/components/Cursor";
 import { FloatingCTA } from "@/components/FloatingCTA";
 import { Hero } from "@/components/Hero";
 import { Philosophy } from "@/components/Philosophy";
@@ -13,9 +13,9 @@ import { AboutFooter } from "@/components/AboutFooter";
 export default function Home() {
   return (
     <>
+      <Loader />
       <Header />
       <FloatingCTA />
-      <Cursor />
       <main id="conteudo" className="h-screen h-dvh snap-y snap-mandatory overflow-y-scroll scroll-smooth">
         <Hero />
         <Philosophy />

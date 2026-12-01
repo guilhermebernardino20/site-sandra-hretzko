@@ -34,13 +34,12 @@ export default async function PostPage({ params }: Props) {
 
       {/* Capa */}
       <section className="relative overflow-hidden bg-vinho text-marfim">
-        <div aria-hidden className="absolute -top-24 -right-24 h-72 w-72 rounded-full bg-caramelo/60 blur-3xl" />
         <div className="relative mx-auto max-w-5xl px-6 pt-10 pb-28 md:pt-16 md:pb-40">
-          <Link href="/blog" className="fat-sm flex w-fit items-center gap-2 text-xs tracking-widest text-[#DAD4C9] uppercase">
+          <Link href="/blog" className="fat-sm flex w-fit items-center gap-2 text-xs tracking-widest text-areia uppercase">
             <ArrowLeft size={14} strokeWidth={1.5} /> Todos os artigos
           </Link>
-          <p className="eyebrow mt-8 block w-fit rounded-full border border-[#DAD4C9]/40 px-3 py-1 text-[#DAD4C9]">{post.category}</p>
-          <h1 className="mt-5 text-[clamp(2rem,8.5vw,3.6rem)] leading-[1] tracking-tighter">{post.title}</h1>
+          <p className="eyebrow mt-8 block w-fit text-areia">{post.category}</p>
+          <h1 className="mt-5 text-[clamp(2.2rem,8.5vw,4rem)] leading-[1.02]">{post.title}</h1>
           <p className="mt-5 max-w-xl text-base leading-snug text-marfim/75 md:text-lg">{post.excerpt}</p>
           <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs tracking-wide text-marfim/70 uppercase">
             <span className="flex items-center gap-3">
@@ -90,15 +89,15 @@ export default async function PostPage({ params }: Props) {
             );
           })}
 
-          <p className="mt-12 rounded-2xl bg-oliva/10 p-4 text-xs leading-snug text-vinho/80">
+          <p className="mt-12 rounded-sm bg-oliva/10 p-4 text-xs leading-snug text-vinho/80">
             Conteúdo informativo. Não substitui avaliação profissional individual; a indicação de qualquer procedimento depende de consulta.
           </p>
         </div>
 
         {/* CTA */}
-        <div className="relative mt-14 overflow-hidden rounded-3xl bg-caramelo p-7 text-marfim md:p-10">
+        <div className="relative mt-14 overflow-hidden rounded-sm bg-caramelo p-7 text-marfim md:p-10">
           <div aria-hidden className="absolute -right-10 -bottom-10 h-40 w-40 rounded-full bg-[#DAD4C9]/15" />
-          <p className="eyebrow text-[#DAD4C9]">Próximo passo</p>
+          <p className="eyebrow text-areia">Próximo passo</p>
           <h2 className="mt-2 max-w-md text-2xl leading-tight tracking-tight md:text-3xl">Quer conversar sobre o seu caso?</h2>
           <a
             href={waLink(`Olá, Dra. Sandra! Li o artigo "${post.title}" e gostaria de agendar uma avaliação.`)}

@@ -113,7 +113,7 @@ export function Procedures() {
           <div>
             <p className="eyebrow mb-[1.5vh] text-oliva">Procedimentos</p>
             <h2 className="text-[clamp(1.9rem,min(9vw,6.5vh),4.5rem)] leading-[0.95] tracking-tighter uppercase">
-              Indicação precisa, <span className="shimmer shimmer-wine">sempre.</span>
+              Indicação precisa, <span className="text-caramelo">sempre.</span>
             </h2>
           </div>
           <p className="hidden max-w-xs text-sm md:block">
@@ -150,7 +150,7 @@ export function Procedures() {
           {/* Detalhe */}
           <div className="min-w-0 md:col-span-8">
             {/* Todos os painéis ocupam a mesma célula: o cartão tem sempre a altura do maior */}
-            <div role="presentation" className="relative grid overflow-hidden rounded-3xl bg-oliva p-3.5 text-marfim md:p-6">
+            <div role="presentation" className="relative grid overflow-hidden rounded-sm border border-vinho/10 bg-areia/70 p-3 text-vinho md:p-6">
               {procedures.map((p, k) => {
                 const on = k === i;
                 return (
@@ -162,17 +162,17 @@ export function Procedures() {
                   >
                     <div className="flex gap-3 md:gap-6">
                     {/* foto padronizada em preto e branco (desktop) */}
-                    <div className="relative order-last hidden w-[13rem] shrink-0 overflow-hidden rounded-2xl md:block">
-                      <Image src={p.photo[0]} alt="" fill sizes="220px" style={{ objectPosition: p.photo[1] }} className={`object-cover ${on ? "kenburns" : ""}`} />
-                      <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-oliva/70 via-transparent to-transparent" />
+                    <div className="relative order-last hidden w-[13rem] shrink-0 overflow-hidden rounded-sm md:block">
+                      <Image src={p.photo[0]} alt="" fill sizes="220px" style={{ objectPosition: p.photo[1] }} className="object-cover" />
+                      <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-vinho/60 via-transparent to-transparent" />
                       <span aria-hidden className="fat absolute bottom-3 left-4 text-5xl leading-none text-marfim/90">0{k + 1}</span>
                     </div>
                     <div className="min-w-0 flex-1">
                     {/* miniatura no celular, ao lado do título */}
-                    <div className="float-right mb-1 ml-3 h-[4.6rem] w-[3.6rem] overflow-hidden rounded-xl md:hidden">
+                    <div className="float-right mb-1 ml-3 h-[4.6rem] w-[3.6rem] overflow-hidden rounded-sm md:hidden">
                       <Image src={p.photo[0]} alt="" width={120} height={150} style={{ objectPosition: p.photo[1] }} className="h-full w-full object-cover" />
                     </div>
-                    <p className="eyebrow text-[#DAD4C9]">{p.full}</p>
+                    <p className="eyebrow text-caramelo">{p.full}</p>
                     <h3 className="mt-1 max-w-md text-[0.98rem] leading-tight tracking-tight md:mt-1.5 md:text-[1.45rem]">{p.lead}</h3>
 
                     <dl className="mt-2 space-y-1.5 text-[0.78rem] leading-snug md:mt-3 md:grid md:grid-cols-2 md:gap-x-5 md:gap-y-2.5 md:space-y-0 md:text-[0.8rem]">
@@ -184,19 +184,19 @@ export function Procedures() {
                         const I = Icon as typeof Clock;
                         return (
                           <div key={label as string} className="flex gap-2.5">
-                            <I size={14} strokeWidth={1.5} className="mt-0.5 shrink-0 text-[#DAD4C9]" />
+                            <I size={14} strokeWidth={1.5} className="mt-0.5 shrink-0 text-caramelo" />
                             <div>
-                              <dt className="eyebrow fat-sm !text-[0.55rem] text-[#DAD4C9]">{label as string}</dt>
-                              <dd className="text-marfim/90">{v as string}</dd>
+                              <dt className="eyebrow fat-sm !text-[0.55rem] text-caramelo">{label as string}</dt>
+                              <dd className="text-vinho/90">{v as string}</dd>
                             </div>
                           </div>
                         );
                       })}
                       <div className="hidden gap-2.5 md:flex">
-                        <Check size={14} strokeWidth={1.5} className="mt-0.5 shrink-0 text-[#DAD4C9]" />
+                        <Check size={14} strokeWidth={1.5} className="mt-0.5 shrink-0 text-caramelo" />
                         <div>
-                          <dt className="eyebrow fat-sm !text-[0.55rem] text-[#DAD4C9]">O que proporciona</dt>
-                          <dd className="text-marfim/90">{p.gives.join(" · ")}</dd>
+                          <dt className="eyebrow fat-sm !text-[0.55rem] text-caramelo">O que proporciona</dt>
+                          <dd className="text-vinho/90">{p.gives.join(" · ")}</dd>
                         </div>
                       </div>
                     </dl>
@@ -206,7 +206,7 @@ export function Procedures() {
                       target="_blank"
                       rel="noopener noreferrer"
                       tabIndex={on ? 0 : -1}
-                      className="fat-sm link-draw mt-3 inline-flex items-center gap-2 text-sm text-[#DAD4C9] md:mt-3"
+                      className="fat-sm link-draw mt-3 inline-flex items-center gap-2 text-sm text-caramelo md:mt-3"
                     >
                       Perguntar sobre {p.name.toLowerCase()} →
                     </a>

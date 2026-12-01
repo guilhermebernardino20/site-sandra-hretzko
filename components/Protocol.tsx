@@ -34,16 +34,16 @@ const stages = [
 /** Protocolo Sandra: bioestimulador, fios e plasma combinados em um plano individual. */
 export function Protocol() {
   return (
-    <Section id="protocolo" theme="brown">
+    <Section id="protocolo" theme="sand">
       <Stagger>
         <Item className="flex flex-col justify-between gap-3 md:flex-row md:items-end">
           <div>
-            <p className="eyebrow mb-[1.5vh] text-[#DAD4C9]">Protocolo Sandra</p>
+            <p className="eyebrow mb-[1.5vh] text-caramelo">Protocolo Sandra</p>
             <h2 className="text-[clamp(1.9rem,min(9vw,6.5vh),4.5rem)] leading-[0.95] tracking-tighter uppercase">
-              Três técnicas, <span className="shimmer shimmer-gold">um só plano.</span>
+              Três técnicas, <span className="text-caramelo">um só plano.</span>
             </h2>
           </div>
-          <p className="hidden max-w-sm text-[0.9rem] leading-relaxed text-marfim/85 md:block md:text-base">
+          <p className="hidden max-w-sm text-[0.9rem] leading-relaxed text-vinho/85 md:block md:text-base">
             Pensado para quem quer envelhecer bem: firmeza, sustentação e qualidade da pele trabalhadas juntas, em etapas planejadas para o seu rosto.
           </p>
         </Item>
@@ -52,24 +52,23 @@ export function Protocol() {
           {stages.map((s) => (
             <ItemLi
               key={s.title}
-              className="group relative flex gap-4 rounded-2xl border border-marfim/15 bg-marfim/5 p-3 transition-all duration-500 hover:-translate-y-1.5 hover:border-[#DAD4C9]/60 hover:bg-marfim/10 md:block md:p-6"
+              className="group relative flex gap-4 border-t border-vinho/25 bg-transparent py-3 transition-colors duration-500 hover:border-caramelo md:block md:p-6"
             >
-              <span className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#DAD4C9] text-vinho transition-transform duration-500 group-hover:rotate-[360deg] md:h-14 md:w-14">
-                <span aria-hidden className="pulse-ring absolute inset-0 rounded-full text-[#DAD4C9]" />
+              <span className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-caramelo/60 text-caramelo transition-transform duration-500 group-hover:rotate-[360deg] md:h-14 md:w-14">
                 <s.icon size={22} strokeWidth={1.5} />
               </span>
               <div className="md:mt-4">
-                <p className="eyebrow !text-[0.5rem] text-[#DAD4C9]">{s.tag}</p>
+                <p className="eyebrow !text-[0.5rem] text-caramelo">{s.tag}</p>
                 <h3 className="mt-0.5 text-[1.15rem] leading-tight tracking-tight uppercase md:text-2xl">{s.title}</h3>
-                <p className="mt-1 text-[0.76rem] leading-snug text-marfim/85 md:mt-3 md:text-sm md:leading-relaxed">{s.text}</p>
-                <p className="eyebrow mt-2 hidden !text-[0.52rem] text-[#DAD4C9] md:mt-4 md:block">{s.note}</p>
+                <p className="mt-1 text-[0.76rem] leading-snug text-vinho/85 md:mt-3 md:text-sm md:leading-relaxed">{s.text}</p>
+                <p className="eyebrow mt-2 hidden !text-[0.52rem] text-caramelo md:mt-4 md:block">{s.note}</p>
               </div>
             </ItemLi>
           ))}
         </ol>
 
         <Item className="mt-[3vh] hidden md:block">
-          <Button href={waLink("Olá, Dra. Sandra! Gostaria de saber mais sobre o Protocolo Sandra.")} variant="light">
+          <Button href={waLink("Olá, Dra. Sandra! Gostaria de saber mais sobre o Protocolo Sandra.")} variant="brown">
             Conhecer o protocolo
           </Button>
         </Item>
