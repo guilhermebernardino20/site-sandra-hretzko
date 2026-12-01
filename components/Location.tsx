@@ -23,7 +23,7 @@ export function Location() {
         <div className="md:col-span-4">
           <Item>
             <p className="eyebrow mb-[1.5vh] text-oliva">Como chegar</p>
-            <h2 className="text-[clamp(1.9rem,min(9vw,6.5vh),4.5rem)] leading-[0.95] tracking-tighter uppercase">
+            <h2 className="text-[clamp(2.1rem,min(9.6vw,7.4vh),5.4rem)] leading-[0.95] tracking-tighter uppercase">
               Venha nos <span className="text-caramelo">visitar.</span>
             </h2>
           </Item>

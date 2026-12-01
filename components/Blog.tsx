@@ -14,7 +14,7 @@ export function Blog() {
         <Item className="flex items-end justify-between gap-4">
           <div>
             <p className="eyebrow mb-[1.5vh] text-caramelo">Blog da Dra.</p>
-            <h2 className="text-[clamp(1.9rem,min(9vw,6.5vh),4.5rem)] leading-[0.95] tracking-tighter uppercase">
+            <h2 className="text-[clamp(2.1rem,min(9.6vw,7.4vh),5.4rem)] leading-[0.95] tracking-tighter uppercase">
               Informação <span className="text-caramelo">com calma.</span>
             </h2>
           </div>

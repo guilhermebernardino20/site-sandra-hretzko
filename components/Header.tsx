@@ -207,13 +207,13 @@ export function Header() {
         )}
       </AnimatePresence>
 
-      {/* Pontos laterais (desktop largo) */}
-      <nav aria-label="Seções" className="fixed top-1/2 right-4 z-40 hidden -translate-y-1/2 flex-col gap-3 xl:flex">
+      {/* Índice lateral (desktop largo): fios finos, o da seção atual se alonga */}
+      <nav aria-label="Seções" className="fixed top-1/2 right-5 z-40 hidden -translate-y-1/2 flex-col items-end gap-2.5 xl:flex">
         {sectionIds.map((id) => (
-          <a key={id} href={`#${id}`} aria-label={id} className="group flex h-3 w-3 items-center justify-center">
+          <a key={id} href={`#${id}`} aria-label={id} className="group flex h-3 items-center justify-end">
             <span
-              className={`block rounded-full transition-all duration-500 ${
-                active === id ? "h-3 w-3 bg-caramelo" : "h-1.5 w-1.5 bg-vinho/40 group-hover:bg-caramelo"
+              className={`block h-px transition-all duration-500 ${
+                active === id ? (dark ? "w-7 bg-marfim" : "w-7 bg-caramelo") : dark ? "w-3 bg-marfim/35 group-hover:w-5 group-hover:bg-marfim" : "w-3 bg-vinho/30 group-hover:w-5 group-hover:bg-caramelo"
               }`}
             />
           </a>

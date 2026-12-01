@@ -34,7 +34,7 @@ export function AboutFooter() {
           <div className="md:col-span-7">
             <Item>
               <p className="eyebrow mb-[1.5vh] text-oliva">Sobre a Dra. Sandra</p>
-              <h2 className="text-[clamp(1.9rem,min(9vw,6.5vh),5rem)] leading-[0.95] tracking-tighter uppercase">
+              <h2 className="text-[clamp(2.1rem,min(9.6vw,7.4vh),5.4rem)] leading-[0.95] tracking-tighter uppercase">
                 Ciência com <span className="text-caramelo">propósito.</span>
               </h2>
               <p className="mt-[2.5vh] text-[0.92rem] leading-relaxed text-vinho md:text-lg">

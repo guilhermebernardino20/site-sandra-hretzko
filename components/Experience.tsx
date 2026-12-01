@@ -33,7 +33,7 @@ export function Experience() {
         <div className="md:col-span-6">
           <Item>
             <p className="eyebrow mb-[1.5vh] text-oliva">A experiência</p>
-            <h2 className="text-[clamp(1.9rem,min(9vw,6.5vh),4.5rem)] leading-[0.95] tracking-tighter uppercase">
+            <h2 className="text-[clamp(2.1rem,min(9.6vw,7.4vh),5.4rem)] leading-[0.95] tracking-tighter uppercase">
               Como ser recebida <span className="text-oliva">em casa.</span>
             </h2>
           </Item>
