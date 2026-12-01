@@ -111,7 +111,7 @@ export function Procedures() {
       <Stagger>
         <Item className="flex flex-col justify-between gap-3 md:flex-row md:items-end">
           <div>
-            <p className="eyebrow mb-[1.5vh] text-olive">Procedimentos</p>
+            <p className="eyebrow mb-[1.5vh] text-oliva">Procedimentos</p>
             <h2 className="text-[clamp(1.9rem,min(9vw,6.5vh),4.5rem)] leading-[0.95] tracking-tighter uppercase">
               Indicação precisa, <span className="shimmer shimmer-wine">sempre.</span>
             </h2>
@@ -134,13 +134,13 @@ export function Procedures() {
                     role="tab"
                     aria-selected={on}
                     onClick={() => setI(k)}
-                    className={`group group relative flex h-9 w-[10.75rem] shrink-0 snap-start items-center justify-center gap-2 rounded-full border px-3 text-left whitespace-nowrap transition-all duration-500 md:h-auto md:w-auto md:justify-start md:gap-3 md:rounded-none md:border-0 md:border-b md:border-wine/25 md:px-0 md:py-[1.05vh] ${
-                      on ? "border-wine bg-wine text-white md:bg-transparent md:text-wine" : "border-brown/20 hover:border-wine md:hover:pl-2"
+                    className={`group group relative flex h-9 w-[10.75rem] shrink-0 snap-start items-center justify-center gap-2 rounded-full border px-3 text-left whitespace-nowrap transition-all duration-500 md:h-auto md:w-auto md:justify-start md:gap-3 md:rounded-none md:border-0 md:border-b md:border-caramelo/25 md:px-0 md:py-[1.05vh] ${
+                      on ? "border-caramelo bg-caramelo text-marfim md:bg-transparent md:text-caramelo" : "border-vinho/20 hover:border-caramelo md:hover:pl-2"
                     }`}
                   >
-                    <span className={`eyebrow !text-[0.6rem] ${on ? "text-white md:text-wine" : "text-olive"}`}>0{k + 1}</span>
+                    <span className={`eyebrow !text-[0.6rem] ${on ? "text-marfim md:text-caramelo" : "text-oliva"}`}>0{k + 1}</span>
                     <span className="fat-sm text-[0.8rem] tracking-tight md:text-lg">{x.name}</span>
-                    {on && <span aria-hidden className="ml-auto hidden h-px w-8 bg-wine md:block" />}
+                    {on && <span aria-hidden className="ml-auto hidden h-px w-8 bg-caramelo md:block" />}
                   </button>
                 );
               })}
@@ -150,7 +150,7 @@ export function Procedures() {
           {/* Detalhe */}
           <div className="min-w-0 md:col-span-8">
             {/* Todos os painéis ocupam a mesma célula: o cartão tem sempre a altura do maior */}
-            <div role="presentation" className="relative grid overflow-hidden rounded-3xl bg-olive p-3.5 text-white md:p-6">
+            <div role="presentation" className="relative grid overflow-hidden rounded-3xl bg-oliva p-3.5 text-marfim md:p-6">
               {procedures.map((p, k) => {
                 const on = k === i;
                 return (
@@ -164,15 +164,15 @@ export function Procedures() {
                     {/* foto padronizada em preto e branco (desktop) */}
                     <div className="relative order-last hidden w-[13rem] shrink-0 overflow-hidden rounded-2xl md:block">
                       <Image src={p.photo[0]} alt="" fill sizes="220px" style={{ objectPosition: p.photo[1] }} className={`object-cover ${on ? "kenburns" : ""}`} />
-                      <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-olive/70 via-transparent to-transparent" />
-                      <span aria-hidden className="fat absolute bottom-3 left-4 text-5xl leading-none text-white/90">0{k + 1}</span>
+                      <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-oliva/70 via-transparent to-transparent" />
+                      <span aria-hidden className="fat absolute bottom-3 left-4 text-5xl leading-none text-marfim/90">0{k + 1}</span>
                     </div>
                     <div className="min-w-0 flex-1">
                     {/* miniatura no celular, ao lado do título */}
                     <div className="float-right mb-1 ml-3 h-[4.6rem] w-[3.6rem] overflow-hidden rounded-xl md:hidden">
                       <Image src={p.photo[0]} alt="" width={120} height={150} style={{ objectPosition: p.photo[1] }} className="h-full w-full object-cover" />
                     </div>
-                    <p className="eyebrow text-[#E6CFA5]">{p.full}</p>
+                    <p className="eyebrow text-[#DAD4C9]">{p.full}</p>
                     <h3 className="mt-1 max-w-md text-[0.98rem] leading-tight tracking-tight md:mt-1.5 md:text-[1.45rem]">{p.lead}</h3>
 
                     <dl className="mt-2 space-y-1.5 text-[0.78rem] leading-snug md:mt-3 md:grid md:grid-cols-2 md:gap-x-5 md:gap-y-2.5 md:space-y-0 md:text-[0.8rem]">
@@ -184,19 +184,19 @@ export function Procedures() {
                         const I = Icon as typeof Clock;
                         return (
                           <div key={label as string} className="flex gap-2.5">
-                            <I size={14} strokeWidth={1.5} className="mt-0.5 shrink-0 text-[#E6CFA5]" />
+                            <I size={14} strokeWidth={1.5} className="mt-0.5 shrink-0 text-[#DAD4C9]" />
                             <div>
-                              <dt className="eyebrow fat-sm !text-[0.55rem] text-[#E6CFA5]">{label as string}</dt>
-                              <dd className="text-white/90">{v as string}</dd>
+                              <dt className="eyebrow fat-sm !text-[0.55rem] text-[#DAD4C9]">{label as string}</dt>
+                              <dd className="text-marfim/90">{v as string}</dd>
                             </div>
                           </div>
                         );
                       })}
                       <div className="hidden gap-2.5 md:flex">
-                        <Check size={14} strokeWidth={1.5} className="mt-0.5 shrink-0 text-[#E6CFA5]" />
+                        <Check size={14} strokeWidth={1.5} className="mt-0.5 shrink-0 text-[#DAD4C9]" />
                         <div>
-                          <dt className="eyebrow fat-sm !text-[0.55rem] text-[#E6CFA5]">O que proporciona</dt>
-                          <dd className="text-white/90">{p.gives.join(" · ")}</dd>
+                          <dt className="eyebrow fat-sm !text-[0.55rem] text-[#DAD4C9]">O que proporciona</dt>
+                          <dd className="text-marfim/90">{p.gives.join(" · ")}</dd>
                         </div>
                       </div>
                     </dl>
@@ -206,7 +206,7 @@ export function Procedures() {
                       target="_blank"
                       rel="noopener noreferrer"
                       tabIndex={on ? 0 : -1}
-                      className="fat-sm link-draw mt-3 inline-flex items-center gap-2 text-sm text-[#E6CFA5] md:mt-3"
+                      className="fat-sm link-draw mt-3 inline-flex items-center gap-2 text-sm text-[#DAD4C9] md:mt-3"
                     >
                       Perguntar sobre {p.name.toLowerCase()} →
                     </a>

@@ -22,7 +22,7 @@ export function JozziCredit() {
 
   return (
     <>
-      <button type="button" onClick={() => setOpen(true)} aria-haspopup="dialog" className="link-draw w-fit text-left tracking-[0.16em] uppercase transition-colors hover:text-[#E6CFA5]">
+      <button type="button" onClick={() => setOpen(true)} aria-haspopup="dialog" className="link-draw w-fit text-left tracking-[0.16em] uppercase transition-colors hover:text-[#DAD4C9]">
         Desenvolvido por Jozzi Creative Lab
       </button>
       {mounted &&
@@ -36,7 +36,7 @@ export function JozziCredit() {
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.3 }}
                 onClick={() => setOpen(false)}
-                className="fixed inset-0 z-[100] flex items-center justify-center bg-brown/70 p-5 backdrop-blur-sm"
+                className="fixed inset-0 z-[100] flex items-center justify-center bg-vinho/70 p-5 backdrop-blur-sm"
               >
                 <motion.div
                   role="dialog"
@@ -47,19 +47,19 @@ export function JozziCredit() {
                   exit={{ opacity: 0, y: 12, scale: 0.97 }}
                   transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
                   onClick={(e) => e.stopPropagation()}
-                  className="relative w-full max-w-md rounded-3xl bg-white p-7 text-brown shadow-2xl"
+                  className="relative w-full max-w-xl rounded-3xl bg-marfim p-7 md:p-10 text-vinho shadow-2xl"
                 >
-                  <button type="button" onClick={() => setOpen(false)} aria-label="Fechar" className="absolute top-4 right-4 flex h-9 w-9 items-center justify-center rounded-full border border-brown/15 transition-colors hover:bg-brown hover:text-white">
+                  <button type="button" onClick={() => setOpen(false)} aria-label="Fechar" className="absolute top-4 right-4 flex h-9 w-9 items-center justify-center rounded-full border border-vinho/15 transition-colors hover:bg-vinho hover:text-marfim">
                     <X size={16} strokeWidth={1.5} />
                   </button>
-                  <p className="eyebrow text-olive">Desenvolvido por</p>
-                  <h2 id="jozzi-title" className="mt-1 text-3xl leading-none tracking-tighter uppercase">
-                    Jozzi <span className="text-wine">Creative Lab</span>
-                  </h2>
+                  <p className="eyebrow text-oliva">Desenvolvido por</p>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src="/jozzi-logo.svg" alt="Jozzi Creative Lab" className="mt-5 mb-1 h-auto w-full" />
+                  <h2 id="jozzi-title" className="sr-only">Jozzi Creative Lab</h2>
                   <p className="mt-4 text-[0.95rem] leading-relaxed">
                     A Jozzi Creative Lab é um estúdio criativo que une estratégia, design e tecnologia para criar identidades, sites e experiências digitais com cuidado em cada detalhe, de acordo com o jeito de cada marca.
                   </p>
-                  <a href={JOZZI_URL} target="_blank" rel="noopener noreferrer" className="btn-shine fat-sm relative mt-6 inline-flex items-center gap-2 overflow-hidden rounded-full bg-brown px-6 py-3 text-sm text-white transition-colors hover:bg-wine">
+                  <a href={JOZZI_URL} target="_blank" rel="noopener noreferrer" className="btn-shine fat-sm relative mt-6 inline-flex items-center gap-2 overflow-hidden rounded-full bg-vinho px-6 py-3 text-sm text-marfim transition-colors hover:bg-caramelo">
                     <span className="relative">Visitar o site da Jozzi</span>
                     <ArrowUpRight size={15} strokeWidth={1.75} className="relative" />
                   </a>

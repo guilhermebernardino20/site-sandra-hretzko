@@ -46,7 +46,7 @@ export function BeforeAfter({ data, className = "" }: { data: Case; className?: 
         if (e.key === "ArrowLeft") setPos((p) => Math.max(0, p - 5));
         if (e.key === "ArrowRight") setPos((p) => Math.min(100, p + 5));
       }}
-      className={`relative cursor-ew-resize touch-pan-y overflow-hidden rounded-[1.5rem] bg-brown/10 select-none ${className}`}
+      className={`relative cursor-ew-resize touch-pan-y overflow-hidden rounded-[1.5rem] bg-vinho/10 select-none ${className}`}
     >
       {/* DEPOIS (fundo) */}
       <Side label="Depois" src={real ? data.after : undefined} tone="after" />
@@ -55,13 +55,13 @@ export function BeforeAfter({ data, className = "" }: { data: Case; className?: 
         <Side label="Antes" src={real ? data.before : undefined} tone="before" />
       </div>
       {/* divisor */}
-      <div aria-hidden className="pointer-events-none absolute inset-y-0 w-px bg-white shadow-[0_0_12px_rgba(0,0,0,0.35)]" style={{ left: `${pos}%` }}>
-        <span className="absolute top-1/2 left-1/2 flex h-9 w-9 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-white text-[0.7rem] text-wine shadow-lg">
+      <div aria-hidden className="pointer-events-none absolute inset-y-0 w-px bg-marfim shadow-[0_0_12px_rgba(0,0,0,0.35)]" style={{ left: `${pos}%` }}>
+        <span className="absolute top-1/2 left-1/2 flex h-9 w-9 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-marfim text-[0.7rem] text-caramelo shadow-lg">
           ◂ ▸
         </span>
       </div>
       {data.placeholder && (
-        <span className="eyebrow absolute top-3 left-1/2 -translate-x-1/2 rounded-full bg-white/90 px-3 py-1 !text-[0.5rem] text-wine">Layout de exemplo</span>
+        <span className="eyebrow absolute top-3 left-1/2 -translate-x-1/2 rounded-full bg-marfim/90 px-3 py-1 !text-[0.5rem] text-caramelo">Layout de exemplo</span>
       )}
     </div>
   );
@@ -74,12 +74,12 @@ function Side({ label, src, tone }: { label: string; src?: string; tone: "before
         <Image src={src} alt={label} fill sizes="(min-width: 768px) 40vw, 90vw" className="object-cover" draggable={false} />
       ) : (
         <svg aria-hidden viewBox="0 0 100 120" className="absolute inset-0 h-full w-full" preserveAspectRatio="xMidYMid slice">
-          <ellipse cx="50" cy="52" rx="24" ry="31" className={tone === "before" ? "fill-brown/25" : "fill-brown/15"} />
-          <path d="M14 120c4-26 20-30 36-30s32 4 36 30z" className={tone === "before" ? "fill-brown/25" : "fill-brown/15"} />
-          {tone === "before" && <path d="M36 44q5-2 10 0M54 44q5-2 10 0M38 66q12 7 24 0" strokeWidth="0.8" className="fill-none stroke-brown/30" />}
+          <ellipse cx="50" cy="52" rx="24" ry="31" className={tone === "before" ? "fill-vinho/25" : "fill-vinho/15"} />
+          <path d="M14 120c4-26 20-30 36-30s32 4 36 30z" className={tone === "before" ? "fill-vinho/25" : "fill-vinho/15"} />
+          {tone === "before" && <path d="M36 44q5-2 10 0M54 44q5-2 10 0M38 66q12 7 24 0" strokeWidth="0.8" className="fill-none stroke-vinho/30" />}
         </svg>
       )}
-      <span className={`eyebrow absolute bottom-3 ${tone === "before" ? "left-3" : "right-3"} rounded-full bg-brown/80 px-3 py-1 !text-[0.55rem] text-white`}>{label}</span>
+      <span className={`eyebrow absolute bottom-3 ${tone === "before" ? "left-3" : "right-3"} rounded-full bg-vinho/80 px-3 py-1 !text-[0.55rem] text-marfim`}>{label}</span>
     </div>
   );
 }

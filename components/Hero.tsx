@@ -25,14 +25,14 @@ function SpinningBadge() {
       animate={{ rotate: 360 }}
       transition={{ duration: 22, ease: "linear", repeat: Infinity }}
     >
-      <circle cx="60" cy="60" r="60" className="fill-wine" />
+      <circle cx="60" cy="60" r="60" className="fill-caramelo" />
       <defs>
         <path id="circ" d="M60,60 m-42,0 a42,42 0 1,1 84,0 a42,42 0 1,1 -84,0" />
       </defs>
-      <text className="fill-white" fontSize="10.5" style={{ textTransform: "uppercase" }}>
+      <text className="fill-marfim" fontSize="10.5" style={{ textTransform: "uppercase" }}>
         <textPath href="#circ" textLength="262" lengthAdjust="spacing">Avaliação personalizada ✦ sem pressa ✦</textPath>
       </text>
-      <path d="M60 48 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3z" className="fill-[#E6CFA5]" />
+      <path d="M60 48 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3z" className="fill-[#DAD4C9]" />
     </motion.svg>
   );
 }
@@ -74,7 +74,7 @@ export function Hero() {
       <Stagger animate="visible" viewport={undefined} className="grid items-center gap-[2.5vh] md:grid-cols-12 md:gap-12">
         <div className="md:col-span-7">
           <Item>
-            <p className="eyebrow mb-[1.5vh] inline-block rounded-full bg-olive px-4 py-2 !text-[0.6rem] text-white">
+            <p className="eyebrow mb-[1.5vh] inline-block rounded-full bg-oliva px-4 py-2 !text-[0.6rem] text-marfim">
               Harmonização orofacial natural
             </p>
           </Item>
@@ -103,7 +103,7 @@ export function Hero() {
             <ul className="mt-[2.5vh] flex flex-wrap gap-x-5 gap-y-2 text-[0.72rem] md:text-sm">
               {chips.map((c, ci) => (
                 <li key={c.label} style={{ animationDelay: `${ci * 0.8}s` }} className="animate-float group/chip flex cursor-default items-center gap-2 transition-transform duration-300 hover:-translate-y-0.5">
-                  <c.icon size={15} strokeWidth={1.5} className="text-olive transition-transform duration-500 group-hover/chip:scale-125 group-hover/chip:rotate-12" /> {c.label}
+                  <c.icon size={15} strokeWidth={1.5} className="text-oliva transition-transform duration-500 group-hover/chip:scale-125 group-hover/chip:rotate-12" /> {c.label}
                 </li>
               ))}
             </ul>
@@ -113,15 +113,15 @@ export function Hero() {
         <Item className="md:col-span-5">
           <div className="relative mx-auto w-full md:max-w-sm" style={{ perspective: 1200 }}>
             {/* Camadas com profundidade: cada uma se move numa velocidade diferente */}
-            <Layer sx={sx} sy={sy} depth={-26} className="absolute -right-3 -bottom-3 h-[85%] w-[85%] rounded-[2rem] bg-olive/15 md:-right-6 md:-bottom-6" />
+            <Layer sx={sx} sy={sy} depth={-26} className="absolute -right-3 -bottom-3 h-[85%] w-[85%] rounded-[2rem] bg-oliva/15 md:-right-6 md:-bottom-6" />
             <Layer sx={sx} sy={sy} depth={34} className="absolute top-1/3 -left-10 hidden md:block">
-              <div className="animate-float h-24 w-24 rounded-full border border-wine/40" />
+              <div className="animate-float h-24 w-24 rounded-full border border-caramelo/40" />
             </Layer>
 
             <motion.div style={{ rotateY: ry, rotateX: rx, transformPerspective: 1200 }} className="relative">
               {/* sombra projetada que acompanha a inclinação */}
-              <div aria-hidden className="absolute inset-x-6 -bottom-6 hidden h-10 rounded-full bg-brown/35 blur-2xl md:block" />
-              <div className="relative h-[22vh] w-full overflow-hidden rounded-[2rem] shadow-[0_30px_60px_-25px_rgba(54,17,28,0.55)] md:h-[66vh] md:rounded-t-[999px] md:rounded-b-[2rem]">
+              <div aria-hidden className="absolute inset-x-6 -bottom-6 hidden h-10 rounded-full bg-vinho/35 blur-2xl md:block" />
+              <div className="relative h-[22vh] w-full overflow-hidden rounded-[2rem] shadow-[0_30px_60px_-25px_rgba(88,39,44,0.55)] md:h-[66vh] md:rounded-t-[999px] md:rounded-b-[2rem]">
                 <Reveal className="absolute inset-0">
                   <Image
                     src={photos.mirror}
@@ -133,13 +133,13 @@ export function Hero() {
                   />
                 </Reveal>
                 <Layer sx={sx} sy={sy} depth={-14} className="absolute inset-x-5 bottom-5 hidden md:block">
-                  <div className="rounded-2xl bg-white/70 p-4 backdrop-blur-md">
+                  <div className="rounded-2xl bg-marfim/70 p-4 backdrop-blur-md">
                     <p className="fat-sm text-sm">Dra. Sandra Hretzko</p>
                     <p className="text-xs">Cirurgiã-dentista · Harmonização orofacial</p>
                   </div>
                 </Layer>
                 {/* reflexo de luz que desliza conforme o mouse */}
-                <motion.div aria-hidden style={{ x: glareX }} className="pointer-events-none absolute inset-y-0 -left-1/2 hidden w-full bg-gradient-to-r from-transparent via-white/20 to-transparent md:block" />
+                <motion.div aria-hidden style={{ x: glareX }} className="pointer-events-none absolute inset-y-0 -left-1/2 hidden w-full bg-gradient-to-r from-transparent via-marfim/20 to-transparent md:block" />
               </div>
             </motion.div>
 

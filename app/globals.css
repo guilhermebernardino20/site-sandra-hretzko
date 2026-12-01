@@ -1,36 +1,34 @@
 @import "tailwindcss";
 
 
-@font-face {
-  font-family: "Nexa";
-  font-weight: 100 900; /* único arquivo: ExtraLight vale para todos os pesos */
-  font-style: normal;
-  font-display: swap;
-  src: url("/fonts/Nexa-ExtraLight.ttf") format("truetype");
-}
+/* Fontes da marca (Manual de Marca) via Adobe Fonts: ivyora-display nos títulos, gopher nos textos.
+   O kit é carregado por <link> em app/layout.tsx. */
 
 @theme inline {
-  --color-brown: #36111c;
-  --color-olive: #605331;
-  --color-wine: #60211e;
-  --font-sans: "Nexa", var(--font-fallback), system-ui, sans-serif;
+  /* Paleta oficial do Manual de Marca */
+  --color-vinho: #58272c;
+  --color-oliva: #60553b;
+  --color-salvia: #bcbeb7;
+  --color-caramelo: #835c35;
+  --color-areia: #dad4c9;
+  --color-marfim: #f4f1ee;
+  --font-sans: "gopher", var(--font-fallback), system-ui, sans-serif;
+  --font-display: "ivyora-display", var(--font-serif), Georgia, serif;
 }
 
-
 body {
-  background: #ffffff;
-  color: var(--color-brown);
+  background: #f4f1ee;
+  color: var(--color-vinho);
   font-family: var(--font-sans);
   font-weight: 300;
   -webkit-font-smoothing: antialiased;
   font-synthesis: none;
-  -webkit-text-stroke: 0.2px currentColor; /* reforça o corpo de texto */
   text-size-adjust: 100%;
   overflow: hidden;
 }
 
 
-::selection { background: var(--color-olive); color: #fff; }
+::selection { background: var(--color-oliva); color: var(--color-marfim); }
 
 html, body { height: 100%; }
 
@@ -43,14 +41,16 @@ html, body { height: 100%; }
 
 h1, h2, h3 { word-spacing: 0.08em; }
 
-/* Nexa só tem ExtraLight: o traço engrossa os títulos mantendo a fonte */
-h1, h2, h3, .fat {
-  -webkit-text-stroke: 0.028em currentColor;
-  paint-order: stroke fill;
+/* Títulos em fonte serifada (IvyOra Display); textos em Gopher */
+h1, h2, h3, .font-display {
+  font-family: var(--font-display);
+  font-weight: 500;
+  letter-spacing: 0.005em;
 }
-.fat-sm { -webkit-text-stroke: 0.4px currentColor; }
+.fat { font-weight: 500; }
+.fat-sm { font-weight: 500; }
 
-:focus-visible { outline: 2px solid var(--color-olive); outline-offset: 3px; }
+:focus-visible { outline: 2px solid var(--color-caramelo); outline-offset: 3px; }
 html { scroll-behavior: smooth; }
 @media (prefers-reduced-motion: reduce) { html, main { scroll-behavior: auto !important; } }
 
@@ -136,9 +136,9 @@ main footer p {
   color: transparent;
   animation: shimmer 6s linear infinite;
 }
-.shimmer-gold { --sh-a: #e6cfa5; --sh-b: #ffffff; }
-.shimmer-wine { --sh-a: #60211e; --sh-b: #c0705f; }
-.shimmer-olive { --sh-a: #605331; --sh-b: #b7a36a; }
+.shimmer-gold { --sh-a: #dad4c9; --sh-b: #f4f1ee; }
+.shimmer-wine { --sh-a: #835c35; --sh-b: #b98a5c; }
+.shimmer-olive { --sh-a: #60553b; --sh-b: #bcbeb7; }
 
 /* Anel que pulsa ao redor de ícones e botões */
 @keyframes ring { 0% { transform: scale(1); opacity: 0.55; } 80%, 100% { transform: scale(1.9); opacity: 0; } }

@@ -1,11 +1,13 @@
 import type { Metadata, Viewport } from "next";
-import { Outfit } from "next/font/google";
+import { Outfit, Cormorant_Garamond } from "next/font/google";
 import { Providers } from "@/components/Providers";
 import { site } from "@/lib/site";
 import "./globals.css";
 
-// Substituta visual da Nexa até os arquivos licenciados entrarem em /public/fonts
-const fallback = Outfit({ subsets: ["latin"], variable: "--font-fallback", display: "swap" });
+// Reserva enquanto a Gopher (Adobe Fonts) carrega
+const fallback = Outfit({ subsets: ["latin"], weight: ["300", "400", "500"], variable: "--font-fallback", display: "swap" });
+// Reserva enquanto a IvyOra Display (Adobe Fonts) carrega
+const serif = Cormorant_Garamond({ subsets: ["latin"], weight: ["400", "500", "600"], variable: "--font-serif", display: "swap" });
 
 // TODO: definir NEXT_PUBLIC_SITE_URL com o domínio real quando o site for publicado
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
@@ -49,13 +51,18 @@ const jsonLd = {
   sameAs: [`https://instagram.com/${site.instagram}`],
 };
 
-export const viewport: Viewport = { themeColor: "#FFFFFF", width: "device-width", initialScale: 1 };
+export const viewport: Viewport = { themeColor: "#F4F1EE", width: "device-width", initialScale: 1 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="pt-BR" className={fallback.variable}>
+    <html lang="pt-BR" className={`${fallback.variable} ${serif.variable}`}>
+      <head>
+        {/* Fontes oficiais da marca: IvyOra Display e Gopher (Adobe Fonts) */}
+        {/* eslint-disable-next-line @next/next/no-page-custom-font */}
+        <link rel="stylesheet" href="https://use.typekit.net/fkc4jbr.css" />
+      </head>
       <body>
-        <a href="#conteudo" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[60] focus:rounded-full focus:bg-white focus:px-4 focus:py-2">
+        <a href="#conteudo" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[60] focus:rounded-full focus:bg-marfim focus:px-4 focus:py-2">
           Pular para o conteúdo
         </a>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />

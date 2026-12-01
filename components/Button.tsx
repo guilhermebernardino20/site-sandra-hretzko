@@ -5,10 +5,10 @@ import { ArrowUpRight } from "lucide-react";
 import type { MouseEvent, ReactNode } from "react";
 
 const variants = {
-  brown: "bg-brown text-white hover:bg-wine",
-  wine: "bg-wine text-white hover:bg-olive",
-  light: "bg-white text-brown hover:bg-white/85",
-  ghost: "border border-current text-inherit hover:bg-brown hover:text-white hover:border-brown",
+  brown: "bg-vinho text-marfim hover:bg-caramelo",
+  wine: "bg-caramelo text-marfim hover:bg-oliva",
+  light: "bg-marfim text-vinho hover:bg-marfim/85",
+  ghost: "border border-current text-inherit hover:bg-vinho hover:text-marfim hover:border-vinho",
 } as const;
 
 export function Button({

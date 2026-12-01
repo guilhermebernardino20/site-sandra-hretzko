@@ -42,7 +42,7 @@ export function Faq() {
     <Section id="duvidas" theme="olive">
       <Stagger className="grid gap-[3vh] md:grid-cols-12 md:gap-14">
         <Item className="md:col-span-5">
-          <p className="eyebrow mb-[1.5vh] text-[#E6CFA5]">Dúvidas frequentes</p>
+          <p className="eyebrow mb-[1.5vh] text-[#DAD4C9]">Dúvidas frequentes</p>
           <h2 className="text-[clamp(1.9rem,min(9vw,6.5vh),4.5rem)] leading-[0.95] tracking-tighter uppercase">
             O que mais <span className="shimmer shimmer-gold">perguntam.</span>
           </h2>
@@ -54,19 +54,19 @@ export function Faq() {
         </Item>
 
         <Item className="md:col-span-7">
-          <ul className="border-b border-white/30">
+          <ul className="border-b border-marfim/30">
             {faqs.map((f, i) => {
               const isOpen = open === i;
               return (
-                <li key={f.q} className="border-t border-white/30">
+                <li key={f.q} className="border-t border-marfim/30">
                   <button
                     type="button"
                     aria-expanded={isOpen}
                     onClick={() => setOpen(isOpen ? null : i)}
-                    className="fat-sm flex w-full items-center justify-between gap-4 py-[1.6vh] text-left transition-all duration-300 hover:pl-2 hover:text-[#E6CFA5] text-[0.95rem] md:py-5 md:text-xl"
+                    className="fat-sm flex w-full items-center justify-between gap-4 py-[1.6vh] text-left transition-all duration-300 hover:pl-2 hover:text-[#DAD4C9] text-[0.95rem] md:py-5 md:text-xl"
                   >
                     {f.q}
-                    <motion.span animate={{ rotate: isOpen ? 45 : 0 }} transition={{ duration: 0.4 }} className="shrink-0 text-[#E6CFA5]">
+                    <motion.span animate={{ rotate: isOpen ? 45 : 0 }} transition={{ duration: 0.4 }} className="shrink-0 text-[#DAD4C9]">
                       <Plus size={20} strokeWidth={1.5} />
                     </motion.span>
                   </button>

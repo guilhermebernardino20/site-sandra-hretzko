@@ -16,22 +16,22 @@ export default function OpengraphImage() {
           flexDirection: "column",
           justifyContent: "space-between",
           padding: 72,
-          background: "linear-gradient(135deg, #36111C 0%, #60211E 100%)",
-          color: "#fff",
+          background: "#58272C",
+          color: "#F4F1EE",
         }}
       >
-        <div style={{ display: "flex", fontSize: 26, letterSpacing: 8, color: "#E6CFA5", textTransform: "uppercase" }}>
+        <div style={{ display: "flex", fontSize: 26, letterSpacing: 8, color: "#DAD4C9", textTransform: "uppercase" }}>
           Harmonização orofacial natural
         </div>
         <div style={{ display: "flex", flexDirection: "column", fontSize: 108, lineHeight: 1.02, letterSpacing: -2, textTransform: "uppercase" }}>
           <span>Realçar</span>
           <span>
-            o que já é <span style={{ color: "#E6CFA5", marginLeft: 24 }}>seu</span>
+            o que já é <span style={{ color: "#DAD4C9", marginLeft: 24 }}>seu</span>
           </span>
         </div>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: 30 }}>
           <span>Dra. Sandra Hretzko</span>
-          <span style={{ fontSize: 24, color: "#E6CFA5" }}>Cirurgiã-dentista · Pinhais, PR</span>
+          <span style={{ fontSize: 24, color: "#DAD4C9" }}>Cirurgiã-dentista · Pinhais, PR</span>
         </div>
       </div>
     ),

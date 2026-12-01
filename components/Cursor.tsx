@@ -46,13 +46,13 @@ export function Cursor() {
     <div aria-hidden className="pointer-events-none fixed inset-0 z-[100] mix-blend-difference">
       <motion.div style={{ x: rx, y: ry }} className="absolute top-0 left-0">
         <motion.div
-          className="-mt-5 -ml-5 h-10 w-10 rounded-full border border-white"
+          className="-mt-5 -ml-5 h-10 w-10 rounded-full border border-marfim"
           animate={{ scale: down ? 0.7 : hover ? 1.9 : 1, backgroundColor: hover ? "rgba(255,255,255,1)" : "rgba(255,255,255,0)" }}
           transition={{ duration: 0.35, ease: "easeOut" }}
         />
       </motion.div>
       <motion.div style={{ x: dx, y: dy }} className="absolute top-0 left-0">
-        <div className="-mt-[3px] -ml-[3px] h-1.5 w-1.5 rounded-full bg-white" />
+        <div className="-mt-[3px] -ml-[3px] h-1.5 w-1.5 rounded-full bg-marfim" />
       </motion.div>
     </div>
   );

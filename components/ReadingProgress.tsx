@@ -15,7 +15,7 @@ export function ReadingProgress() {
   }, []);
   return (
     <div aria-hidden className="pointer-events-none fixed inset-x-0 top-0 z-50 h-[3px] bg-transparent">
-      <div className="h-full origin-left bg-wine" style={{ transform: `scaleX(${p})` }} />
+      <div className="h-full origin-left bg-caramelo" style={{ transform: `scaleX(${p})` }} />
     </div>
   );
 }

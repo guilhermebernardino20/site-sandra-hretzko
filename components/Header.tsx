@@ -66,22 +66,19 @@ export function Header() {
       >
         <div
           className={`relative mx-auto flex items-center justify-between overflow-hidden rounded-full border backdrop-blur-xl transition-all duration-700 ${
-            dark ? "border-white/20 bg-brown/55 text-white" : "border-brown/10 bg-white/70 text-brown"
+            dark ? "border-marfim/20 bg-vinho/55 text-marfim" : "border-vinho/10 bg-marfim/70 text-vinho"
           } ${
             scrolled
-              ? "max-w-6xl py-1.5 pr-1.5 pl-2.5 shadow-[0_14px_44px_-14px_rgba(54,17,28,0.35)]"
-              : "max-w-6xl py-2.5 pr-2 pl-3 shadow-[0_8px_30px_-14px_rgba(54,17,28,0.2)] md:py-3.5 md:pr-3 md:pl-4"
+              ? "max-w-6xl py-1.5 pr-1.5 pl-2.5 shadow-[0_14px_44px_-14px_rgba(88,39,44,0.35)]"
+              : "max-w-6xl py-2.5 pr-2 pl-3 shadow-[0_8px_30px_-14px_rgba(88,39,44,0.2)] md:py-3.5 md:pr-3 md:pl-4"
           }`}
         >
-          {/* Wordmark */}
-          <a href="#inicio" onClick={() => setOpen(false)} className="group flex flex-col pl-3 leading-none" aria-label="Dra. Sandra Hretzko, início">
-            <span className={`fat-sm tracking-[0.14em] whitespace-nowrap uppercase transition-all duration-700 sm:tracking-[0.2em] ${scrolled ? "text-[0.58rem] sm:text-[0.74rem]" : "text-[0.58rem] sm:text-[0.8rem] xl:text-[0.88rem]"}`}>
-              Dra. Sandra <span className={`transition-colors duration-500 ${dark ? "text-[#E6CFA5]" : "text-wine group-hover:text-olive"}`}>Hretzko</span>
-            </span>
-            <span className={`flex items-center gap-2 tracking-[0.16em] whitespace-nowrap uppercase transition-all duration-700 sm:tracking-[0.34em] ${dark ? "text-white/70" : "text-olive"} ${scrolled ? "mt-1.5 text-[0.44rem] sm:text-[0.54rem]" : "mt-1.5 text-[0.44rem] sm:text-[0.58rem]"}`}>
-              <span className={`hidden h-px w-4 transition-all duration-500 group-hover:w-7 sm:block ${dark ? "bg-white/60" : "bg-olive/60"}`} />
-              Harmonização orofacial
-            </span>
+          {/* Logotipo oficial (Manual de Marca) */}
+          <a href="#inicio" onClick={() => setOpen(false)} className="group relative block pl-2 md:pl-3" aria-label="Dra. Sandra Hretzko, início">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/brand/logo-horizontal-vinho.svg" alt="" className={`w-auto transition-all duration-700 ${scrolled ? "h-8 md:h-10" : "h-9 md:h-12"} ${dark ? "opacity-0" : "opacity-100"}`} />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/brand/logo-horizontal-claro.svg" alt="" className={`absolute top-0 left-2 w-auto transition-all duration-700 md:left-3 ${scrolled ? "h-8 md:h-10" : "h-9 md:h-12"} ${dark ? "opacity-100" : "opacity-0"}`} />
           </a>
 
           <nav aria-label="Principal" className="mx-2 hidden min-w-0 flex-1 items-center justify-center xl:flex xl:mx-4">
@@ -92,14 +89,14 @@ export function Header() {
                   key={l.id}
                   href={`#${l.id}`}
                   className={`relative rounded-full uppercase transition-all duration-700 tracking-[0.14em] xl:tracking-[0.2em] ${scrolled ? "px-2.5 py-2 text-[0.64rem] xl:px-4 xl:text-[0.68rem]" : "px-2.5 py-2 text-[0.66rem] xl:px-4 xl:text-[0.72rem]"} ${
-                    dark ? (on ? "text-white" : "text-white/70 hover:text-white") : on ? "text-wine" : "text-brown/75 hover:text-wine"
+                    dark ? (on ? "text-marfim" : "text-marfim/70 hover:text-marfim") : on ? "text-caramelo" : "text-vinho/75 hover:text-caramelo"
                   }`}
                 >
                   {on && (
                     <motion.span
                       layoutId="nav-pill"
                       transition={{ type: "spring", stiffness: 380, damping: 32 }}
-                      className={`absolute inset-0 rounded-full ${dark ? "bg-white/15" : "bg-wine/10"}`}
+                      className={`absolute inset-0 rounded-full ${dark ? "bg-marfim/15" : "bg-caramelo/10"}`}
                     />
                   )}
                   <span className="relative">{l.label}</span>
@@ -114,13 +111,13 @@ export function Header() {
               target="_blank"
               rel="noopener noreferrer"
               className={`fat-sm group flex items-center gap-2 rounded-full pr-2 pl-3.5 tracking-[0.12em] uppercase transition-all duration-700 sm:pl-5 sm:tracking-[0.18em] ${scrolled ? "py-2 text-[0.6rem] sm:text-[0.68rem]" : "py-2 text-[0.6rem] sm:py-2.5 sm:text-[0.72rem]"} ${
-                dark ? "bg-white text-brown hover:bg-[#E6CFA5]" : "bg-brown text-white hover:bg-wine"
+                dark ? "bg-marfim text-vinho hover:bg-[#DAD4C9]" : "bg-vinho text-marfim hover:bg-caramelo"
               }`}
             >
               Agendar
               <span
                 className={`flex h-7 w-7 items-center justify-center rounded-full transition-transform duration-500 group-hover:rotate-45 ${
-                  dark ? "bg-brown text-white" : "bg-white/15 text-white"
+                  dark ? "bg-vinho text-marfim" : "bg-marfim/15 text-marfim"
                 }`}
               >
                 <ArrowUpRight size={14} strokeWidth={1.75} />
@@ -132,7 +129,7 @@ export function Header() {
               aria-label={open ? "Fechar menu" : "Abrir menu"}
               aria-expanded={open}
               className={`relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full border transition-colors xl:hidden ${
-                dark ? "border-white/30 hover:bg-white/15" : "border-brown/15 hover:bg-brown/5"
+                dark ? "border-marfim/30 hover:bg-marfim/15" : "border-vinho/15 hover:bg-vinho/5"
               }`}
             >
               <motion.span
@@ -151,8 +148,8 @@ export function Header() {
           </div>
 
           {/* Progresso de leitura */}
-          <span aria-hidden className={`absolute inset-x-6 bottom-0 h-px ${dark ? "bg-white/10" : "bg-brown/5"}`}>
-            <span className={`block h-full origin-left ${dark ? "bg-[#E6CFA5]" : "bg-wine"}`} style={{ transform: `scaleX(${progress})` }} />
+          <span aria-hidden className={`absolute inset-x-6 bottom-0 h-px ${dark ? "bg-marfim/10" : "bg-vinho/5"}`}>
+            <span className={`block h-full origin-left ${dark ? "bg-[#DAD4C9]" : "bg-caramelo"}`} style={{ transform: `scaleX(${progress})` }} />
           </span>
         </div>
       </motion.header>
@@ -166,7 +163,7 @@ export function Header() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.4, ease: EASE }}
-            className="fixed inset-0 z-40 flex flex-col justify-center bg-white/90 px-8 pt-[clamp(5.5rem,14vh,7rem)] pb-6 backdrop-blur-2xl xl:hidden"
+            className="fixed inset-0 z-40 flex flex-col justify-center bg-marfim/90 px-8 pt-[clamp(5.5rem,14vh,7rem)] pb-6 backdrop-blur-2xl xl:hidden"
           >
             <motion.ul
               initial="hidden"
@@ -179,16 +176,16 @@ export function Header() {
                   key={l.id}
                   variants={{ hidden: { opacity: 0, y: 20 }, visible: { opacity: 1, y: 0 } }}
                   transition={{ duration: 0.6, ease: "easeOut" }}
-                  className="border-b border-wine/15"
+                  className="border-b border-caramelo/15"
                 >
                   <a
                     href={`#${l.id}`}
                     onClick={() => setOpen(false)}
                     className={`flex items-baseline gap-4 py-[0.9vh] text-[clamp(1.15rem,3.7vh,2.2rem)] tracking-tighter uppercase ${
-                      active === l.id ? "text-wine" : "text-brown"
+                      active === l.id ? "text-caramelo" : "text-vinho"
                     }`}
                   >
-                    <span className="eyebrow !text-[0.6rem] text-olive">0{i + 1}</span>
+                    <span className="eyebrow !text-[0.6rem] text-oliva">0{i + 1}</span>
                     {l.label}
                   </a>
                 </motion.li>
@@ -198,7 +195,7 @@ export function Header() {
               href={whatsappUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="fat-sm mt-4 flex items-center justify-center gap-2 rounded-full bg-wine px-6 py-3.5 text-sm tracking-wide text-white"
+              className="fat-sm mt-4 flex items-center justify-center gap-2 rounded-full bg-caramelo px-6 py-3.5 text-sm tracking-wide text-marfim"
             >
               <MessageCircle size={16} strokeWidth={1.75} /> Agendar Avaliação
             </a>
@@ -212,7 +209,7 @@ export function Header() {
           <a key={id} href={`#${id}`} aria-label={id} className="group flex h-3 w-3 items-center justify-center">
             <span
               className={`block rounded-full transition-all duration-500 ${
-                active === id ? "h-3 w-3 bg-wine" : "h-1.5 w-1.5 bg-brown/40 group-hover:bg-wine"
+                active === id ? "h-3 w-3 bg-caramelo" : "h-1.5 w-1.5 bg-vinho/40 group-hover:bg-caramelo"
               }`}
             />
           </a>

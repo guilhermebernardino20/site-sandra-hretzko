@@ -29,12 +29,12 @@ export function Results() {
       <Stagger>
         <Item className="flex flex-col justify-between gap-3 md:flex-row md:items-end">
           <div>
-            <p className="eyebrow mb-[1.5vh] text-[#E6CFA5]">Resultados naturais</p>
+            <p className="eyebrow mb-[1.5vh] text-[#DAD4C9]">Resultados naturais</p>
             <h2 className="text-[clamp(1.9rem,min(9vw,6.5vh),4.5rem)] leading-[0.95] tracking-tighter uppercase">
               Resultados que <span className="shimmer shimmer-gold">ninguém percebe.</span>
             </h2>
           </div>
-          <p className="max-w-xs text-[0.85rem] leading-snug text-white/85 md:text-base">Quem vê, nota você, não o procedimento.</p>
+          <p className="max-w-xs text-[0.85rem] leading-snug text-marfim/85 md:text-base">Quem vê, nota você, não o procedimento.</p>
         </Item>
 
         <Item className="mt-[3vh] grid items-center gap-[2vh] md:grid-cols-12 md:gap-12">
@@ -51,11 +51,11 @@ export function Results() {
                 exit={{ opacity: 0, y: -8 }}
                 transition={{ duration: 0.35 }}
               >
-                <Quote size={26} strokeWidth={1.5} className="text-[#E6CFA5]" />
+                <Quote size={26} strokeWidth={1.5} className="text-[#DAD4C9]" />
                 <blockquote className="fat-sm mt-2 text-[1.1rem] leading-snug md:mt-4 md:text-[1.8rem]">“{c.quote}”</blockquote>
                 <figcaption className="mt-3 md:mt-5">
-                  <p className="eyebrow !text-[0.62rem] text-[#E6CFA5]">{c.patient}</p>
-                  <p className="mt-1 text-[0.8rem] text-white/80 md:text-sm">
+                  <p className="eyebrow !text-[0.62rem] text-[#DAD4C9]">{c.patient}</p>
+                  <p className="mt-1 text-[0.8rem] text-marfim/80 md:text-sm">
                     {c.procedure} · {c.time}
                   </p>
                 </figcaption>
@@ -63,7 +63,7 @@ export function Results() {
             </AnimatePresence>
 
             <div className="mt-[2.5vh] flex items-center gap-2">
-              <button type="button" onClick={() => go(-1)} aria-label="Caso anterior" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/40 transition-colors hover:bg-white hover:text-wine">
+              <button type="button" onClick={() => go(-1)} aria-label="Caso anterior" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-marfim/40 transition-colors hover:bg-marfim hover:text-caramelo">
                 <ChevronLeft size={18} strokeWidth={1.5} />
               </button>
               <div role="tablist" aria-label="Casos" ref={strip} className="relative flex min-w-0 flex-1 gap-2 overflow-x-auto scroll-smooth py-1 [&::-webkit-scrollbar]:hidden">
@@ -76,17 +76,17 @@ export function Results() {
                     aria-label={`Caso ${k + 1}`}
                     onClick={() => setI(k)}
                     className={`fat-sm h-10 w-10 shrink-0 rounded-full border text-[0.8rem] transition-all duration-300 ${
-                      k === i ? "border-[#E6CFA5] bg-[#E6CFA5] text-brown" : "border-white/40 text-white hover:border-white hover:bg-white/10"
+                      k === i ? "border-[#DAD4C9] bg-[#DAD4C9] text-vinho" : "border-marfim/40 text-marfim hover:border-marfim hover:bg-marfim/10"
                     }`}
                   >
                     {String(k + 1).padStart(2, "0")}
                   </button>
                 ))}
               </div>
-              <button type="button" onClick={() => go(1)} aria-label="Próximo caso" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/40 transition-colors hover:bg-white hover:text-wine">
+              <button type="button" onClick={() => go(1)} aria-label="Próximo caso" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-marfim/40 transition-colors hover:bg-marfim hover:text-caramelo">
                 <ChevronRight size={18} strokeWidth={1.5} />
               </button>
-              <span className="eyebrow hidden shrink-0 !text-[0.6rem] text-[#E6CFA5] sm:block">
+              <span className="eyebrow hidden shrink-0 !text-[0.6rem] text-[#DAD4C9] sm:block">
                 {String(i + 1).padStart(2, "0")} / {String(cases.length).padStart(2, "0")}
               </span>
             </div>
@@ -95,7 +95,7 @@ export function Results() {
                 Quero um resultado natural
               </Button>
             </div>
-            <p className="mt-[1.5vh] text-[0.65rem] leading-snug text-white/60">
+            <p className="mt-[1.5vh] text-[0.65rem] leading-snug text-marfim/60">
               Resultados variam de pessoa para pessoa. Imagens e depoimentos publicados com autorização das pacientes.
             </p>
           </div>
