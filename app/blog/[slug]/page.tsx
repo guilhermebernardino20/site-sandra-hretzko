@@ -6,7 +6,7 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowUpRight, Clock } from "lucide-react";
 import { ReadingProgress } from "@/components/ReadingProgress";
 import { formatDate, getPost, posts } from "@/lib/posts";
-import { img, photos, waLink } from "@/lib/site";
+import { photos, waLink } from "@/lib/site";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -29,7 +29,7 @@ export default async function PostPage({ params }: Props) {
   let n = 0;
 
   return (
-    <main>
+    <main id="conteudo">
       <ReadingProgress />
 
       {/* Capa */}

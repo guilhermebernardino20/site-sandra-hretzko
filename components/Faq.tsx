@@ -43,7 +43,7 @@ export function Faq() {
       <Stagger className="grid gap-[3vh] md:grid-cols-12 md:gap-14">
         <Item className="md:col-span-5">
           <p className="eyebrow mb-[1.5vh] text-caramelo">Dúvidas frequentes</p>
-          <h2 className="text-[clamp(2.1rem,min(9.6vw,7.4vh),5.4rem)] leading-[0.95] tracking-tighter uppercase">
+          <h2 className="text-[clamp(2.1rem,min(9.6vw,7.4vh),5.4rem)] md:text-[clamp(2.1rem,min(5.6vw,7.4vh),5.4rem)] leading-[0.95] tracking-tighter uppercase">
             O que mais <span className="text-caramelo">perguntam.</span>
           </h2>
           <div className="mt-[3vh] hidden md:block">
@@ -61,18 +61,23 @@ export function Faq() {
                 <li key={f.q} className="border-t border-vinho/30">
                   <button
                     type="button"
+                    id={`faq-q-${i}`}
                     aria-expanded={isOpen}
+                    aria-controls={`faq-a-${i}`}
                     onClick={() => setOpen(isOpen ? null : i)}
                     className="fat-sm flex w-full items-center justify-between gap-4 py-[1.6vh] text-left transition-all duration-300 hover:pl-2 hover:text-caramelo text-[0.95rem] md:py-5 md:text-xl"
                   >
                     {f.q}
-                    <motion.span animate={{ rotate: isOpen ? 45 : 0 }} transition={{ duration: 0.4 }} className="shrink-0 text-caramelo">
+                    <motion.span aria-hidden animate={{ rotate: isOpen ? 45 : 0 }} transition={{ duration: 0.4 }} className="shrink-0 text-caramelo">
                       <Plus size={20} strokeWidth={1.5} />
                     </motion.span>
                   </button>
                   <AnimatePresence initial={false}>
                     {isOpen && (
                       <motion.div
+                        id={`faq-a-${i}`}
+                        role="region"
+                        aria-labelledby={`faq-q-${i}`}
                         initial={{ height: 0, opacity: 0 }}
                         animate={{ height: "auto", opacity: 1 }}
                         exit={{ height: 0, opacity: 0 }}

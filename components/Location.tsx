@@ -23,7 +23,7 @@ export function Location() {
         <div className="md:col-span-4">
           <Item>
             <p className="eyebrow mb-[1.5vh] text-oliva">Como chegar</p>
-            <h2 className="text-[clamp(2.1rem,min(9.6vw,7.4vh),5.4rem)] leading-[0.95] tracking-tighter uppercase">
+            <h2 className="text-[clamp(2.1rem,min(9.6vw,7.4vh),5.4rem)] md:text-[clamp(2.1rem,min(5.6vw,7.4vh),5.4rem)] leading-[0.95] tracking-tighter uppercase">
               Venha nos <span className="text-caramelo">visitar.</span>
             </h2>
           </Item>
@@ -36,7 +36,7 @@ export function Location() {
                   </span>
                   <div>
                     <p className="eyebrow !text-[0.55rem] text-oliva">{x.label}</p>
-                    <p className="fat-sm text-left text-[0.9rem] leading-snug md:text-base">{x.value}</p>
+                    <p className="fat-sm text-[0.9rem] leading-snug md:text-base">{x.value}</p>
                   </div>
                 </li>
               ))}
@@ -63,7 +63,7 @@ export function Location() {
 
         <Item className="md:col-span-7 md:col-start-6">
           <div className="relative">
-            <Reveal className="relative h-[21vh] w-full overflow-hidden rounded-sm shadow-[0_24px_50px_-25px_rgba(88,39,44,0.5)] md:h-[58vh]">
+            <Reveal className="relative h-[21vh] w-full short:h-[15vh] overflow-hidden rounded-sm shadow-[0_24px_50px_-25px_rgba(88,39,44,0.5)] md:h-[58vh]">
               <iframe
                 title="Mapa com a localização do consultório da Dra. Sandra Hretzko"
                 src={maps.embed}

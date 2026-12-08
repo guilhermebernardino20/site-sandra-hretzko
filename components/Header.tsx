@@ -2,10 +2,12 @@
 
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowUpRight, MessageCircle } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useDialogFocus } from "@/lib/useDialogFocus";
 import { whatsappUrl } from "@/lib/site";
 import { useActiveSection } from "@/lib/useActiveSection";
 import { useLoaded } from "@/lib/useLoaded";
+import { sectionList } from "@/lib/sections";
 
 export const sectionIds = ["inicio", "filosofia", "procedimentos", "protocolo", "como-funciona", "experiencia", "resultados", "sobre", "blog", "duvidas", "como-chegar", "contato"];
 
@@ -32,7 +34,7 @@ function NavLink({ l, active, dark, scrolled }: { l: { id: string; label: string
   return (
     <a
       href={`#${l.id}`}
-      className={`relative rounded-full uppercase tracking-[0.18em] transition-all duration-500 ${scrolled ? "px-3 py-2 text-[0.64rem]" : "px-3.5 py-2 text-[0.68rem]"} ${
+      className={`relative rounded-full uppercase tracking-[0.18em] transition-all duration-500 ${scrolled ? "px-3 py-2 text-[0.72rem]" : "px-3.5 py-2.5 text-[0.78rem]"} ${
         dark ? (on ? "text-marfim" : "text-marfim/70 hover:text-marfim") : on ? "text-caramelo" : "text-vinho/75 hover:text-caramelo"
       }`}
     >
@@ -73,13 +75,19 @@ export function Header() {
     return () => main.removeEventListener("scroll", onScroll);
   }, []);
 
-  // Trava o scroll da página com o menu aberto; Esc fecha
+  // Menu aberto: trava o scroll, tira o resto da página do alcance do teclado e do leitor de tela
+  const menu = useRef<HTMLDivElement>(null);
+  const burger = useRef<HTMLButtonElement>(null);
+  const closeMenu = useCallback(() => setOpen(false), []);
+  useDialogFocus(menu, open, closeMenu);
   useEffect(() => {
     const main = document.querySelector("main") as HTMLElement | null;
-    if (main) main.style.overflowY = open ? "hidden" : "";
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    const aside = document.querySelector("aside") as HTMLElement | null;
+    if (main) {
+      main.style.overflowY = open ? "hidden" : "";
+      main.inert = open;
+    }
+    if (aside) aside.inert = open;
   }, [open]);
 
   return (
@@ -101,7 +109,7 @@ export function Header() {
                 : "border-transparent bg-transparent text-vinho"
           }`}
         >
-          <div className={`mx-auto grid max-w-[90rem] grid-cols-[1fr_auto_1fr] items-center px-5 transition-all duration-700 md:px-10 ${scrolled ? "py-2" : "py-4 md:py-6"}`}>
+          <div className={`mx-auto grid max-w-[90rem] grid-cols-[1fr_auto_1fr] items-center px-5 transition-all duration-700 md:px-10 ${scrolled ? "py-2 md:py-3" : "py-4 md:py-6"}`}>
             {/* Esquerda: links (desktop) */}
             <nav aria-label="Principal" className="hidden min-w-0 items-center justify-start xl:flex">
               {leftLinks.map((l) => (
@@ -113,9 +121,9 @@ export function Header() {
             {/* Centro: logotipo oficial */}
             <a href="#inicio" onClick={() => setOpen(false)} className="relative block px-3 sm:px-6" aria-label="Dra. Sandra Hretzko, início">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img id="nav-logo" src="/brand/logo-linha-vinho.svg" alt="" className={`nav-logo w-auto transition-all duration-700 ${scrolled ? "h-[0.95rem] sm:h-5 xl:h-[1.3rem]" : "h-[1.05rem] sm:h-6 xl:h-7"} ${dark ? "opacity-0" : "opacity-100"}`} />
+              <img id="nav-logo" src="/brand/logo-linha-vinho.svg" alt="" className={`nav-logo w-auto transition-all duration-700 ${scrolled ? "h-[0.95rem] sm:h-6 xl:h-[1.75rem]" : "h-[1.05rem] sm:h-7 xl:h-9"} ${dark ? "opacity-0" : "opacity-100"}`} />
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/brand/logo-linha-claro.svg" alt="" className={`nav-logo absolute inset-x-3 top-1/2 -translate-y-1/2 w-auto transition-all duration-700 sm:inset-x-6 ${scrolled ? "h-[0.95rem] sm:h-5 xl:h-[1.3rem]" : "h-[1.05rem] sm:h-6 xl:h-7"} ${dark ? "opacity-100" : "opacity-0"}`} />
+              <img src="/brand/logo-linha-claro.svg" alt="" className={`nav-logo absolute inset-x-3 top-1/2 -translate-y-1/2 w-auto transition-all duration-700 sm:inset-x-6 ${scrolled ? "h-[0.95rem] sm:h-6 xl:h-[1.75rem]" : "h-[1.05rem] sm:h-7 xl:h-9"} ${dark ? "opacity-100" : "opacity-0"}`} />
             </a>
 
             {/* Direita: links, agendar e menu */}
@@ -129,21 +137,21 @@ export function Header() {
                 href={whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className={`fat-sm group hidden items-center gap-2 rounded-full pr-2 pl-5 tracking-[0.18em] uppercase transition-all duration-500 sm:flex ${scrolled ? "py-1.5 text-[0.62rem]" : "py-2 text-[0.66rem]"} ${
-                  dark ? "bg-marfim text-vinho hover:bg-areia" : "bg-vinho text-marfim hover:bg-caramelo"
+                className={`fat-sm group hidden items-center gap-3 rounded-none border px-5 tracking-[0.18em] uppercase transition-all duration-500 sm:flex ${scrolled ? "py-2.5 text-[0.7rem]" : "py-3 text-[0.76rem]"} ${
+                  dark ? "border-marfim bg-marfim text-vinho hover:border-areia hover:bg-areia" : "border-vinho bg-vinho text-marfim hover:border-caramelo hover:bg-caramelo"
                 }`}
               >
                 Agendar
-                <span className={`flex h-7 w-7 items-center justify-center rounded-full transition-transform duration-500 group-hover:rotate-45 ${dark ? "bg-vinho text-marfim" : "bg-marfim/15 text-marfim"}`}>
-                  <ArrowUpRight size={14} strokeWidth={1.75} />
-                </span>
+                <ArrowUpRight aria-hidden size={14} strokeWidth={1.75} className="transition-transform duration-500 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
               </a>
               <button
+                ref={burger}
                 type="button"
                 onClick={() => setOpen((v) => !v)}
                 aria-label={open ? "Fechar menu" : "Abrir menu"}
                 aria-expanded={open}
-                className={`relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full border transition-colors xl:hidden ${dark ? "border-marfim/30 hover:bg-marfim/15" : "border-vinho/15 hover:bg-vinho/5"}`}
+                aria-controls="menu-mobile"
+                className={`relative flex h-10 w-10 shrink-0 md:h-11 md:w-11 items-center justify-center rounded-full border transition-colors xl:hidden ${dark ? "border-marfim/30 hover:bg-marfim/15" : "border-vinho/15 hover:bg-vinho/5"}`}
               >
                 <motion.span aria-hidden className="absolute block h-px w-4 bg-current" animate={{ y: open ? 0 : -3, rotate: open ? 45 : 0 }} transition={{ duration: 0.4, ease: EASE }} />
                 <motion.span aria-hidden className="absolute block h-px w-4 bg-current" animate={{ y: open ? 0 : 3, rotate: open ? -45 : 0 }} transition={{ duration: 0.4, ease: EASE }} />
@@ -163,6 +171,11 @@ export function Header() {
         {open && (
           <motion.div
             key="menu"
+            ref={menu}
+            id="menu-mobile"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Menu"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -199,18 +212,21 @@ export function Header() {
               href={whatsappUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="fat-sm mt-4 flex items-center justify-center gap-2 rounded-full bg-caramelo px-6 py-3.5 text-sm tracking-wide text-marfim"
+              className="fat-sm mt-4 flex items-center justify-center gap-2 rounded-none border border-vinho bg-vinho px-6 py-4 text-[0.7rem] text-marfim transition-colors hover:border-caramelo hover:bg-caramelo"
             >
               <MessageCircle size={16} strokeWidth={1.75} /> Agendar Avaliação
             </a>
+            <button type="button" onClick={closeMenu} className="sr-only focus:not-sr-only focus:mt-3 focus:self-center focus:underline">
+              Fechar menu
+            </button>
           </motion.div>
         )}
       </AnimatePresence>
 
       {/* Índice lateral (desktop largo): fios finos, o da seção atual se alonga */}
-      <nav aria-label="Seções" className="fixed top-1/2 right-5 z-40 hidden -translate-y-1/2 flex-col items-end gap-2.5 xl:flex">
+      <nav aria-label="Seções" className="fixed top-1/2 right-3 z-40 hidden -translate-y-1/2 flex-col items-end xl:flex">
         {sectionIds.map((id) => (
-          <a key={id} href={`#${id}`} aria-label={id} className="group flex h-3 items-center justify-end">
+          <a key={id} href={`#${id}`} aria-label={sectionList.find((x) => x.id === id)?.label ?? id} aria-current={active === id ? "true" : undefined} className="group flex h-6 w-10 items-center justify-end px-2">
             <span
               className={`block h-px transition-all duration-500 ${
                 active === id ? (dark ? "w-7 bg-marfim" : "w-7 bg-caramelo") : dark ? "w-3 bg-marfim/35 group-hover:w-5 group-hover:bg-marfim" : "w-3 bg-vinho/30 group-hover:w-5 group-hover:bg-caramelo"

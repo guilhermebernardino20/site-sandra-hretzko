@@ -32,7 +32,7 @@ export function Hero() {
             </MaskLine>
           </motion.h1>
           <Item>
-            <p className="mt-[3vh] max-w-[26rem] text-[0.98rem] leading-[1.75] md:text-[1.08rem]" style={{ textAlign: "left" }}>
+            <p className="mt-[3vh] max-w-[26rem] text-[0.98rem] leading-[1.75] md:text-[1.08rem]">
               A estética unida à naturalidade e ao propósito, para que você continue se reconhecendo no espelho.
             </p>
           </Item>

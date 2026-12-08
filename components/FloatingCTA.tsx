@@ -6,6 +6,7 @@ import { whatsappUrl } from "@/lib/site";
 
 export function FloatingCTA() {
   return (
+    <aside aria-label="Contato rápido">
     <motion.a
       href={whatsappUrl}
       target="_blank"
@@ -19,5 +20,6 @@ export function FloatingCTA() {
     >
       <MessageCircle size={24} strokeWidth={1.5} />
     </motion.a>
+    </aside>
   );
 }

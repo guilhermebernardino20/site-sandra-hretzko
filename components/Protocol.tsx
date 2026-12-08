@@ -39,7 +39,7 @@ export function Protocol() {
         <Item className="flex flex-col justify-between gap-3 md:flex-row md:items-end">
           <div>
             <p className="eyebrow mb-[1.5vh] text-caramelo">Protocolo Sandra</p>
-            <h2 className="text-[clamp(2.1rem,min(9.6vw,7.4vh),5.4rem)] leading-[0.95] tracking-tighter uppercase">
+            <h2 className="text-[clamp(2.1rem,min(9.6vw,7.4vh),5.4rem)] md:text-[clamp(2.1rem,min(5.6vw,7.4vh),5.4rem)] leading-[0.95] tracking-tighter uppercase">
               Três técnicas, um só <span className="text-caramelo">plano.</span>
             </h2>
           </div>

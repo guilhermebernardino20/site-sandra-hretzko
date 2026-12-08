@@ -3,6 +3,7 @@
 import { Check, Clock, Hourglass, UserRound } from "lucide-react";
 import Image from "next/image";
 import { useState } from "react";
+import { tabKeys } from "@/lib/tabKeys";
 import { Section } from "./Section";
 import { Button } from "./Button";
 import { Item, Stagger } from "./Motion";
@@ -112,7 +113,7 @@ export function Procedures() {
         <Item className="flex flex-col justify-between gap-3 md:flex-row md:items-end">
           <div>
             <p className="eyebrow mb-[1.5vh] text-oliva">Procedimentos</p>
-            <h2 className="text-[clamp(2.1rem,min(9.6vw,7.4vh),5.4rem)] leading-[0.95] tracking-tighter uppercase">
+            <h2 className="text-[clamp(2.1rem,min(9.6vw,7.4vh),5.4rem)] md:text-[clamp(2.1rem,min(5.6vw,7.4vh),5.4rem)] leading-[0.95] tracking-tighter uppercase">
               Indicação precisa, <span className="text-caramelo">sempre.</span>
             </h2>
           </div>
@@ -132,8 +133,12 @@ export function Procedures() {
                     key={x.name}
                     type="button"
                     role="tab"
+                    id={`proc-tab-${k}`}
                     aria-selected={on}
+                    aria-controls={`proc-panel-${k}`}
+                    tabIndex={on ? 0 : -1}
                     onClick={() => setI(k)}
+                    onKeyDown={(e) => tabKeys(e, k, procedures.length, setI, "proc-tab")}
                     className={`group group relative flex h-9 w-[10.75rem] shrink-0 snap-start items-center justify-center gap-2 rounded-full border px-3 text-left whitespace-nowrap transition-all duration-500 md:h-auto md:w-auto md:justify-start md:gap-3 md:rounded-none md:border-0 md:border-b md:border-caramelo/25 md:px-0 md:py-[1.05vh] ${
                       on ? "border-caramelo bg-caramelo text-marfim md:bg-transparent md:text-caramelo" : "border-vinho/20 hover:border-caramelo md:hover:pl-2"
                     }`}
@@ -157,6 +162,8 @@ export function Procedures() {
                   <div
                     key={p.name}
                     role="tabpanel"
+                    id={`proc-panel-${k}`}
+                    aria-labelledby={`proc-tab-${k}`}
                     aria-hidden={!on}
                     className={`col-start-1 row-start-1 transition-[opacity,transform,visibility] duration-500 ${on ? "visible translate-y-0 opacity-100" : "invisible translate-y-3 opacity-0"}`}
                   >
@@ -169,7 +176,7 @@ export function Procedures() {
                     </div>
                     <div className="min-w-0 flex-1">
                     {/* miniatura no celular, ao lado do título */}
-                    <div className="float-right mb-1 ml-3 h-[4.6rem] w-[3.6rem] overflow-hidden rounded-sm tall:hidden">
+                    <div className="float-right mb-1 ml-3 h-[4.6rem] w-[3.6rem] overflow-hidden rounded-sm short:hidden tall:hidden">
                       <Image src={p.photo[0]} alt="" width={120} height={150} style={{ objectPosition: p.photo[1] }} className="h-full w-full object-cover" />
                     </div>
                     <p className="eyebrow text-caramelo">{p.full}</p>
@@ -183,21 +190,21 @@ export function Procedures() {
                       ].map(([Icon, label, v]) => {
                         const I = Icon as typeof Clock;
                         return (
-                          <div key={label as string} className="flex gap-2.5">
-                            <I size={14} strokeWidth={1.5} className="mt-0.5 shrink-0 text-caramelo" />
-                            <div>
-                              <dt className="eyebrow fat-sm !text-[0.55rem] text-caramelo">{label as string}</dt>
-                              <dd className="text-vinho/90">{v as string}</dd>
-                            </div>
+                          <div key={label as string} className="relative pl-6">
+                            <dt className="eyebrow fat-sm !text-[0.55rem] text-caramelo">
+                              <I aria-hidden size={14} strokeWidth={1.5} className="absolute top-0.5 left-0 text-caramelo" />
+                              {label as string}
+                            </dt>
+                            <dd className="text-vinho/90">{v as string}</dd>
                           </div>
                         );
                       })}
-                      <div className="hidden gap-2.5 tall:flex">
-                        <Check size={14} strokeWidth={1.5} className="mt-0.5 shrink-0 text-caramelo" />
-                        <div>
-                          <dt className="eyebrow fat-sm !text-[0.55rem] text-caramelo">O que proporciona</dt>
-                          <dd className="text-vinho/90">{p.gives.join(" · ")}</dd>
-                        </div>
+                      <div className="relative hidden pl-6 tall:block">
+                        <dt className="eyebrow fat-sm !text-[0.55rem] text-caramelo">
+                          <Check aria-hidden size={14} strokeWidth={1.5} className="absolute top-0.5 left-0 text-caramelo" />
+                          O que proporciona
+                        </dt>
+                        <dd className="text-vinho/90">{p.gives.join(" · ")}</dd>
                       </div>
                     </dl>
 

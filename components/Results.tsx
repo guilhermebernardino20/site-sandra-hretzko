@@ -1,5 +1,6 @@
 "use client";
 
+import { tabKeys } from "@/lib/tabKeys";
 import { AnimatePresence, motion } from "framer-motion";
 import { ChevronLeft, ChevronRight, Quote } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
@@ -30,7 +31,7 @@ export function Results() {
         <Item className="flex flex-col justify-between gap-3 md:flex-row md:items-end">
           <div>
             <p className="eyebrow mb-[1.5vh] text-[#DAD4C9]">Resultados naturais</p>
-            <h2 className="text-[clamp(2.1rem,min(9.6vw,7.4vh),5.4rem)] leading-[0.95] tracking-tighter uppercase">
+            <h2 className="text-[clamp(2.1rem,min(9.6vw,7.4vh),5.4rem)] md:text-[clamp(2.1rem,min(5.6vw,7.4vh),5.4rem)] leading-[0.95] tracking-tighter uppercase">
               Resultados que ninguém <span className="text-areia">percebe.</span>
             </h2>
           </div>
@@ -43,6 +44,7 @@ export function Results() {
           </div>
 
           <div className="md:col-span-6">
+            <div id="case-panel" role="tabpanel" aria-labelledby={`case-tab-${i}`} aria-live="polite">
             <AnimatePresence mode="wait">
               <motion.figure
                 key={c.id}
@@ -61,6 +63,7 @@ export function Results() {
                 </figcaption>
               </motion.figure>
             </AnimatePresence>
+            </div>
 
             <div className="mt-[2.5vh] flex items-center gap-2">
               <button type="button" onClick={() => go(-1)} aria-label="Caso anterior" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-marfim/40 transition-colors hover:bg-marfim hover:text-caramelo">
@@ -72,9 +75,13 @@ export function Results() {
                     key={x.id}
                     type="button"
                     role="tab"
+                    id={`case-tab-${k}`}
                     aria-selected={k === i}
+                    aria-controls="case-panel"
                     aria-label={`Caso ${k + 1}`}
+                    tabIndex={k === i ? 0 : -1}
                     onClick={() => setI(k)}
+                    onKeyDown={(e) => tabKeys(e, k, cases.length, setI, "case-tab")}
                     className={`fat-sm h-10 w-10 shrink-0 rounded-full border text-[0.8rem] transition-all duration-300 ${
                       k === i ? "border-[#DAD4C9] bg-[#DAD4C9] text-vinho" : "border-marfim/40 text-marfim hover:border-marfim hover:bg-marfim/10"
                     }`}

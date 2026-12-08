@@ -2,6 +2,8 @@
 
 /* telas largas e altas o bastante para mostrar os extras sem passar da altura da tela */
 @custom-variant tall (@media (min-width: 1280px) and (min-height: 820px));
+/* telas baixas (ex.: 320x568): imagens um pouco menores */
+@custom-variant short (@media (max-height: 620px));
 
 /* Tipografia: títulos em Bodoni Moda Regular (espaçamento 0);
    corpo em Hanken Grotesk Light e Semi-Bold (espaçamento 75 = 0,075em); tudo em maiúsculas.
@@ -43,7 +45,8 @@ body {
 }
 
 ::selection { background: var(--color-oliva); color: var(--color-marfim); }
-:focus-visible { outline: 2px solid var(--color-caramelo); outline-offset: 3px; }
+/* foco sempre visível: usa a cor do próprio texto, que já contrasta com o fundo claro ou escuro */
+:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
 
 /* Títulos em Bodoni Moda Regular, espaçamento 0, em maiúsculas */
 h1, h2, h3, .font-display {
@@ -72,7 +75,8 @@ body *:not(h1):not(h2):not(h3):not(.font-display):not(h1 *):not(h2 *):not(h3 *):
 
 /* Textos corridos justificados (rótulos e legendas curtas ficam à esquerda) */
 main p,
-article p {
+article p,
+main dd {
   text-align: justify;
   text-justify: inter-word;
   hyphens: auto;
@@ -203,3 +207,24 @@ html[data-logo-landed] .nav-logo { transition-property: height !important; }
 @media (prefers-reduced-motion: reduce) {
   .parallax { animation: none; scale: 1; }
 }
+
+/* Telas muito pequenas (ex.: iPhone SE 1ª geração, 320 px): texto um pouco menor,
+   e a rolagem deixa de "prender" em cada seção, para nada ficar fora de alcance se uma seção passar da altura da tela */
+@media (max-width: 359px) {
+  html { font-size: 87.5%; }
+}
+@media (max-height: 620px) {
+  #conteudo { scroll-snap-type: y proximity; }
+}
+
+/* No computador, todo texto corrido fica justificado; citações em destaque ficam alinhadas à esquerda,
+   porque em letra grande a justificação abre buracos entre as palavras */
+@media (min-width: 768px) {
+  main p:not(.eyebrow):not([style*="center"]):not(blockquote p),
+  main dd,
+  article p:not(.eyebrow):not(blockquote p) {
+    text-align: justify !important;
+    text-align-last: left;
+  }
+}
+main blockquote, main blockquote p { text-align: left !important; }

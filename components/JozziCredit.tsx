@@ -2,7 +2,8 @@
 
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowUpRight, X } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useDialogFocus } from "@/lib/useDialogFocus";
 import { createPortal } from "react-dom";
 
 // TODO: confirmar o endereço do site e o texto institucional da Jozzi
@@ -13,12 +14,9 @@ export function JozziCredit() {
   const [open, setOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [open]);
+  const dialog = useRef<HTMLDivElement>(null);
+  const close = useCallback(() => setOpen(false), []);
+  useDialogFocus(dialog, open, close);
 
   return (
     <>
@@ -39,6 +37,7 @@ export function JozziCredit() {
                 className="fixed inset-0 z-[100] flex items-center justify-center bg-vinho/70 p-5 backdrop-blur-sm"
               >
                 <motion.div
+                  ref={dialog}
                   role="dialog"
                   aria-modal="true"
                   aria-labelledby="jozzi-title"
