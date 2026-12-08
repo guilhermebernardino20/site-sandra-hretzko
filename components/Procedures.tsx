@@ -1,6 +1,5 @@
 "use client";
 
-import { ArrowUpRight } from "lucide-react";
 import Image from "next/image";
 import { useState } from "react";
 import { tabKeys } from "@/lib/tabKeys";
@@ -121,10 +120,10 @@ export function Procedures() {
           </p>
         </Item>
 
-        <Item className="mt-[2.4vh] grid grid-cols-[minmax(0,1fr)] gap-[1.8vh] md:grid-cols-12 md:gap-10 lg:gap-14">
+        <Item className="mt-[2vh] grid grid-cols-[minmax(0,1fr)] gap-[1.6vh] lg:mt-[4vh] lg:grid-cols-12 lg:gap-16 xl:gap-20">
           {/* Lista (desktop) / abas rolantes (celular) */}
-          <div className="min-w-0 md:col-span-4">
-            <div role="tablist" aria-label="Procedimentos" aria-orientation="vertical" className="-mx-6 flex snap-x gap-2 overflow-x-auto px-6 pb-1 md:mx-0 md:flex-col md:gap-0 md:overflow-visible md:border-t md:border-vinho/15 md:px-0 md:pb-0 [&::-webkit-scrollbar]:hidden">
+          <div className="min-w-0 lg:col-span-4">
+            <div role="tablist" aria-label="Procedimentos" className="-mx-6 flex snap-x gap-2 overflow-x-auto px-6 pb-1 lg:mx-0 lg:flex-col lg:gap-0 lg:overflow-visible lg:px-0 lg:pb-0 [&::-webkit-scrollbar]:hidden">
               {procedures.map((x, k) => {
                 const on = k === i;
                 return (
@@ -138,23 +137,23 @@ export function Procedures() {
                     tabIndex={on ? 0 : -1}
                     onClick={() => setI(k)}
                     onKeyDown={(e) => tabKeys(e, k, procedures.length, setI, "proc-tab")}
-                    className={`group relative flex h-10 shrink-0 snap-start items-center gap-2.5 border px-4 text-left whitespace-nowrap transition-colors duration-500 md:h-auto md:gap-4 md:border-0 md:border-b md:border-vinho/15 md:px-0 md:py-[1.15vh] ${
-                      on ? "border-vinho bg-vinho text-marfim md:bg-transparent md:text-vinho" : "border-vinho/20 text-vinho/70 hover:text-vinho"
+                    className={`group group relative flex h-9 w-[10.75rem] shrink-0 snap-start items-center justify-center gap-2 rounded-full border px-3 text-left whitespace-nowrap transition-all duration-500 lg:h-auto lg:w-auto lg:justify-start lg:gap-3 lg:rounded-none lg:border-0 lg:border-b lg:border-caramelo/25 lg:px-0 lg:py-[1.45vh] ${
+                      on ? "border-caramelo bg-caramelo text-marfim lg:bg-transparent lg:text-caramelo" : "border-vinho/20 hover:border-caramelo lg:hover:pl-2"
                     }`}
                   >
-                    {/* filete que marca a opção ativa (desktop) */}
-                    <span aria-hidden className={`absolute top-0 left-0 hidden h-full w-px bg-caramelo transition-transform duration-500 md:block ${on ? "scale-y-100" : "scale-y-0"}`} />
-                    <span className={`eyebrow tabular-nums !text-[0.6rem] transition-all duration-500 md:pl-0 ${on ? "text-marfim md:pl-4 md:text-caramelo" : "text-oliva group-hover:md:pl-2"}`}>{String(k + 1).padStart(2, "0")}</span>
-                    <span className="fat-sm text-[0.78rem] md:text-[0.95rem]">{x.name}</span>
+                    <span className={`eyebrow !text-[0.6rem] ${on ? "text-marfim lg:text-caramelo" : "text-oliva"}`}>0{k + 1}</span>
+                    <span className="fat-sm text-[0.8rem] tracking-tight lg:text-lg">{x.name}</span>
+                    {on && <span aria-hidden className="ml-auto hidden h-px w-8 bg-caramelo lg:block" />}
                   </button>
                 );
               })}
             </div>
           </div>
 
-          {/* Detalhe: todos os painéis ocupam a mesma célula, então a altura não pula ao trocar */}
-          <div className="min-w-0 md:col-span-8">
-            <div className="relative grid md:h-full">
+          {/* Detalhe */}
+          <div className="min-w-0 lg:col-span-8">
+            {/* Todos os painéis ocupam a mesma célula: o cartão tem sempre a altura do maior */}
+            <div role="presentation" className="relative grid overflow-hidden rounded-sm border border-vinho/10 bg-areia/70 p-3.5 text-vinho md:p-6 lg:p-7 xl:p-8">
               {procedures.map((p, k) => {
                 const on = k === i;
                 return (
@@ -164,56 +163,50 @@ export function Procedures() {
                     id={`proc-panel-${k}`}
                     aria-labelledby={`proc-tab-${k}`}
                     aria-hidden={!on}
-                    className={`col-start-1 row-start-1 grid gap-[1.2vh] transition-[opacity,transform,visibility] duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] md:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] md:gap-8 ${
-                      on ? "visible translate-y-0 opacity-100" : "invisible translate-y-2 opacity-0"
-                    }`}
+                    className={`col-start-1 row-start-1 transition-[opacity,transform,visibility] duration-500 ${on ? "visible translate-y-0 opacity-100" : "invisible translate-y-3 opacity-0"}`}
                   >
-                    {/* foto padronizada em preto e branco */}
-                    <figure className="relative h-[9vh] overflow-hidden rounded-sm short:hidden md:h-auto md:min-h-[36vh]">
-                      <Image src={p.photo[0]} alt="" fill sizes="(min-width: 768px) 26vw, 90vw" style={{ objectPosition: p.photo[1] }} className="object-cover" />
-                      <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-vinho/55 via-transparent to-transparent" />
-                      <span aria-hidden className="font-display absolute bottom-3 left-4 text-4xl leading-none text-marfim md:bottom-5 md:left-5 md:text-6xl">
-                        {String(k + 1).padStart(2, "0")}
-                      </span>
-                    </figure>
+                    <div className="flex gap-4 lg:gap-9">
+                    {/* foto padronizada em preto e branco (desktop) */}
+                    <div className="relative order-last hidden w-[9.5rem] shrink-0 overflow-hidden rounded-sm md:block xl:w-[11rem]">
+                      <Image src={p.photo[0]} alt="" fill sizes="220px" style={{ objectPosition: p.photo[1] }} className="object-cover" />
+                      <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-vinho/60 via-transparent to-transparent" />
+                      <span aria-hidden className="fat absolute bottom-3 left-4 text-5xl leading-none text-marfim/90">0{k + 1}</span>
+                    </div>
+                    <div className="min-w-0 flex-1">
+                    {/* miniatura no celular, ao lado do título */}
+                    <div className="float-right mb-1 ml-3 h-[4.6rem] w-[3.6rem] overflow-hidden rounded-sm short:hidden md:hidden">
+                      <Image src={p.photo[0]} alt="" width={120} height={150} style={{ objectPosition: p.photo[1] }} className="h-full w-full object-cover" />
+                    </div>
+                    <p className="eyebrow text-caramelo">{p.full}</p>
+                    <h3 className="mt-1.5 max-w-md text-[0.95rem] leading-[1.15] tracking-tight lg:mt-3 lg:text-[1.45rem]">{p.lead}</h3>
 
-                    <div className="flex min-w-0 flex-col">
-                      <p className="eyebrow flex items-center gap-3 text-caramelo">
-                        {p.full}
-                        <span aria-hidden className="hidden text-vinho/40 md:inline">
-                          {String(k + 1).padStart(2, "0")} / {String(procedures.length).padStart(2, "0")}
-                        </span>
-                      </p>
-                      <h3 className="mt-[0.8vh] text-[1rem] leading-[1.12] md:text-[clamp(1.15rem,1.55vw,1.6rem)]">{p.lead}</h3>
-
-                      {/* ficha técnica em linhas, como uma tabela editorial */}
-                      <dl className="mt-[1.4vh] border-t border-vinho/15 text-[0.76rem] leading-snug md:text-[0.8rem]">
-                        {[
-                          ["Para quem", p.who],
-                          ["Duração", p.duration],
-                          ["Resultado", p.result],
-                        ].map(([label, v]) => (
-                          <div key={label} className="grid grid-cols-[6.2rem_minmax(0,1fr)] gap-3 border-b border-vinho/15 py-[0.7vh] md:grid-cols-[7.5rem_minmax(0,1fr)] md:py-[1vh]">
-                            <dt className="eyebrow !text-[0.56rem] text-caramelo">{label}</dt>
-                            <dd className="text-vinho/90">{v}</dd>
-                          </div>
-                        ))}
-                        <div className="hidden grid-cols-[7.5rem_minmax(0,1fr)] gap-3 border-b border-vinho/15 py-[1vh] tall:grid">
-                          <dt className="eyebrow !text-[0.56rem] text-caramelo">Proporciona</dt>
-                          <dd className="text-vinho/90">{p.gives.join(" · ")}</dd>
+                    <dl className="mt-3 border-t border-vinho/15 text-[0.76rem] leading-relaxed lg:mt-5 lg:text-[0.78rem]">
+                      {[
+                        ["Para quem", p.who],
+                        ["Duração", p.duration],
+                        ["Resultado", p.result],
+                      ].map(([label, v]) => (
+                        <div key={label} className="grid grid-cols-1 gap-0.5 border-b border-vinho/15 py-[0.75vh] sm:grid-cols-[5.6rem_minmax(0,1fr)] sm:gap-3 lg:grid-cols-[6.5rem_minmax(0,1fr)] lg:gap-5 lg:py-[1.1vh]">
+                          <dt className="eyebrow !text-[0.55rem] text-caramelo">{label}</dt>
+                          <dd className="text-vinho/90">{v}</dd>
                         </div>
-                      </dl>
+                      ))}
+                      <div className="hidden grid-cols-[6.5rem_minmax(0,1fr)] gap-5 border-b border-vinho/15 py-[1.1vh] [@media(min-width:1280px)_and_(min-height:1000px)]:grid">
+                        <dt className="eyebrow !text-[0.55rem] text-caramelo">Proporciona</dt>
+                        <dd className="text-vinho/90">{p.gives.join(" · ")}</dd>
+                      </div>
+                    </dl>
 
-                      <a
-                        href={waLink(`Olá, Dra. Sandra! Gostaria de saber mais sobre ${p.full.toLowerCase()}.`)}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        tabIndex={on ? 0 : -1}
-                        className="fat-sm group mt-[1.6vh] inline-flex w-fit items-center gap-3 border border-vinho px-5 py-3 text-[0.68rem] text-vinho transition-colors duration-500 hover:bg-vinho hover:text-marfim md:mt-auto"
-                      >
-                        Perguntar sobre {p.name.toLowerCase()}
-                        <ArrowUpRight aria-hidden size={14} strokeWidth={1.75} className="transition-transform duration-500 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                      </a>
+                    <a
+                      href={waLink(`Olá, Dra. Sandra! Gostaria de saber mais sobre ${p.full.toLowerCase()}.`)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      tabIndex={on ? 0 : -1}
+                      className="fat-sm link-draw mt-4 inline-flex items-center gap-2 text-sm text-caramelo lg:mt-5"
+                    >
+                      Perguntar sobre {p.name.toLowerCase()} →
+                    </a>
+                    </div>
                     </div>
                   </div>
                 );
