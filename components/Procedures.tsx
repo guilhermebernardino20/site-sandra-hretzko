@@ -116,7 +116,7 @@ export function Procedures() {
               Indicação precisa, <span className="text-caramelo">sempre.</span>
             </h2>
           </div>
-          <p className="hidden max-w-xs text-sm xl:block">
+          <p className="hidden max-w-xs text-sm tall:block">
             Prazos são médias; na avaliação você recebe uma estimativa honesta para o seu caso.
           </p>
         </Item>
@@ -162,14 +162,14 @@ export function Procedures() {
                   >
                     <div className="flex gap-3 md:gap-6">
                     {/* foto padronizada em preto e branco (desktop) */}
-                    <div className="relative order-last hidden w-[13rem] shrink-0 overflow-hidden rounded-sm md:block">
+                    <div className="relative order-last hidden w-[13rem] shrink-0 overflow-hidden rounded-sm tall:block">
                       <Image src={p.photo[0]} alt="" fill sizes="220px" style={{ objectPosition: p.photo[1] }} className="object-cover" />
                       <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-vinho/60 via-transparent to-transparent" />
                       <span aria-hidden className="fat absolute bottom-3 left-4 text-5xl leading-none text-marfim/90">0{k + 1}</span>
                     </div>
                     <div className="min-w-0 flex-1">
                     {/* miniatura no celular, ao lado do título */}
-                    <div className="float-right mb-1 ml-3 h-[4.6rem] w-[3.6rem] overflow-hidden rounded-sm md:hidden">
+                    <div className="float-right mb-1 ml-3 h-[4.6rem] w-[3.6rem] overflow-hidden rounded-sm tall:hidden">
                       <Image src={p.photo[0]} alt="" width={120} height={150} style={{ objectPosition: p.photo[1] }} className="h-full w-full object-cover" />
                     </div>
                     <p className="eyebrow text-caramelo">{p.full}</p>
@@ -192,7 +192,7 @@ export function Procedures() {
                           </div>
                         );
                       })}
-                      <div className="hidden gap-2.5 md:flex">
+                      <div className="hidden gap-2.5 tall:flex">
                         <Check size={14} strokeWidth={1.5} className="mt-0.5 shrink-0 text-caramelo" />
                         <div>
                           <dt className="eyebrow fat-sm !text-[0.55rem] text-caramelo">O que proporciona</dt>
@@ -219,7 +219,7 @@ export function Procedures() {
           </div>
         </Item>
 
-        <Item className="mt-[2.5vh] hidden xl:block">
+        <Item className="mt-[2.5vh] hidden tall:block">
           <Button href={whatsappUrl} variant="wine">
             Quero uma avaliação
           </Button>

@@ -25,7 +25,7 @@ export function Hero() {
           <Item>
             <p className="eyebrow mb-[2.4vh] text-caramelo">Harmonização orofacial natural</p>
           </Item>
-          <motion.h1 className="text-[clamp(2.6rem,min(15.5cqw,12.5vh),8.2rem)] leading-[0.95] whitespace-nowrap">
+          <motion.h1 className="text-[clamp(2rem,min(12.2cqw,12.5vh),8.2rem)] leading-[0.95] whitespace-nowrap">
             <MaskLine>Realçar</MaskLine>
             <MaskLine>
               o que já é <span className="text-caramelo">seu</span>

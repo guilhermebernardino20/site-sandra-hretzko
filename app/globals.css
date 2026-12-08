@@ -1,7 +1,11 @@
 @import "tailwindcss";
 
-/* Fontes da marca (Manual de Marca) via Adobe Fonts: ivyora-display nos títulos, gopher nos textos.
-   O kit é carregado por <link> em app/layout.tsx. */
+/* telas largas e altas o bastante para mostrar os extras sem passar da altura da tela */
+@custom-variant tall (@media (min-width: 1280px) and (min-height: 820px));
+
+/* Tipografia: títulos em Bodoni Moda Regular (espaçamento 0);
+   corpo em Hanken Grotesk Light e Semi-Bold (espaçamento 75 = 0,075em); tudo em maiúsculas.
+   As fontes são carregadas por next/font em app/layout.tsx. */
 
 @theme inline {
   /* Paleta oficial do Manual de Marca */
@@ -11,18 +15,24 @@
   --color-caramelo: #835c35;
   --color-areia: #dad4c9;
   --color-marfim: #f4f1ee;
-  --font-sans: "gopher", var(--font-fallback), system-ui, sans-serif;
-  --font-display: "ivyora-display", var(--font-serif), Georgia, serif;
+  --font-sans: var(--font-body), system-ui, sans-serif;
+  --font-display: var(--font-title), Georgia, serif;
 }
 
 html, body { height: 100%; }
-html { scroll-behavior: smooth; }
+html {
+  scroll-behavior: smooth;
+  /* maiúsculas com espaçamento 75 ocupam mais espaço: base levemente menor para tudo caber em uma tela */
+  font-size: 93.75%;
+}
 
 body {
   background: var(--color-marfim);
   color: var(--color-vinho);
   font-family: var(--font-sans);
-  font-weight: 300;
+  font-weight: 300; /* Hanken Grotesk Light */
+  letter-spacing: 0.075em; /* espaçamento 75 */
+  text-transform: uppercase; /* maiúsculo tudo */
   -webkit-font-smoothing: antialiased;
   font-synthesis: none;
   text-size-adjust: 100%;
@@ -35,25 +45,29 @@ body {
 ::selection { background: var(--color-oliva); color: var(--color-marfim); }
 :focus-visible { outline: 2px solid var(--color-caramelo); outline-offset: 3px; }
 
-/* Títulos em IvyOra Display, em frase (não em caixa-alta); o destaque é só de cor */
+/* Títulos em Bodoni Moda Regular, espaçamento 0, em maiúsculas */
 h1, h2, h3, .font-display {
   font-family: var(--font-display);
-  font-weight: 400;
-  letter-spacing: -0.012em;
-  word-spacing: 0.08em;
-  text-transform: none !important;
-  text-wrap: balance; /* quebras de linha equilibradas, sem palavra sozinha */
+  font-weight: 400 !important;
+  letter-spacing: 0 !important;
+  text-transform: uppercase !important;
+  text-wrap-style: balance; /* quebras de linha equilibradas, sem palavra sozinha */
   hyphens: manual;
   font-feature-settings: "kern", "liga", "dlig";
 }
-.fat, .fat-sm { font-weight: 500; }
+/* Destaques do corpo em Hanken Grotesk Semi-Bold */
+.fat, .fat-sm, strong, b { font-weight: 600; }
+
+/* Espaçamento 75 e maiúsculas em todo o texto do corpo, sobrepondo ajustes locais */
+body *:not(h1):not(h2):not(h3):not(.font-display):not(h1 *):not(h2 *):not(h3 *):not(.font-display *) {
+  letter-spacing: 0.075em !important;
+  text-transform: uppercase !important;
+}
 
 /* Rótulos pequenos em caixa-alta espaçada */
 .eyebrow {
   font-size: 0.7rem;
-  font-weight: 500;
-  text-transform: uppercase;
-  letter-spacing: 0.34em;
+  font-weight: 600;
 }
 
 /* Textos corridos justificados (rótulos e legendas curtas ficam à esquerda) */
@@ -62,7 +76,7 @@ article p {
   text-align: justify;
   text-justify: inter-word;
   hyphens: auto;
-  text-wrap: pretty; /* evita viúvas e órfãs */
+  text-wrap-style: pretty; /* evita viúvas e órfãs */
 }
 main .eyebrow,
 article .eyebrow,

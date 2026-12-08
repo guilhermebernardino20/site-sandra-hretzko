@@ -34,7 +34,7 @@ export function Results() {
               Resultados que ninguém <span className="text-areia">percebe.</span>
             </h2>
           </div>
-          <p className="max-w-xs text-[0.85rem] leading-snug text-marfim/85 md:text-base">Quem vê, nota você, não o procedimento.</p>
+          <p className="hidden max-w-xs leading-snug text-marfim/85 md:block md:text-base">Quem vê, nota você, não o procedimento.</p>
         </Item>
 
         <Item className="mt-[3vh] grid items-center gap-[2vh] md:grid-cols-12 md:gap-12">
@@ -52,7 +52,7 @@ export function Results() {
                 transition={{ duration: 0.35 }}
               >
                 <Quote size={26} strokeWidth={1.5} className="text-[#DAD4C9]" />
-                <blockquote className="fat-sm mt-2 text-[1.1rem] leading-snug md:mt-4 md:text-[1.8rem]">“{c.quote}”</blockquote>
+                <blockquote className="fat-sm mt-2 text-[1rem] leading-snug md:mt-4 md:text-[1.8rem]">“{c.quote}”</blockquote>
                 <figcaption className="mt-3 md:mt-5">
                   <p className="eyebrow !text-[0.62rem] text-[#DAD4C9]">{c.patient}</p>
                   <p className="mt-1 text-[0.8rem] text-marfim/80 md:text-sm">
