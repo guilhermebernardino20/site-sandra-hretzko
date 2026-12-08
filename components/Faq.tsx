@@ -2,7 +2,7 @@
 
 import { AnimatePresence, motion } from "framer-motion";
 import { Plus } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Section } from "./Section";
 import { Button } from "./Button";
 import { Item, Stagger } from "./Motion";
@@ -38,12 +38,16 @@ const faqs = [
 
 export function Faq() {
   const [open, setOpen] = useState<number | null>(0);
+  // em telas baixas (ex.: 320x568) a primeira resposta começa fechada, para a seção caber na tela
+  useEffect(() => {
+    if (window.matchMedia("(max-height: 620px)").matches) setOpen(null);
+  }, []);
   return (
     <Section id="duvidas" theme="white">
       <Stagger className="grid gap-[3vh] md:grid-cols-12 md:gap-14">
         <Item className="md:col-span-5">
           <p className="eyebrow mb-[1.5vh] text-caramelo">Dúvidas frequentes</p>
-          <h2 className="text-[clamp(2.1rem,min(9.6vw,7.4vh),5.4rem)] md:text-[clamp(2.1rem,min(5.6vw,7.4vh),5.4rem)] leading-[0.95] tracking-tighter uppercase">
+          <h2 className="text-[clamp(2.1rem,min(9.6vw,7.4vh),5.4rem)] md:text-[clamp(2.1rem,min(4.2vw,6.6vh),4.4rem)] leading-[0.98] tracking-tighter uppercase">
             O que mais <span className="text-caramelo">perguntam.</span>
           </h2>
           <div className="mt-[3vh] hidden md:block">

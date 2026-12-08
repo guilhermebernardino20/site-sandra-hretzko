@@ -75,11 +75,10 @@ body *:not(h1):not(h2):not(h3):not(.font-display):not(h1 *):not(h2 *):not(h3 *):
 
 /* Textos corridos justificados (rótulos e legendas curtas ficam à esquerda) */
 main p,
-article p,
-main dd {
+article p {
   text-align: justify;
   text-justify: inter-word;
-  hyphens: auto;
+  hyphens: manual; /* em maiúsculas, palavra partida fica deselegante */
   text-wrap-style: pretty; /* evita viúvas e órfãs */
 }
 main .eyebrow,
@@ -220,11 +219,12 @@ html[data-logo-landed] .nav-logo { transition-property: height !important; }
 /* No computador, todo texto corrido fica justificado; citações em destaque ficam alinhadas à esquerda,
    porque em letra grande a justificação abre buracos entre as palavras */
 @media (min-width: 768px) {
-  main p:not(.eyebrow):not([style*="center"]):not(blockquote p),
-  main dd,
-  article p:not(.eyebrow):not(blockquote p) {
+  main p:not(.eyebrow):not(.lead):not(.fat-sm):not([style*="center"]):not(blockquote p),
+  article p:not(.eyebrow):not(.lead):not(blockquote p) {
     text-align: justify !important;
     text-align-last: left;
   }
 }
 main blockquote, main blockquote p { text-align: left !important; }
+/* Texto de abertura (lead), dados curtos e descrições em colunas estreitas: alinhados à esquerda */
+main .lead, main dd, main p.fat-sm { text-align: left !important; }

@@ -46,7 +46,7 @@ export function Section({
           </p>
         );
       })()}
-      <div className="relative z-[1] mx-auto my-auto w-full max-w-6xl px-6 pt-[11vh] pb-[6vh] md:px-12">{children}</div>
+      <div className="relative z-[1] mx-auto my-auto w-full max-w-6xl px-6 pt-[11vh] pb-[6vh] short:pb-[3vh] md:px-12">{children}</div>
       {footer}
     </section>
   );

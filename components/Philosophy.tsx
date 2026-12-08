@@ -20,7 +20,7 @@ export function Philosophy() {
             </h2>
           </Item>
           <Item>
-            <p className="mt-[2vh] text-[1.02rem] leading-snug md:text-[1.7rem] md:leading-snug">
+            <p className="lead mt-[2.4vh] text-[1rem] leading-[1.45] md:text-[1.45rem] md:leading-[1.4]">
               “Eu não quero ficar com cara de outra pessoa.” Depois dos 40, o receio quase nunca é envelhecer. É perder a{" "}
               <strong className="fat text-[#DAD4C9]">expressão</strong> que levou uma vida para construir.
             </p>
