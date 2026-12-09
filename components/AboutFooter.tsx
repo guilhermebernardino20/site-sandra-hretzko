@@ -87,6 +87,7 @@ export function AboutFooter() {
           // flor pintada do Manual de Marca (fundo vinho), esmaecida na borda esquerda
           // eslint-disable-next-line @next/next/no-img-element
           <img
+            data-drift
             src="/brand/flor-pintada.jpg"
             alt=""
             style={{
@@ -118,21 +119,21 @@ export function AboutFooter() {
             </div>
           </Item>
           <Item>
-            <ul className="flex flex-wrap gap-x-6 gap-y-2 border-t border-marfim/25 pt-[2.5vh] text-sm">
+            <ul className="flex flex-wrap gap-x-6 gap-y-0 border-t border-marfim/25 pt-[2.5vh] text-sm">
               <li>
-                <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" className="link-draw flex items-center gap-2 hover:text-areia">
+                <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" className="link-draw flex min-h-11 items-center gap-2 hover:text-areia md:min-h-0">
                   <MessageCircle size={15} strokeWidth={1.5} /> WhatsApp
                 </a>
               </li>
               <li>
-                <a href={`https://instagram.com/${site.instagram}`} target="_blank" rel="noopener noreferrer" className="link-draw flex items-center gap-2 hover:text-areia">
+                <a href={`https://instagram.com/${site.instagram}`} target="_blank" rel="noopener noreferrer" className="link-draw flex min-h-11 items-center gap-2 hover:text-areia md:min-h-0">
                   <AtSign size={15} strokeWidth={1.5} /> {site.instagram}
                 </a>
               </li>
-              <li className="flex items-center gap-2">
+              <li className="flex items-center gap-2 py-2 md:py-0">
                 <MapPin size={15} strokeWidth={1.5} /> {site.address.join(" · ")}
               </li>
-              <li className="flex items-center gap-2">
+              <li className="flex items-center gap-2 py-2 md:py-0">
                 <Clock size={15} strokeWidth={1.5} /> {site.hours}
               </li>
             </ul>

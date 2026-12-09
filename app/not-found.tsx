@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Página não encontrada | Dra. Sandr
 
 export default function NotFound() {
   return (
-    <main id="conteudo" className="flex min-h-dvh flex-col items-center justify-center bg-marfim px-6 text-center text-vinho">
+    <main id="conteudo" className="flex min-h-dvh flex-col items-center justify-center bg-white px-6 text-center text-vinho">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src="/brand/logo-linha-vinho.svg" alt="Dra. Sandra Hretzko" className="h-6 w-auto md:h-8" />
       <p className="eyebrow mt-14 text-caramelo">Erro 404</p>

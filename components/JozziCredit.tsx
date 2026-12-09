@@ -20,7 +20,7 @@ export function JozziCredit() {
 
   return (
     <>
-      <button type="button" onClick={() => setOpen(true)} aria-haspopup="dialog" className="link-draw w-fit text-left tracking-[0.16em] uppercase transition-colors hover:text-[#DAD4C9]">
+      <button type="button" onClick={() => setOpen(true)} aria-haspopup="dialog" className="link-draw inline-flex min-h-11 w-fit items-center text-left tracking-[0.16em] uppercase transition-colors hover:text-[#DAD4C9]">
         Desenvolvido por Jozzi Creative Lab
       </button>
       {mounted &&
@@ -46,7 +46,7 @@ export function JozziCredit() {
                   exit={{ opacity: 0, y: 12, scale: 0.97 }}
                   transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
                   onClick={(e) => e.stopPropagation()}
-                  className="relative w-full max-w-xl rounded-sm bg-marfim p-7 md:p-10 text-vinho shadow-2xl"
+                  className="relative w-full max-w-xl rounded-sm bg-white p-7 md:p-10 text-vinho shadow-2xl"
                 >
                   <button type="button" onClick={() => setOpen(false)} aria-label="Fechar" className="absolute top-4 right-4 flex h-9 w-9 items-center justify-center rounded-full border border-vinho/15 transition-colors hover:bg-vinho hover:text-marfim">
                     <X size={16} strokeWidth={1.5} />

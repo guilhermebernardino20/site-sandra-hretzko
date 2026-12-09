@@ -161,7 +161,7 @@ export function Loader() {
       </noscript>
 
       {/* Fundo igual ao do site: ao final só se dissolve, sem recorte, para tudo parecer um bloco só */}
-      <div aria-hidden className="ld-bg absolute inset-0 bg-marfim" />
+      <div aria-hidden className="ld-bg absolute inset-0 bg-white" />
 
       {/* Luz suave que respira */}
       <div aria-hidden className="ld-glow absolute inset-0" />

@@ -1,4 +1,5 @@
 import { Loader } from "@/components/Loader";
+import { ScrollMotion } from "@/components/ScrollMotion";
 import { Header } from "@/components/Header";
 import { FloatingCTA } from "@/components/FloatingCTA";
 import { Hero } from "@/components/Hero";
@@ -26,6 +27,7 @@ export default function Home() {
         <Results />
         <AboutFooter />
       </main>
+      <ScrollMotion />
     </>
   );
 }

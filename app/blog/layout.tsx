@@ -4,8 +4,8 @@ import { whatsappUrl } from "@/lib/site";
 
 export default function BlogLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div id="blog-scroll" className="h-dvh overflow-y-auto bg-marfim text-vinho">
-      <header className="sticky top-0 z-40 border-b border-vinho/10 bg-marfim/85 backdrop-blur-xl">
+    <div id="blog-scroll" className="h-dvh overflow-y-auto bg-white text-vinho">
+      <header className="sticky top-0 z-40 border-b border-vinho/10 bg-white/85 backdrop-blur-xl">
         <div className="mx-auto grid max-w-5xl grid-cols-[1fr_auto_1fr] items-center px-6 py-3 md:px-12 md:py-4">
           <Link href="/" className="fat-sm inline-flex w-fit items-center gap-2 text-[0.68rem] tracking-[0.2em] uppercase transition-colors hover:text-caramelo">
             <ArrowLeft size={15} strokeWidth={1.5} /> Início

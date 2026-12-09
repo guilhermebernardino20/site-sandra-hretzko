@@ -50,7 +50,7 @@ const jsonLd = {
   sameAs: [`https://instagram.com/${site.instagram}`],
 };
 
-export const viewport: Viewport = { themeColor: "#F4F1EE", width: "device-width", initialScale: 1 };
+export const viewport: Viewport = { themeColor: "#FFFFFF", width: "device-width", initialScale: 1 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

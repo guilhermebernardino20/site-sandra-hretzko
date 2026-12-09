@@ -38,7 +38,7 @@ export function Results() {
           <p className="hidden max-w-xs leading-snug text-marfim/85 md:block md:text-base">Quem vê, nota você, não o procedimento.</p>
         </Item>
 
-        <Item className="mt-[3vh] grid items-center gap-[2vh] md:grid-cols-12 md:gap-12">
+        <Item className="mt-[3vh] grid grid-cols-[minmax(0,1fr)] items-center gap-[2vh] md:grid-cols-12 md:gap-12">
           <div className="md:col-span-6">
             <BeforeAfter key={c.id} data={c} className="h-[18vh] w-full md:h-[54vh]" />
           </div>

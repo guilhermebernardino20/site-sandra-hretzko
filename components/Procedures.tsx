@@ -1,11 +1,19 @@
 "use client";
 
 import Image from "next/image";
-import { useState } from "react";
+import dynamic from "next/dynamic";
+import { Info } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { tabKeys } from "@/lib/tabKeys";
 import { Section } from "./Section";
 import { Item, Stagger } from "./Motion";
 import { waLink } from "@/lib/site";
+import { useAnatomy } from "./anatomy/useAnatomy";
+import { LAYER_CYCLE, SCENES, type Layer, type Layers } from "./anatomy/scenes";
+
+// Anatomia 3D: só baixa o código (three.js) e os modelos quando o cartão se aproxima, e só no navegador
+const AnatomyStage = dynamic(() => import("./anatomy/AnatomyStage"), { ssr: false });
+const LAYER_LABEL: Record<Layer, string> = { pele: "Pele", musculo: "Músculos", osso: "Ossos" };
 
 // Conteúdo: checklist respondido pela Dra. Sandra em 06/11/2026.
 // TODO: revisar com a Dra. e conferir as regras de publicidade do CFO antes de publicar.
@@ -102,9 +110,83 @@ const procedures = [
   },
 ];
 
+// Sobre a ilustração 3D: o que ela mostra e a licença do modelo (aparece no painel 3D e na faixa do celular)
+const infoText = (
+  <>
+    Ilustração educativa e esquemática: mostra as estruturas envolvidas, não a técnica, os pontos ou a profundidade de aplicação. As
+    animações são conceituais e não representam resultados. Modelo de um único adulto do{" "}
+    <a href="https://www.z-anatomy.com" target="_blank" rel="noopener noreferrer" className="underline">
+      Z-Anatomy
+    </a>{" "}
+    (a partir do BodyParts3D © DBCLS), adaptado,{" "}
+    <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.pt-br" target="_blank" rel="noopener noreferrer" className="underline">
+      CC BY-SA 4.0
+    </a>
+    .
+  </>
+);
+
 export function Procedures() {
   const [i, setI] = useState(0);
-  
+  const cardRef = useRef<HTMLDivElement>(null);
+  const { enabled, inView, reduced } = useAnatomy(cardRef);
+  const [ready, setReady] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const [info, setInfo] = useState(false);
+  const [layers, setLayers] = useState<Layers>(LAYER_CYCLE[0]);
+  const [manual, setManual] = useState(false);
+  const [dragged, setDragged] = useState(false);
+  const tabs = useRef<HTMLDivElement>(null);
+  const swipe = useRef<{ x: number; y: number } | null>(null);
+  const show3d = enabled && !failed;
+  const on3d = show3d && ready;
+
+  // se o 3D sair (tela estreita ou erro), a foto volta e o próximo carregamento recomeça do zero
+  useEffect(() => {
+    if (!show3d) setReady(false);
+  }, [show3d]);
+
+  // celular: a aba aberta fica centralizada na faixa (rola só a faixa, nunca a página)
+  useEffect(() => {
+    const strip = tabs.current;
+    const tab = strip?.children[i] as HTMLElement | undefined;
+    if (!strip || !tab || strip.scrollWidth <= strip.clientWidth) return;
+    strip.scrollTo({ left: tab.offsetLeft - (strip.clientWidth - tab.offsetWidth) / 2, behavior: reduced ? "auto" : "smooth" });
+  }, [i, reduced]);
+
+  // celular: deslizar o texto para o lado troca de procedimento (a rolagem vertical continua livre)
+  const onSwipeStart = (e: React.PointerEvent) => {
+    if (e.pointerType !== "touch" || matchMedia("(min-width: 768px)").matches || (e.target as HTMLElement).closest("[data-lab],a,button")) return;
+    swipe.current = { x: e.clientX, y: e.clientY };
+  };
+  const onSwipeEnd = (e: React.PointerEvent) => {
+    const s0 = swipe.current;
+    swipe.current = null;
+    if (!s0) return;
+    const dx = e.clientX - s0.x;
+    if (Math.abs(dx) > 56 && Math.abs(dx) > Math.abs(e.clientY - s0.y) * 1.6) setI((v) => Math.min(procedures.length - 1, Math.max(0, v + (dx < 0 ? 1 : -1))));
+  };
+
+  // Full Face: as camadas se alternam sozinhas até a pessoa usar os botões
+  useEffect(() => {
+    if (!on3d || i !== 5 || manual || reduced || !inView) return;
+    let k = 0;
+    setLayers(LAYER_CYCLE[0]);
+    const id = setInterval(() => {
+      k = (k + 1) % LAYER_CYCLE.length;
+      setLayers(LAYER_CYCLE[k]);
+    }, 2800);
+    return () => clearInterval(id);
+  }, [on3d, i, manual, reduced, inView]);
+
+  const toggle = (l: Layer) => {
+    setManual(true);
+    setLayers((s) => {
+      const n = { ...s, [l]: !s[l] };
+      return n.pele || n.musculo || n.osso ? n : s;
+    });
+  };
+
   return (
     <Section id="procedimentos">
       <Stagger>
@@ -120,10 +202,10 @@ export function Procedures() {
           </p>
         </Item>
 
-        <Item className="mt-[2vh] grid grid-cols-[minmax(0,1fr)] gap-[1.6vh] lg:mt-[4vh] lg:grid-cols-12 lg:gap-16 xl:gap-20">
+        <Item className="mt-[2vh] grid grid-cols-[minmax(0,1fr)] max-md:pb-16 gap-[1.6vh] lg:mt-[4vh] lg:grid-cols-[18rem_minmax(0,1fr)] lg:gap-10 xl:gap-12">
           {/* Lista (desktop) / abas rolantes (celular) */}
-          <div className="min-w-0 lg:col-span-4">
-            <div role="tablist" aria-label="Procedimentos" className="-mx-6 flex snap-x gap-2 overflow-x-auto px-6 pb-1 lg:mx-0 lg:flex-col lg:gap-0 lg:overflow-visible lg:px-0 lg:pb-0 [&::-webkit-scrollbar]:hidden">
+          <div className="min-w-0">
+            <div ref={tabs} role="tablist" aria-label="Procedimentos" className="-mx-6 flex snap-x gap-2 overflow-x-auto px-6 pb-1 [mask-image:linear-gradient(to_right,transparent,#000_1.25rem,#000_calc(100%-1.75rem),transparent)] lg:mx-0 lg:[mask-image:none] lg:flex-col lg:gap-0 lg:overflow-visible lg:px-0 lg:pb-0 [&::-webkit-scrollbar]:hidden">
               {procedures.map((x, k) => {
                 const on = k === i;
                 return (
@@ -137,7 +219,7 @@ export function Procedures() {
                     tabIndex={on ? 0 : -1}
                     onClick={() => setI(k)}
                     onKeyDown={(e) => tabKeys(e, k, procedures.length, setI, "proc-tab")}
-                    className={`group group relative flex h-9 w-[10.75rem] shrink-0 snap-start items-center justify-center gap-2 rounded-full border px-3 text-left whitespace-nowrap transition-all duration-500 lg:h-auto lg:w-auto lg:justify-start lg:gap-3 lg:rounded-none lg:border-0 lg:border-b lg:border-caramelo/25 lg:px-0 lg:py-[1.45vh] ${
+                    className={`group group relative flex h-11 w-[10.75rem] shrink-0 snap-start items-center justify-center gap-2 rounded-full border px-3 text-left whitespace-nowrap transition-all duration-500 lg:h-auto lg:w-auto lg:justify-start lg:gap-3 lg:rounded-none lg:border-0 lg:border-b lg:border-caramelo/25 lg:px-0 lg:py-[1.45vh] ${
                       on ? "border-caramelo bg-caramelo text-marfim lg:bg-transparent lg:text-caramelo" : "border-vinho/20 hover:border-caramelo lg:hover:pl-2"
                     }`}
                   >
@@ -151,9 +233,46 @@ export function Procedures() {
           </div>
 
           {/* Detalhe */}
-          <div className="min-w-0 lg:col-span-8">
+          <div className="min-w-0">
             {/* Todos os painéis ocupam a mesma célula: o cartão tem sempre a altura do maior */}
-            <div role="presentation" className="relative grid overflow-hidden rounded-sm border border-vinho/10 bg-areia/70 p-3.5 text-vinho md:p-6 lg:p-7 xl:p-8">
+            <div
+              ref={cardRef}
+              role="presentation"
+              onPointerDown={onSwipeStart}
+              onPointerUp={onSwipeEnd}
+              onPointerCancel={() => (swipe.current = null)}
+              data-anatomia={on3d || undefined}
+              data-tres={show3d || undefined}
+              className="group/card relative grid touch-pan-y overflow-hidden rounded-sm border border-vinho/10 bg-areia/70 p-3.5 text-vinho [--bh:clamp(6.5rem,15vh,9.5rem)] data-[tres]:[--bh:clamp(13.5rem,30vh,16.5rem)] md:p-6 md:max-lg:data-[tres]:min-h-[min(31rem,50vh)] lg:p-7 xl:p-8"
+            >
+              {/* celular: a ilustração anatômica em quadro fixo (renderizado do próprio modelo 3D), sem o custo do WebGL
+                  nem gesto disputando a rolagem; só o quadro do procedimento aberto é baixado */}
+              <div className="relative col-start-1 row-start-1 -mx-3.5 -mt-3.5 mb-3.5 h-[var(--bh)] overflow-hidden border-b border-vinho/10 bg-[radial-gradient(120%_75%_at_50%_40%,#ffffff_0%,rgb(244_241_238/0.85)_55%,rgb(218_212_201/0.55)_100%)] short:hidden md:hidden">
+                <Image
+                  key={i}
+                  src={`/anatomia/${String(i + 1).padStart(2, "0")}.webp`}
+                  alt=""
+                  fill
+                  loading="eager"
+                  sizes="(max-width: 767px) 100vw, 1px"
+                  className="animate-[ld-fade_0.5s_ease-out] motion-reduce:animate-none object-cover"
+                />
+                <p aria-hidden className="eyebrow absolute top-3 left-3.5 !text-[0.5rem] text-oliva group-data-[tres]/card:hidden [text-shadow:0_0_2px_#fff,0_0_5px_#fff]">Anatomia 3D</p>
+                <p aria-hidden className="eyebrow absolute inset-x-3.5 bottom-2.5 !text-[0.5rem] leading-snug text-vinho/75 group-data-[tres]/card:hidden [text-shadow:0_0_2px_#fff,0_0_5px_#fff]">{SCENES[i].legenda}</p>
+                <button
+                  type="button"
+                  aria-expanded={info}
+                  aria-controls="anatomia-info-m"
+                  aria-label="Sobre esta ilustração 3D"
+                  onClick={() => setInfo((v) => !v)}
+                  className="absolute top-1.5 right-1.5 grid size-8 place-items-center rounded-full text-caramelo transition-colors hover:bg-caramelo/10 focus-visible:outline-caramelo group-data-[tres]/card:hidden"
+                >
+                  <Info size={13} strokeWidth={1.5} aria-hidden />
+                </button>
+              </div>
+              <div id="anatomia-info-m" hidden={!info} className="absolute inset-x-3 top-11 z-[2] rounded-sm bg-white/95 p-3 text-[0.6rem] leading-snug text-vinho/90 shadow-sm group-data-[tres]/card:hidden md:hidden">
+                {infoText}
+              </div>
               {procedures.map((p, k) => {
                 const on = k === i;
                 return (
@@ -163,20 +282,16 @@ export function Procedures() {
                     id={`proc-panel-${k}`}
                     aria-labelledby={`proc-tab-${k}`}
                     aria-hidden={!on}
-                    className={`col-start-1 row-start-1 transition-[opacity,transform,visibility] duration-500 ${on ? "visible translate-y-0 opacity-100" : "invisible translate-y-3 opacity-0"}`}
+                    className={`col-start-1 row-start-2 transition-[opacity,transform,visibility] duration-500 short:row-start-1 md:row-start-1 ${on ? "visible translate-y-0 opacity-100" : "invisible translate-y-3 opacity-0"}`}
                   >
                     <div className="flex gap-4 lg:gap-9">
                     {/* foto padronizada em preto e branco (desktop) */}
-                    <div className="relative order-last hidden w-[9.5rem] shrink-0 overflow-hidden rounded-sm md:block xl:w-[11rem]">
+                    <div className="relative order-last hidden w-[13rem] shrink-0 overflow-hidden rounded-sm transition-opacity duration-700 group-data-[anatomia]/card:opacity-0 md:block md:max-lg:group-data-[tres]/card:w-[17rem] lg:w-[11rem] lg:max-xl:group-data-[tres]/card:w-[13rem] xl:w-[13.5rem]">
                       <Image src={p.photo[0]} alt="" fill sizes="220px" style={{ objectPosition: p.photo[1] }} className="object-cover" />
                       <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-vinho/60 via-transparent to-transparent" />
                       <span aria-hidden className="fat absolute bottom-3 left-4 text-5xl leading-none text-marfim/90">0{k + 1}</span>
                     </div>
                     <div className="min-w-0 flex-1">
-                    {/* miniatura no celular, ao lado do título */}
-                    <div className="float-right mb-1 ml-3 h-[4.6rem] w-[3.6rem] overflow-hidden rounded-sm short:hidden md:hidden">
-                      <Image src={p.photo[0]} alt="" width={120} height={150} style={{ objectPosition: p.photo[1] }} className="h-full w-full object-cover" />
-                    </div>
                     <p className="eyebrow text-caramelo">{p.full}</p>
                     <h3 className="mt-1.5 max-w-md text-[0.95rem] leading-[1.15] tracking-tight lg:mt-3 lg:text-[1.45rem]">{p.lead}</h3>
 
@@ -202,15 +317,86 @@ export function Procedures() {
                       target="_blank"
                       rel="noopener noreferrer"
                       tabIndex={on ? 0 : -1}
-                      className="fat-sm link-draw mt-4 inline-flex items-center gap-2 text-sm text-caramelo lg:mt-5"
+                      className="fat-sm link-draw mt-4 flex min-h-12 items-center justify-between gap-3 border border-caramelo/40 px-4 text-sm text-caramelo transition-colors active:bg-caramelo/10 lg:mt-5 lg:inline-flex lg:min-h-0 lg:justify-start lg:border-0 lg:px-0"
                     >
-                      Perguntar sobre {p.name.toLowerCase()} →
+                      <span>Perguntar sobre {p.name.toLowerCase()}</span>
+                      <span aria-hidden>→</span>
                     </a>
                     </div>
                     </div>
                   </div>
                 );
               })}
+
+              {/* Anatomia 3D: no celular ocupa a faixa do topo do cartão (rolagem vertical continua livre), a partir de 768px a coluna da foto; sem WebGL ou em aparelho modesto ficam a ilustração fixa e a foto */}
+              {show3d && (
+                <div
+                  data-lab
+                  className={`pointer-events-none absolute inset-x-0 top-0 h-[var(--bh)] transition-opacity duration-700 short:max-md:hidden md:inset-y-0 md:right-0 md:left-auto md:h-auto md:w-[18.5rem] lg:w-[15.5rem] xl:w-[16.25rem] ${on3d ? "opacity-100" : "opacity-0"}`}
+                >
+                  {/* ocupa a coluna da foto (e um pouco do respiro antes dela, sem tocar no texto) e vai até as bordas do cartão */}
+                  <div className="pointer-events-auto absolute inset-0 overflow-hidden border-b border-vinho/10 bg-[radial-gradient(120%_75%_at_50%_40%,#ffffff_0%,rgb(244_241_238/0.85)_55%,rgb(218_212_201/0.55)_100%)] md:border-b-0 md:border-l">
+                    <AnatomyStage
+                      index={i}
+                      layers={layers}
+                      reduced={reduced}
+                      active={inView}
+                      onReady={() => setReady(true)}
+                      onError={() => setFailed(true)}
+                      onDrag={dragged ? undefined : () => setDragged(true)}
+                    />
+                    {/* véus suaves no topo e no rodapé: a marca, a dica, a legenda e os botões continuam legíveis quando o modelo chega até ali */}
+                    <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-14 bg-gradient-to-b from-white/80 to-transparent" />
+                    <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#ece7e0]/90 to-transparent" />
+                  </div>
+                  <div aria-hidden className="eyebrow absolute top-4 left-4 !text-[0.58rem] md:!text-[0.5rem]">
+                    <p className="text-oliva">Anatomia 3D</p>
+                    {/* dica de interação: some depois do primeiro arraste */}
+                    <p className={`mt-1 text-vinho/45 transition-opacity duration-700 ${dragged ? "opacity-0" : "opacity-100"}`}>
+                      <span className="pointer-coarse:hidden">Arraste para girar</span>
+                      <span className="hidden pointer-coarse:inline">Deslize para girar</span>
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    aria-expanded={info}
+                    aria-controls="anatomia-info"
+                    aria-label="Sobre esta ilustração 3D"
+                    onClick={() => setInfo((v) => !v)}
+                    tabIndex={on3d ? 0 : -1}
+                    className="pointer-events-auto absolute top-1 right-1 grid size-10 place-items-center md:top-2.5 md:right-2.5 md:size-7 rounded-full text-caramelo transition-colors hover:bg-caramelo/10 focus-visible:outline-caramelo"
+                  >
+                    <Info size={13} strokeWidth={1.5} aria-hidden />
+                  </button>
+                  {i === 5 ? (
+                    <div role="group" aria-label="Camadas do rosto" className="pointer-events-auto absolute inset-x-3 bottom-3.5 flex flex-wrap justify-center gap-1">
+                      {(["pele", "musculo", "osso"] as const).map((l) => (
+                        <button
+                          key={l}
+                          type="button"
+                          aria-pressed={layers[l]}
+                          onClick={() => toggle(l)}
+                          tabIndex={on3d ? 0 : -1}
+                          className={`eyebrow rounded-full border px-2.5 py-2 !text-[0.62rem] md:px-1.5 md:py-1 md:!text-[0.47rem] transition-colors duration-300 focus-visible:outline-caramelo ${
+                            layers[l] ? "border-caramelo bg-caramelo text-marfim" : "border-vinho/20 bg-white/70 text-vinho hover:border-caramelo"
+                          }`}
+                        >
+                          {LAYER_LABEL[l]}
+                        </button>
+                      ))}
+                    </div>
+                  ) : (
+                    <p aria-hidden className="eyebrow absolute inset-x-4 bottom-4 !text-[0.58rem] leading-snug text-vinho/70 md:!text-[0.5rem]">{SCENES[i].legenda}</p>
+                  )}
+                  <div
+                    id="anatomia-info"
+                    hidden={!info}
+                    className="pointer-events-auto absolute inset-x-3 top-10 rounded-sm bg-white/95 p-3 text-[0.62rem] leading-snug text-vinho/90 shadow-sm md:text-[0.55rem]"
+                  >
+                    {infoText}
+                  </div>
+                </div>
+              )}
             </div>
           </div>
         </Item>

@@ -29,7 +29,7 @@ html {
 }
 
 body {
-  background: var(--color-marfim);
+  background: #ffffff; /* branco puro */
   color: var(--color-vinho);
   font-family: var(--font-sans);
   font-weight: 300; /* Hanken Grotesk Light */
@@ -73,10 +73,10 @@ body *:not(h1):not(h2):not(h3):not(.font-display):not(h1 *):not(h2 *):not(h3 *):
   font-weight: 600;
 }
 
-/* Textos corridos justificados (rótulos e legendas curtas ficam à esquerda) */
+/* Textos corridos (rótulos e legendas curtas ficam à esquerda; justificados só no computador, mais abaixo) */
 main p,
 article p {
-  text-align: justify;
+  text-align: left; /* celular: colunas estreitas abrem buracos entre as palavras; a justificação entra a partir de 768px */
   text-justify: inter-word;
   hyphens: manual; /* em maiúsculas, palavra partida fica deselegante */
   text-wrap-style: pretty; /* evita viúvas e órfãs */
@@ -189,22 +189,26 @@ main footer p {
 html:has(#loader) .nav-logo { opacity: 0 !important; }
 html[data-logo-landed] .nav-logo { transition-property: height !important; }
 
-/* Paralaxe suave das fotos: a imagem desliza um pouco enquanto a seção passa (CSS puro, na GPU).
-   Só onde o navegador suporta animações guiadas pelo scroll; nos demais a foto fica parada. */
-@supports (animation-timeline: view()) {
-  .parallax {
-    scale: 1.14;
-    animation: parallax-drift linear both;
-    animation-timeline: view();
-    animation-range: cover;
-  }
-  @keyframes parallax-drift {
-    from { translate: 0 -4%; }
-    to { translate: 0 4%; }
-  }
-}
+/* Fotos com paralaxe: a imagem tem uma folga de escala para deslizar dentro da moldura sem mostrar borda.
+   O deslizamento em si é feito pelo GSAP (components/ScrollMotion.tsx), em todos os navegadores. */
+.parallax { scale: 1.14; }
 @media (prefers-reduced-motion: reduce) {
-  .parallax { animation: none; scale: 1; }
+  .parallax { scale: 1; }
+}
+
+/* Linhas dos títulos animadas (SplitText): a máscara ganha folga para acentos e cedilha não serem cortados,
+   e a margem negativa devolve exatamente o mesmo espaçamento do desenho original.
+   Entre duas linhas as margens verticais colapsam (vale só a mais negativa), então a compensação
+   inteira (0,30em) fica embaixo de cada linha; a primeira e a última devolvem só a própria folga. */
+.ttl-line-mask {
+  padding-block: 0.18em 0.12em;
+  margin-block: 0 -0.3em;
+}
+.ttl-line-mask:first-child {
+  margin-top: -0.18em;
+}
+.ttl-line-mask:last-child {
+  margin-bottom: -0.12em;
 }
 
 /* Telas muito pequenas (ex.: iPhone SE 1ª geração, 320 px): texto um pouco menor,
@@ -228,3 +232,14 @@ html[data-logo-landed] .nav-logo { transition-property: height !important; }
 main blockquote, main blockquote p { text-align: left !important; }
 /* Texto de abertura (lead), dados curtos e descrições em colunas estreitas: alinhados à esquerda */
 main .lead, main dd, main p.fat-sm { text-align: left !important; }
+
+/* Celular: nenhum texto abaixo de 10px (rótulos de 7 a 9px ficavam ilegíveis; 0,7rem equivale a cerca de 10,5px); os rótulos dentro do palco 3D têm tamanho próprio */
+@layer utilities {
+  @media (max-width: 767px) {
+    main [class*="text-[0.4"]:not([data-lab] *),
+    main [class*="text-[0.5"]:not([data-lab] *),
+    main [class*="text-[0.6"]:not([data-lab] *) {
+      font-size: 0.7rem !important;
+    }
+  }
+}

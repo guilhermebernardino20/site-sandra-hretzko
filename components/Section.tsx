@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { sectionList } from "@/lib/sections";
 
 const themes = {
-  white: "bg-marfim text-vinho",
+  white: "bg-white text-vinho", // branco puro nos fundos claros
   sand: "bg-areia/60 text-vinho",
   wine: "bg-vinho text-marfim",
   olive: "bg-oliva text-marfim",

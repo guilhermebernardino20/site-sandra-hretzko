@@ -1,0 +1,34 @@
+Modelos 3D da cabeça (cabeca-pele.glb, cabeca-musculos.glb, cabeca-ossos.glb)
+e quadros fixos em /public/anatomia (01.webp a 09.webp, ilustração de reserva quando o 3D não carrega no celular)
+
+Origem: Z-Anatomy (https://www.z-anatomy.com, github.com/LluisV/Z-Anatomy),
+a partir do BodyParts3D © The Database Center for Life Science (DBCLS).
+Licença: Creative Commons Atribuição-CompartilhaIgual 4.0 (CC BY-SA 4.0)
+https://creativecommons.org/licenses/by-sa/4.0/deed.pt-br
+
+Adaptações feitas para o site: seleção das peças da cabeça (regiões da pele,
+músculos da mímica e da mastigação, crânio, mandíbula e dentes), recentralização,
+simplificação da malha, normais suaves e compressão meshopt.
+
+Pele (cabeca-pele.glb): reconstruída como uma superfície única e contínua a partir
+das regiões de pele do modelo original. As regiões foram unidas em um volume
+(voxels de 0,07 unidade), com as conchas das orelhas preenchidas e as pequenas
+frestas entre regiões fechadas, e a superfície foi extraída de novo e suavizada, o
+que eliminou as costuras entre regiões e os degraus do modelo de atlas. Lábios
+(vermelhão, arco do cupido, filtro, tubérculo, comissuras, sulco mentolabial) e
+pálpebras (fenda palpebral, margens, prega, sulco lacrimal e transição
+pálpebra-bochecha) foram esculpidos nesse mesmo volume, a partir da superfície do
+modelo original, e as bordas do vermelhão e das margens palpebrais entram como
+arestas exatas da malha. A malha final tem cerca de 71 mil vértices, com cor por
+vértice (tons regionais e oclusão ambiente calculada no próprio volume), uma
+máscara para o vermelhão e o sulco lacrimal, sobrancelhas em fios (linhas) e
+pontos de referência para rótulos, contornos, olhos e trajetos ilustrativos dos
+fios.
+
+Os olhos, cílios, contornos e o corte da pele das cenas 07 a 09 são gerados no
+código do site. Os quadros fixos de /public/anatomia são renderizações destes
+mesmos modelos. Todos estes arquivos adaptados seguem a mesma licença CC BY-SA 4.0.
+
+Uso: ilustração educativa e esquemática. O modelo representa um único adulto e
+não mostra técnica, pontos ou profundidade de aplicação de nenhum procedimento.
+Os trajetos dos fios (cena 01) são ilustrativos e não indicam vetores de aplicação.
