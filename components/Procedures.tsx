@@ -192,7 +192,7 @@ export function Procedures() {
       <Stagger>
         <Item className="flex flex-col justify-between gap-3 md:flex-row md:items-end">
           <div>
-            <p className="eyebrow mb-[1.5vh] text-oliva">Procedimentos</p>
+            <p className="eyebrow kicker mb-[1.5vh] text-oliva">Procedimentos</p>
             <h2 className="text-[clamp(2.1rem,min(9.6vw,7.4vh),5.4rem)] md:text-[clamp(2.1rem,min(5.6vw,7.4vh),5.4rem)] leading-[0.95] tracking-tighter uppercase">
               Indicação precisa, <span className="text-caramelo">sempre.</span>
             </h2>
@@ -243,7 +243,7 @@ export function Procedures() {
               onPointerCancel={() => (swipe.current = null)}
               data-anatomia={on3d || undefined}
               data-tres={show3d || undefined}
-              className="group/card relative grid touch-pan-y overflow-hidden rounded-sm border border-vinho/10 bg-areia/70 p-3.5 text-vinho [--bh:clamp(6.5rem,15vh,9.5rem)] data-[tres]:[--bh:clamp(13.5rem,30vh,16.5rem)] md:p-6 md:max-lg:data-[tres]:min-h-[min(31rem,50vh)] lg:p-7 xl:p-8"
+              className="group/card relative grid touch-pan-y overflow-hidden rounded-sm border border-vinho/10 bg-marfim p-3.5 text-vinho [--bh:clamp(6.5rem,15vh,9.5rem)] data-[tres]:[--bh:clamp(13.5rem,30vh,16.5rem)] md:p-6 md:max-lg:data-[tres]:min-h-[min(31rem,50vh)] lg:p-7 xl:p-8"
             >
               {/* celular: a ilustração anatômica em quadro fixo (renderizado do próprio modelo 3D), sem o custo do WebGL
                   nem gesto disputando a rolagem; só o quadro do procedimento aberto é baixado */}

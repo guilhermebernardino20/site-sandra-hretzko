@@ -73,11 +73,25 @@ body *:not(h1):not(h2):not(h3):not(.font-display):not(h1 *):not(h2 *):not(h3 *):
   font-weight: 600;
 }
 
-/* Textos corridos (rótulos e legendas curtas ficam à esquerda; justificados só no computador, mais abaixo) */
+/* Chamada de cada seção: um traço fino antes do rótulo, com mais ar entre as letras */
+body main p.kicker.kicker.kicker {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  letter-spacing: 0.24em !important;
+}
+.kicker::before {
+  content: "";
+  width: 2.25rem;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.55;
+}
+
+/* Textos corridos */
 main p,
 article p {
-  text-align: left; /* celular: colunas estreitas abrem buracos entre as palavras; a justificação entra a partir de 768px */
-  text-justify: inter-word;
+  text-align: left;
   hyphens: manual; /* em maiúsculas, palavra partida fica deselegante */
   text-wrap-style: pretty; /* evita viúvas e órfãs */
 }
@@ -220,18 +234,8 @@ html[data-logo-landed] .nav-logo { transition-property: height !important; }
   #conteudo { scroll-snap-type: y proximity; }
 }
 
-/* No computador, todo texto corrido fica justificado; citações em destaque ficam alinhadas à esquerda,
-   porque em letra grande a justificação abre buracos entre as palavras */
-@media (min-width: 768px) {
-  main p:not(.eyebrow):not(.lead):not(.fat-sm):not([style*="center"]):not(blockquote p),
-  article p:not(.eyebrow):not(.lead):not(blockquote p) {
-    text-align: justify !important;
-    text-align-last: left;
-  }
-}
-main blockquote, main blockquote p { text-align: left !important; }
-/* Texto de abertura (lead), dados curtos e descrições em colunas estreitas: alinhados à esquerda */
-main .lead, main dd, main p.fat-sm { text-align: left !important; }
+/* Texto sempre alinhado à esquerda: em caixa-alta espaçada, a justificação abre buracos entre as palavras */
+main blockquote, main blockquote p { text-align: left; }
 
 /* Celular: nenhum texto abaixo de 10px (rótulos de 7 a 9px ficavam ilegíveis; 0,7rem equivale a cerca de 10,5px); os rótulos dentro do palco 3D têm tamanho próprio */
 @layer utilities {

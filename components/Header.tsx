@@ -42,7 +42,7 @@ function NavLink({ l, active, dark, scrolled }: { l: { id: string; label: string
         <motion.span
           layoutId="nav-pill"
           transition={{ type: "spring", stiffness: 380, damping: 32 }}
-          className={`absolute inset-0 rounded-full ${dark ? "bg-marfim/15" : "bg-caramelo/10"}`}
+          className={`absolute inset-x-3.5 bottom-0.5 h-px ${dark ? "bg-areia" : "bg-caramelo"}`}
         />
       )}
       <span className="relative">{l.label}</span>

@@ -1,5 +1,6 @@
 import { Loader } from "@/components/Loader";
 import { ScrollMotion } from "@/components/ScrollMotion";
+import { SmoothWheel } from "@/components/SmoothWheel";
 import { Header } from "@/components/Header";
 import { FloatingCTA } from "@/components/FloatingCTA";
 import { Hero } from "@/components/Hero";
@@ -28,6 +29,7 @@ export default function Home() {
         <AboutFooter />
       </main>
       <ScrollMotion />
+      <SmoothWheel />
     </>
   );
 }

@@ -13,14 +13,14 @@ export function Blog() {
       <Stagger>
         <Item className="flex items-end justify-between gap-4">
           <div>
-            <p className="eyebrow mb-[1.5vh] text-caramelo">Blog da Dra.</p>
+            <p className="eyebrow kicker mb-[1.5vh] text-caramelo">Blog da Dra.</p>
             <h2 className="text-[clamp(2.1rem,min(9.6vw,7.4vh),5.4rem)] md:text-[clamp(2.1rem,min(5.6vw,7.4vh),5.4rem)] leading-[0.95] tracking-tighter uppercase">
               Informação com <span className="text-caramelo">calma.</span>
             </h2>
           </div>
           <Link
             href="/blog"
-            className="fat-sm hidden shrink-0 items-center gap-2 rounded-none border border-vinho/30 px-6 py-3 text-[0.68rem] tracking-[0.22em] uppercase transition-colors hover:bg-vinho hover:text-vinho md:inline-flex"
+            className="fat-sm hidden shrink-0 items-center gap-2 rounded-none border border-vinho/30 px-6 py-3 text-[0.68rem] tracking-[0.22em] uppercase transition-colors hover:bg-vinho hover:text-marfim md:inline-flex"
           >
             Ver todos <ArrowUpRight size={16} strokeWidth={1.5} />
           </Link>
@@ -31,13 +31,13 @@ export function Blog() {
             <Item key={p.slug} className={`h-full ${i > 1 ? "hidden md:block" : ""}`}>
               <Link
                 href={`/blog/${p.slug}`}
-                className="group flex h-full items-center gap-4 border-t border-vinho/25 bg-transparent py-3 transition-colors duration-500 hover:border-caramelo md:min-h-[24rem] md:flex-col md:items-stretch md:pt-5"
+                className="group flex h-full items-center gap-4 border-t border-vinho/15 bg-transparent py-3 transition-colors duration-500 hover:border-caramelo md:min-h-[24rem] md:flex-col md:items-stretch md:pt-5"
               >
                 <EditorialPhoto id={p.image} n={i + 1} w={700} sizes="(min-width: 768px) 30vw, 30vw" className="h-[13vh] w-[28%] shrink-0 rounded-sm md:h-[24vh] md:w-full" />
                 <div className="flex min-w-0 flex-1 flex-col">
                   <p className="eyebrow whitespace-nowrap !text-[0.6rem] text-caramelo md:!text-[0.7rem]">{p.category} · {p.readTime}</p>
                   <h3 className="mt-1 line-clamp-3 min-h-[3.3em] text-[0.92rem] leading-tight tracking-tight md:mt-2 md:line-clamp-2 md:min-h-[2.5em] md:text-xl">{p.title}</h3>
-                  <p className="mt-2 hidden line-clamp-3 text-sm leading-snug text-vinho/75 md:block">{p.excerpt}</p>
+                  <p className="lead mt-2 hidden line-clamp-3 text-sm leading-snug text-vinho/75 md:block">{p.excerpt}</p>
                 </div>
               </Link>
             </Item>

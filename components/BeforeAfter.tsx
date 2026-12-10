@@ -5,7 +5,6 @@ import { animate, useInView } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 import { ChevronsLeftRight } from "lucide-react";
 import type { Case } from "@/lib/cases";
-import { PART_VIEWBOX, logoSymbol } from "@/lib/logo";
 
 /** Comparador de antes e depois com divisor arrastável (mouse, toque e teclado). */
 export function BeforeAfter({ data, className = "" }: { data: Case; className?: string }) {
@@ -27,8 +26,6 @@ export function BeforeAfter({ data, className = "" }: { data: Case; className?: 
     setPos(Math.min(100, Math.max(0, ((clientX - r.left) / r.width) * 100)));
   };
 
-  const real = !data.placeholder && data.before && data.after;
-
   return (
     <div
       ref={box}
@@ -48,13 +45,13 @@ export function BeforeAfter({ data, className = "" }: { data: Case; className?: 
         if (e.key === "ArrowLeft") setPos((p) => Math.max(0, p - 5));
         if (e.key === "ArrowRight") setPos((p) => Math.min(100, p + 5));
       }}
-      className={`relative cursor-ew-resize touch-pan-y overflow-hidden rounded-sm bg-areia select-none ${className}`}
+      className={`relative aspect-[3/2] cursor-ew-resize touch-pan-y overflow-hidden rounded-sm bg-areia select-none ${className}`}
     >
       {/* DEPOIS (fundo) */}
-      <Side label="Depois" src={real ? data.after : undefined} tone="after" />
+      <Side label="Depois" src={data.after} alt={`Depois: ${data.procedure}`} side="right-4" />
       {/* ANTES (recortado pelo divisor) */}
       <div className="absolute inset-0" style={{ clipPath: `inset(0 ${100 - pos}% 0 0)` }}>
-        <Side label="Antes" src={real ? data.before : undefined} tone="before" />
+        <Side label="Antes" src={data.before} alt={`Antes: ${data.procedure}`} side="left-4" />
       </div>
       {/* divisor */}
       <div aria-hidden className="pointer-events-none absolute inset-y-0 w-px bg-marfim shadow-[0_0_12px_rgba(0,0,0,0.35)]" style={{ left: `${pos}%` }}>
@@ -62,29 +59,15 @@ export function BeforeAfter({ data, className = "" }: { data: Case; className?: 
           <ChevronsLeftRight size={16} strokeWidth={1.5} />
         </span>
       </div>
-      {data.placeholder && (
-        <span className="eyebrow absolute top-4 left-1/2 -translate-x-1/2 whitespace-nowrap !text-[0.5rem] text-vinho/60">Casos reais em breve</span>
-      )}
     </div>
   );
 }
 
-function Side({ label, src, tone }: { label: string; src?: string; tone: "before" | "after" }) {
+function Side({ label, src, alt, side }: { label: string; src: string; alt: string; side: string }) {
   return (
-    <div className={`absolute inset-0 ${tone === "before" ? "bg-areia" : "bg-marfim"}`}>
-      {src ? (
-        <Image src={src} alt={label} fill sizes="(min-width: 768px) 40vw, 90vw" className="object-cover" draggable={false} />
-      ) : (
-        /* Espaço reservado elegante até entrarem os casos reais: o símbolo da marca, sem rostos */
-        <div aria-hidden className="absolute inset-0 flex items-center justify-center" style={{ background: tone === "before" ? "radial-gradient(70% 60% at 50% 45%, rgba(255,255,255,0.35), transparent 70%)" : "radial-gradient(70% 60% at 50% 45%, rgba(131,92,53,0.16), transparent 70%)" }}>
-          <svg viewBox={PART_VIEWBOX.symbol} className="h-[34%] w-auto">
-            <g transform={`matrix(1,0,0,-1,${logoSymbol.x},${logoSymbol.y})`}>
-              <path d={logoSymbol.d} fill="none" stroke="currentColor" strokeWidth={0.6} className={tone === "before" ? "text-vinho/35" : "text-caramelo/60"} />
-            </g>
-          </svg>
-        </div>
-      )}
-      <span className={`eyebrow absolute bottom-4 ${tone === "before" ? "left-4" : "right-4"} !text-[0.56rem] ${src ? "text-marfim [text-shadow:0_1px_8px_rgba(0,0,0,0.5)]" : "text-vinho/70"}`}>{label}</span>
+    <div className="absolute inset-0 bg-areia">
+      <Image src={src} alt={alt} fill sizes="(min-width: 768px) 50vw, 90vw" className="object-cover" draggable={false} />
+      <span className={`eyebrow absolute bottom-3 ${side} rounded-sm bg-vinho/70 px-2 py-1 !text-[0.56rem] text-marfim backdrop-blur-sm`}>{label}</span>
     </div>
   );
 }

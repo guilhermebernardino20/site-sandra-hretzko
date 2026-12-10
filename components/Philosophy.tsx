@@ -12,10 +12,10 @@ export function Philosophy() {
   return (
     <Section id="filosofia" theme="wine">
       <Stagger className="grid items-center gap-[3vh] md:grid-cols-12 md:gap-14">
-        <div className="md:col-span-7">
+        <div className="md:col-span-6">
           <Item>
-            <p className="eyebrow mb-[2vh] text-[#DAD4C9]">Envelhecer bem</p>
-            <h2 className="text-[clamp(2.2rem,min(11vw,8vh),6rem)] leading-[0.95] tracking-tighter uppercase">
+            <p className="eyebrow kicker mb-[2vh] text-[#DAD4C9]">Envelhecer bem</p>
+            <h2 className="text-[clamp(2.2rem,min(11vw,8vh),6rem)] md:text-[clamp(2.2rem,min(6.6vw,8vh),6rem)] leading-[0.95] tracking-tighter uppercase">
               O medo do <span className="text-areia">artificial.</span>
             </h2>
           </Item>
@@ -39,11 +39,11 @@ export function Philosophy() {
             ))}
           </ul>
         </div>
-        <Item className="md:col-span-5">
+        <Item className="md:col-span-6">
           <p className="eyebrow mb-1.5 !text-[0.55rem] text-[#DAD4C9]">Arraste para comparar</p>
-          <BeforeAfter data={cases[0]} className="h-[21vh] w-full md:h-[56vh]" />
+          <BeforeAfter data={cases[0]} className="w-full" />
           <p className="mt-2 hidden text-[0.7rem] leading-snug text-marfim/70 md:block md:text-xs">
-            {cases[0].patient} · {cases[0].procedure} · {cases[0].time}
+            {[cases[0].patient, cases[0].procedure, cases[0].time].filter(Boolean).join(" · ")}
           </p>
         </Item>
       </Stagger>

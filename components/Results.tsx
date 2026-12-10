@@ -28,9 +28,9 @@ export function Results() {
   return (
     <Section id="resultados" theme="wine">
       <Stagger>
-        <Item className="flex flex-col justify-between gap-3 md:flex-row md:items-end">
+        <Item className="flex flex-col justify-between gap-3 lg:flex-row lg:items-end">
           <div>
-            <p className="eyebrow mb-[1.5vh] text-[#DAD4C9]">Resultados naturais</p>
+            <p className="eyebrow kicker mb-[1.5vh] text-[#DAD4C9]">Resultados naturais</p>
             <h2 className="text-[clamp(2.1rem,min(9.6vw,7.4vh),5.4rem)] md:text-[clamp(2.1rem,min(5.6vw,7.4vh),5.4rem)] leading-[0.95] tracking-tighter uppercase">
               Resultados que ninguém <span className="text-areia">percebe.</span>
             </h2>
@@ -39,11 +39,11 @@ export function Results() {
         </Item>
 
         <Item className="mt-[3vh] grid grid-cols-[minmax(0,1fr)] items-center gap-[2vh] md:grid-cols-12 md:gap-12">
-          <div className="md:col-span-6">
-            <BeforeAfter key={c.id} data={c} className="h-[18vh] w-full md:h-[54vh]" />
+          <div className="md:col-span-7">
+            <BeforeAfter key={c.id} data={c} className="w-full" />
           </div>
 
-          <div className="md:col-span-6">
+          <div className="md:col-span-5">
             <div id="case-panel" role="tabpanel" aria-labelledby={`case-tab-${i}`} aria-live="polite">
             <AnimatePresence mode="wait">
               <motion.figure
@@ -53,13 +53,17 @@ export function Results() {
                 exit={{ opacity: 0, y: -8 }}
                 transition={{ duration: 0.35 }}
               >
-                <Quote size={26} strokeWidth={1.5} className="text-[#DAD4C9]" />
-                <blockquote className="fat-sm mt-2 text-[1rem] leading-snug md:mt-4 md:text-[1.8rem]">“{c.quote}”</blockquote>
-                <figcaption className="mt-3 md:mt-5">
-                  <p className="eyebrow !text-[0.62rem] text-[#DAD4C9]">{c.patient}</p>
-                  <p className="mt-1 text-[0.8rem] text-marfim/80 md:text-sm">
-                    {c.procedure} · {c.time}
-                  </p>
+                {c.quote && (
+                  <>
+                    <Quote size={26} strokeWidth={1.5} className="text-[#DAD4C9]" />
+                    <blockquote className="fat-sm mt-2 text-[1rem] leading-snug md:mt-4 md:text-[1.5rem]">“{c.quote}”</blockquote>
+                  </>
+                )}
+                <figcaption className={c.quote ? "mt-3 md:mt-5" : ""}>
+                  {c.patient && <p className="eyebrow !text-[0.62rem] text-[#DAD4C9]">{c.patient}</p>}
+                  <p className="font-display mt-1 text-[1.4rem] leading-tight md:text-[2.2rem]">{c.procedure}</p>
+                  {c.note && <p className="mt-2 text-[0.82rem] leading-relaxed text-marfim/90 md:mt-4 md:text-[0.95rem]">{c.note}</p>}
+                  <p className="eyebrow mt-3 !text-[0.6rem] text-[#DAD4C9]">{c.time ?? "Arraste a foto para comparar"}</p>
                 </figcaption>
               </motion.figure>
             </AnimatePresence>
@@ -103,7 +107,7 @@ export function Results() {
               </Button>
             </div>
             <p className="mt-[1.5vh] text-[0.65rem] leading-snug text-marfim/60">
-              Resultados variam de pessoa para pessoa. Imagens e depoimentos publicados com autorização das pacientes.
+              Resultados variam de pessoa para pessoa. Imagens publicadas com autorização.
             </p>
           </div>
         </Item>

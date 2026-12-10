@@ -19,25 +19,19 @@ export function AboutFooter() {
           <Item className="md:col-span-5">
             <div className="relative mx-auto w-full md:max-w-md">
               <div className="relative">
-                <Reveal className="relative h-[24vh] w-full overflow-hidden rounded-sm md:h-[64vh]">
-                  <Image src={photos.desk} alt="Dra. Sandra Hretzko em seu consultório" fill sizes="(min-width: 768px) 35vw, 90vw" className="parallax object-cover object-[18%_16%]" />
+                <Reveal className="relative h-[40vh] w-full overflow-hidden rounded-sm short:h-[24vh] md:h-[64vh]">
+                  <Image src={photos.about} alt="Dra. Sandra Hretzko marcando o rosto de uma paciente durante o atendimento" fill sizes="(min-width: 768px) 35vw, 90vw" className="parallax object-cover object-[50%_6%] md:object-[38%_20%]" />
                 </Reveal>
-              </div>
-              {/* selo de formação */}
-              <div className="absolute right-2 bottom-2 rounded-sm bg-marfim/85 px-3 py-2 shadow-lg backdrop-blur-md md:-right-8 md:bottom-10 md:px-5 md:py-4">
-                <p className="eyebrow !text-[0.5rem] text-oliva md:!text-[0.58rem]">Formada desde</p>
-                <p className="fat text-2xl leading-none text-caramelo md:text-4xl">1998</p>
-                <p className="mt-0.5 text-[0.6rem] md:text-xs">Odontologia · PUC-PR</p>
               </div>
             </div>
           </Item>
           <div className="md:col-span-7">
             <Item>
-              <p className="eyebrow mb-[1.5vh] text-oliva">Sobre a Dra. Sandra</p>
+              <p className="eyebrow kicker mb-[1.5vh] text-oliva">Sobre a Dra. Sandra</p>
               <h2 className="text-[clamp(2.1rem,min(9.6vw,7.4vh),5.4rem)] md:text-[clamp(2.1rem,min(5.6vw,7.4vh),5.4rem)] leading-[0.95] tracking-tighter uppercase">
                 Ciência com <span className="text-caramelo">propósito.</span>
               </h2>
-              <p className="mt-[2.5vh] text-[0.92rem] leading-relaxed text-vinho md:text-lg">
+              <p className="lead mt-[3vh] max-w-xl text-[0.92rem] leading-relaxed text-vinho md:text-[1.05rem] md:leading-[1.8]">
                 Cirurgiã-dentista formada pela PUC-PR em 1998.{" "}
                 <span className="hidden md:inline">
                   Depois de anos reabilitando sorrisos, percebeu que muitos pacientes ainda não se sentiam satisfeitos com a
@@ -66,7 +60,7 @@ export function AboutFooter() {
               </ol>
             </Item>
             <Item className="mt-[3vh] hidden md:block">
-              <Button href={whatsappUrl} variant="wine">
+              <Button href={whatsappUrl} variant="brown">
                 Agendar com a Dra. Sandra
               </Button>
             </Item>
@@ -137,11 +131,11 @@ export function AboutFooter() {
                 <Clock size={15} strokeWidth={1.5} /> {site.hours}
               </li>
             </ul>
-            <div className="mt-[2.5vh] flex flex-col gap-1 text-[0.68rem] tracking-[0.16em] text-marfim/75 uppercase md:flex-row md:justify-between">
-              <span>
-                {site.name} · {site.profession}
-                {site.cro ? ` · ${site.cro}` : ""} · CNPJ {site.cnpj}
-              </span>
+            <p className="mt-[2.5vh] text-[0.68rem] tracking-[0.16em] text-marfim/75 uppercase">
+              {site.name} · {site.profession}
+              {site.cro ? ` · ${site.cro}` : ""} · CNPJ {site.cnpj}
+            </p>
+            <div className="mt-[3vh] flex border-t border-marfim/25 pt-[2vh] md:justify-center">
               <JozziCredit />
             </div>
           </Item>

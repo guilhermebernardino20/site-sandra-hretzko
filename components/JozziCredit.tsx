@@ -9,6 +9,16 @@ import { createPortal } from "react-dom";
 // TODO: confirmar o endereço do site e o texto institucional da Jozzi
 const JOZZI_URL = "https://jozzicreative.com.br";
 
+/** Logotipo da Jozzi pintado com a cor do texto (o SVG serve de máscara). */
+function Logo({ className = "" }: { className?: string }) {
+  return (
+    <span
+      aria-hidden
+      className={`block aspect-[1000/64.22] bg-current [mask:url(/jozzi-logo.svg)_center/contain_no-repeat] ${className}`}
+    />
+  );
+}
+
 /** "Desenvolvido por Jozzi Creative Lab": abre um pop-up com a apresentação e o link do site. */
 export function JozziCredit() {
   const [open, setOpen] = useState(false);
@@ -20,8 +30,15 @@ export function JozziCredit() {
 
   return (
     <>
-      <button type="button" onClick={() => setOpen(true)} aria-haspopup="dialog" className="link-draw inline-flex min-h-11 w-fit items-center text-left tracking-[0.16em] uppercase transition-colors hover:text-[#DAD4C9]">
-        Desenvolvido por Jozzi Creative Lab
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        aria-haspopup="dialog"
+        aria-label="Desenvolvido por Jozzi Creative Lab"
+        className="group flex min-h-11 w-fit flex-col items-start gap-2 text-marfim transition-colors hover:text-[#DAD4C9] md:flex-row md:items-center md:gap-4"
+      >
+        <span className="eyebrow !text-[0.62rem] text-marfim/75">Desenvolvido por</span>
+        <Logo className="w-52 transition-transform duration-500 group-hover:translate-x-1 md:w-56" />
       </button>
       {mounted &&
         createPortal(
@@ -52,8 +69,7 @@ export function JozziCredit() {
                     <X size={16} strokeWidth={1.5} />
                   </button>
                   <p className="eyebrow text-oliva">Desenvolvido por</p>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src="/jozzi-logo.svg" alt="Jozzi Creative Lab" className="mt-5 mb-1 h-auto w-full" />
+                  <Logo className="mt-8 mb-3 w-full" />
                   <h2 id="jozzi-title" className="sr-only">Jozzi Creative Lab</h2>
                   <p className="mt-4 text-[0.95rem] leading-relaxed">
                     A Jozzi Creative Lab é um estúdio criativo que une estratégia, design e tecnologia para criar identidades, sites e experiências digitais com cuidado em cada detalhe, de acordo com o jeito de cada marca.

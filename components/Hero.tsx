@@ -23,7 +23,7 @@ export function Hero() {
       <Stagger animate={loaded ? "visible" : "hidden"} viewport={undefined} className="grid items-center gap-[2.5vh] md:grid-cols-12 md:gap-16">
         <div className="@container md:col-span-7">
           <Item>
-            <p className="eyebrow mb-[2.4vh] text-caramelo">Harmonização orofacial natural</p>
+            <p className="eyebrow kicker mb-[2.4vh] text-caramelo">Harmonização orofacial natural</p>
           </Item>
           <motion.h1 className="text-[clamp(2rem,min(12.2cqw,12.5vh),8.2rem)] leading-[0.95] whitespace-nowrap">
             <MaskLine>Realçar</MaskLine>
@@ -32,7 +32,7 @@ export function Hero() {
             </MaskLine>
           </motion.h1>
           <Item>
-            <p className="mt-[3vh] max-w-[26rem] text-[0.98rem] leading-[1.75] md:text-[1.08rem]">
+            <p className="lead mt-[3vh] max-w-[26rem] text-[0.98rem] leading-[1.75] md:text-[1.08rem]">
               A estética unida à naturalidade e ao propósito, para que você continue se reconhecendo no espelho.
             </p>
           </Item>
@@ -59,12 +59,12 @@ export function Hero() {
         </div>
 
         <Item className="md:col-span-5">
-          <div className="relative mx-auto w-full md:max-w-[22rem]">
+          <div className="relative mx-auto w-full md:max-w-[24rem]">
             {/* contorno em arco, levemente deslocado, como moldura */}
             <div aria-hidden className="absolute inset-0 hidden translate-x-4 translate-y-4 rounded-t-[999px] border border-caramelo/50 md:block" />
-            <div className="relative h-[20vh] w-full overflow-hidden rounded-sm md:h-[62vh] md:rounded-t-[999px] md:rounded-b-none">
+            <div className="relative h-[34vh] w-full overflow-hidden short:h-[22vh] rounded-sm md:h-[67vh] md:rounded-t-[999px] md:rounded-b-none">
               <Reveal className="absolute inset-0">
-                <Image src={photos.mirror} alt={`${site.name}, ${site.profession.toLowerCase()}`} fill priority sizes="(min-width: 768px) 26vw, 90vw" className="parallax object-cover object-[58%_30%]" />
+                <Image src={photos.hero} alt={`${site.name}, ${site.profession.toLowerCase()}`} fill priority sizes="(min-width: 768px) 26vw, 90vw" className="parallax object-cover object-[50%_22%] md:object-[56%_40%]" />
               </Reveal>
             </div>
             <p className="eyebrow mt-[2.2vh] hidden !text-[0.56rem] md:block" style={{ textAlign: "right" }}>
