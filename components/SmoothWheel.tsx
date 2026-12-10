@@ -3,75 +3,78 @@
 import { useEffect } from "react";
 
 const GESTURE_GAP = 180; // ms sem eventos: começa um novo gesto
-const MIN_STEP = 110; // um clique curto da roda anda pelo menos isto (px)
-const GAIN = 1.8;
-const EASE = 130; // constante de tempo do deslizamento (ms); maior = mais macio
-const SETTLE_AFTER = 260; // parou de girar: completa a chegada se a próxima seção já está perto
-const SETTLE_ZONE = 0.22; // "perto" = a menos desta fração da tela
+const QUIET = 160; // depois de chegar, a roda precisa parar este tempo para valer de novo
+const DURATION = 1100; // tempo da passagem entre seções (ms); maior = mais lenta
 
 /**
- * Rolagem fluida com a roda do mouse (fio ou Bluetooth).
- *
- * A roda manda passos curtos e espaçados; com o scroll-snap obrigatório, cada passo fazia a tela
- * pular uma seção inteira, como quem passa fotos. Aqui os passos viram um deslizamento contínuo,
- * com o snap desligado enquanto o mouse está em uso. Trackpad e toque seguem nativos.
+ * Roda do mouse (fio ou Bluetooth): cada giro leva até a seção seguinte, num deslizamento lento
+ * e macio, como o encaixe do trackpad. Um giro longo continua valendo uma seção só.
+ * Trackpad e toque seguem com a rolagem nativa.
  */
 export function SmoothWheel() {
   useEffect(() => {
     const main = document.getElementById("conteudo");
-    if (!main || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!main) return;
 
     let mouse = false;
     let last = 0;
-    let target = 0;
-    let pos = 0;
-    let dir = 1;
     let raf = 0;
-    let frame = 0;
-    let settle: ReturnType<typeof setTimeout> | undefined;
+    let waiting = false; // ainda é o mesmo giro que já moveu a página
+    let arrived = 0;
 
-    const stop = () => {
+    // devolve a rolagem ao navegador (o encaixe nativo volta a valer)
+    const release = () => {
       cancelAnimationFrame(raf);
-      clearTimeout(settle);
       raf = 0;
+      main.style.scrollSnapType = "";
       main.style.scrollBehavior = "";
     };
-    const native = () => {
-      stop();
-      main.style.scrollSnapType = "";
-    };
 
-    const tick = (now: number) => {
-      const dt = Math.min(64, now - frame);
-      frame = now;
-      pos += (target - pos) * (1 - Math.exp(-dt / EASE));
-      if (Math.abs(target - pos) < 0.6) {
-        main.scrollTop = target;
-        raf = 0;
-        main.style.scrollBehavior = "";
+    const glide = (to: number) => {
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        main.scrollTo({ top: to, behavior: "instant" });
+        arrived = performance.now();
         return;
       }
-      main.scrollTop = pos;
-      raf = requestAnimationFrame(tick);
-    };
-    const glide = (to: number) => {
-      target = Math.max(0, Math.min(main.scrollHeight - main.clientHeight, to));
-      if (raf) return;
-      pos = main.scrollTop;
-      frame = performance.now();
+      const from = main.scrollTop;
+      const start = performance.now();
+      main.style.scrollSnapType = "none";
       main.style.scrollBehavior = "auto";
+      const tick = (now: number) => {
+        const t = Math.min(1, Math.max(0, (now - start) / DURATION));
+        const eased = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; // acelera e freia suave
+        main.scrollTop = from + (to - from) * eased;
+        if (t < 1) raf = requestAnimationFrame(tick);
+        else {
+          arrived = performance.now();
+          release();
+        }
+      };
       raf = requestAnimationFrame(tick);
     };
 
-    // só completa o movimento no sentido em que a pessoa vinha, nunca volta
-    const finish = () => {
+    const destination = (dir: number) => {
       const base = main.getBoundingClientRect().top - main.scrollTop;
-      const zone = main.clientHeight * SETTLE_ZONE;
-      for (const s of main.querySelectorAll<HTMLElement>(":scope > section")) {
-        const top = s.getBoundingClientRect().top - base;
-        const ahead = (top - target) * dir;
-        if (ahead > 0 && ahead < zone) return glide(top);
+      const boxes = Array.from(main.querySelectorAll<HTMLElement>(":scope > section"), (s) => {
+        const r = s.getBoundingClientRect();
+        return { top: r.top - base, bottom: r.bottom - base };
+      });
+      const y = main.scrollTop;
+      const vh = main.clientHeight;
+      let k = 0;
+      boxes.forEach((b, i) => {
+        if (b.top <= y + 4) k = i;
+      });
+      const cur = boxes[k];
+      if (!cur) return;
+      if (dir > 0) {
+        // seção mais alta que a tela: primeiro mostra o resto dela
+        if (cur.bottom - (y + vh) > 8) return Math.min(y + vh * 0.8, cur.bottom - vh);
+        return boxes[k + 1]?.top;
       }
+      if (y - cur.top > 8) return Math.max(y - vh * 0.8, cur.top);
+      const prev = boxes[k - 1];
+      return prev && Math.max(prev.top, prev.bottom - vh);
     };
 
     const onWheel = (e: WheelEvent) => {
@@ -83,31 +86,32 @@ export function SmoothWheel() {
       // a roda começa com um passo inteiro e reto; o trackpad começa miúdo e manda um evento por quadro
       if (gap > GESTURE_GAP) mouse = e.deltaMode !== 0 || (e.deltaX === 0 && size >= 10);
       else if (mouse && gap < 25 && size < 10) mouse = false;
-      if (!mouse) return native();
+      if (!mouse) {
+        if (raf) release();
+        waiting = false;
+        return;
+      }
 
       e.preventDefault();
-      clearTimeout(settle);
-      const px = e.deltaMode === 1 ? size * 16 : size;
-      const step = Math.min(Math.max(px * GAIN, MIN_STEP), main.clientHeight * 0.6);
-      const next = Math.sign(e.deltaY);
-      const from = raf && next === dir ? target : main.scrollTop;
-      dir = next;
-      main.style.scrollSnapType = "none";
-      glide(from + step * dir);
-      settle = setTimeout(finish, SETTLE_AFTER);
+      if (raf) return;
+      if (waiting && (gap < QUIET || now - arrived < QUIET)) return;
+      const to = destination(Math.sign(e.deltaY));
+      if (to === undefined) return;
+      waiting = true;
+      glide(to);
     };
 
     main.addEventListener("wheel", onWheel, { passive: false });
     // clique, toque ou teclado assumem a rolagem
-    window.addEventListener("pointerdown", stop);
-    window.addEventListener("keydown", native);
-    main.addEventListener("touchstart", native, { passive: true });
+    window.addEventListener("pointerdown", release);
+    window.addEventListener("keydown", release);
+    main.addEventListener("touchstart", release, { passive: true });
     return () => {
-      native();
+      release();
       main.removeEventListener("wheel", onWheel);
-      window.removeEventListener("pointerdown", stop);
-      window.removeEventListener("keydown", native);
-      main.removeEventListener("touchstart", native);
+      window.removeEventListener("pointerdown", release);
+      window.removeEventListener("keydown", release);
+      main.removeEventListener("touchstart", release);
     };
   }, []);
 
