@@ -13,6 +13,9 @@ import { LAYER_CYCLE, SCENES, type Layer, type Layers } from "./anatomy/scenes";
 
 // Anatomia 3D: só baixa o código (three.js) e os modelos quando o cartão se aproxima, e só no navegador
 const AnatomyStage = dynamic(() => import("./anatomy/AnatomyStage"), { ssr: false });
+const TOPICS = ["Para quem", "Duração", "Resultado"];
+// fundo comum aos quadros da foto e da anatomia
+const STAGE_BG = "bg-[radial-gradient(120%_75%_at_50%_40%,#ffffff_0%,rgb(244_241_238/0.85)_55%,rgb(218_212_201/0.55)_100%)]";
 const LAYER_LABEL: Record<Layer, string> = { pele: "Pele", musculo: "Músculos", osso: "Ossos" };
 
 // Conteúdo: checklist respondido pela Dra. Sandra em 06/11/2026.
@@ -20,7 +23,7 @@ const LAYER_LABEL: Record<Layer, string> = { pele: "Pele", musculo: "Músculos",
 const procedures = [
   {
     name: "Fios faciais",
-    photo: ["/procedimentos/fios-faciais.jpg", "50% 28%"] as const,
+    photo: ["/procedimentos/fios-faciais.jpg", "50% 28%", "50% 38%"] as const,
     full: "Fios faciais",
     lead: "Sustentação e estímulo do colágeno da própria pele.",
     who: "Quem tem flacidez leve a moderada. A indicação depende da avaliação facial e do tipo de fio.",
@@ -30,7 +33,7 @@ const procedures = [
   },
   {
     name: "Botox",
-    photo: ["/procedimentos/botox.jpg", "50% 40%"] as const,
+    photo: ["/procedimentos/botox.jpg", "50% 40%", "50% 38%"] as const,
     full: "Botox (toxina botulínica)",
     lead: "Suaviza linhas de expressão e previne que elas se aprofundem.",
     who: "Quem quer suavizar rugas e linhas de expressão (testa, entre as sobrancelhas, pés de galinha) ou preveni-las.",
@@ -40,7 +43,7 @@ const procedures = [
   },
   {
     name: "Preenchimento labial",
-    photo: ["/procedimentos/preenchimento-labial.jpg", "50% 62%"] as const,
+    photo: ["/procedimentos/preenchimento-labial.jpg", "50% 62%", "50% 52%"] as const,
     full: "Preenchimento labial",
     lead: "Volume e contorno na medida certa, respeitando o seu sorriso.",
     who: "Quem deseja melhorar formato, volume ou definição, recuperar volume perdido ou corrigir pequenas assimetrias.",
@@ -50,7 +53,7 @@ const procedures = [
   },
   {
     name: "Olheira",
-    photo: ["/procedimentos/olheira.jpg", "50% 25%"] as const,
+    photo: ["/procedimentos/olheira.jpg", "50% 25%", "50% 17%"] as const,
     full: "Preenchimento de olheira",
     lead: "Suaviza a sombra abaixo dos olhos para um olhar mais descansado.",
     who: "Quem tem depressão no sulco lacrimal que dá aspecto cansado. Nem toda olheira se trata com preenchimento: a indicação é na avaliação.",
@@ -60,7 +63,7 @@ const procedures = [
   },
   {
     name: "Mandíbula",
-    photo: ["/procedimentos/mandibula.jpg", "50% 62%"] as const,
+    photo: ["/procedimentos/mandibula.jpg", "50% 62%", "50% 50%"] as const,
     full: "Preenchimento de mandíbula",
     lead: "Mais definição para o contorno do rosto e a transição para o pescoço.",
     who: "Quem busca definir a linha da mandíbula, melhorar a proporção do rosto ou recuperar contornos perdidos com a idade.",
@@ -70,7 +73,7 @@ const procedures = [
   },
   {
     name: "Full Face",
-    photo: ["/procedimentos/full-face.jpg", "50% 35%"] as const,
+    photo: ["/procedimentos/full-face.jpg", "50% 35%", "50% 34%"] as const,
     full: "Preenchimento Full Face",
     lead: "Harmonização do rosto como um todo, com volumes recuperados em pontos estratégicos.",
     who: "Quem quer equilibrar proporções, recuperar volume e sustentação. O planejamento é individual para cada rosto.",
@@ -80,7 +83,7 @@ const procedures = [
   },
   {
     name: "Bioestimuladores",
-    photo: ["/procedimentos/bioestimuladores.jpg", "50% 30%"] as const,
+    photo: ["/procedimentos/bioestimuladores.jpg", "50% 30%", "50% 40%"] as const,
     full: "Bioestimuladores de colágeno",
     lead: "Firmeza que vem de dentro, de forma gradual e natural.",
     who: "Quem tem flacidez, perda de firmeza ou de qualidade da pele, ou quer prevenir os sinais do envelhecimento. Inclui o do próprio sangue.",
@@ -90,7 +93,7 @@ const procedures = [
   },
   {
     name: "Microagulhamento",
-    photo: ["/procedimentos/microagulhamento.jpg", "40% 45%"] as const,
+    photo: ["/procedimentos/microagulhamento.jpg", "40% 45%", "50% 52%"] as const,
     full: "Microagulhamento com ativos",
     lead: "Renovação da pele com ativos escolhidos para cada necessidade.",
     who: "Quem quer tratar manchas, poros dilatados, cicatrizes de acne, linhas finas ou textura irregular.",
@@ -100,7 +103,7 @@ const procedures = [
   },
   {
     name: "Peelings",
-    photo: ["/procedimentos/peelings.jpg", "50% 35%"] as const,
+    photo: ["/procedimentos/peelings.jpg", "50% 35%", "50% 30%"] as const,
     full: "Peelings químicos",
     lead: "Renovação celular para uma pele mais uniforme e saudável.",
     who: "Quem quer tratar manchas, acne e marcas, poros dilatados, linhas finas ou textura. O tipo de peeling depende da avaliação.",
@@ -129,13 +132,14 @@ const infoText = (
 export function Procedures() {
   const [i, setI] = useState(0);
   const cardRef = useRef<HTMLDivElement>(null);
-  const { enabled, inView, reduced } = useAnatomy(cardRef);
+  const { capable, enabled, inView, reduced } = useAnatomy(cardRef);
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
   const [info, setInfo] = useState(false);
   const [layers, setLayers] = useState<Layers>(LAYER_CYCLE[0]);
   const [manual, setManual] = useState(false);
   const [dragged, setDragged] = useState(false);
+  const [topic, setTopic] = useState(0); // celular: um detalhe por vez, para a seção caber numa tela
   const tabs = useRef<HTMLDivElement>(null);
   const swipe = useRef<{ x: number; y: number } | null>(null);
   const show3d = enabled && !failed;
@@ -188,24 +192,24 @@ export function Procedures() {
   };
 
   return (
-    <Section id="procedimentos">
+    <Section id="procedimentos" compact wide>
       <Stagger>
         <Item className="flex flex-col justify-between gap-3 md:flex-row md:items-end">
           <div>
             <p className="eyebrow kicker mb-[1.5vh] text-oliva">Procedimentos</p>
-            <h2 className="text-[clamp(2.1rem,min(9.6vw,7.4vh),5.4rem)] md:text-[clamp(2.1rem,min(5.6vw,7.4vh),5.4rem)] leading-[0.95] tracking-tighter uppercase">
+            <h2 className="text-[clamp(2.1rem,min(9.6vw,7.4vh),5.4rem)] md:text-[clamp(2.1rem,min(5.6vw,7.4vh),5.4rem)] lg:text-[clamp(2.4rem,min(3.6vw,6.4vh),3.6rem)] leading-[0.95] tracking-tighter uppercase">
               Indicação precisa, <span className="text-caramelo">sempre.</span>
             </h2>
           </div>
-          <p className="hidden max-w-xs text-sm tall:block">
+          <p className="hidden max-w-[15rem] text-[0.8rem] leading-relaxed tall:block">
             Prazos são médias; na avaliação você recebe uma estimativa honesta para o seu caso.
           </p>
         </Item>
 
-        <Item className="mt-[2vh] grid grid-cols-[minmax(0,1fr)] max-md:pb-16 gap-[1.6vh] lg:mt-[4vh] lg:grid-cols-[18rem_minmax(0,1fr)] lg:gap-10 xl:gap-12">
+        <Item className="mt-[2vh] grid grid-cols-[minmax(0,1fr)] gap-[1.6vh] lg:mt-[4vh] lg:grid-cols-[16rem_minmax(0,1fr)] lg:gap-8 xl:gap-10">
           {/* Lista (desktop) / abas rolantes (celular) */}
           <div className="min-w-0">
-            <div ref={tabs} role="tablist" aria-label="Procedimentos" className="-mx-6 flex snap-x gap-2 overflow-x-auto px-6 pb-1 [mask-image:linear-gradient(to_right,transparent,#000_1.25rem,#000_calc(100%-1.75rem),transparent)] lg:mx-0 lg:[mask-image:none] lg:flex-col lg:gap-0 lg:overflow-visible lg:px-0 lg:pb-0 [&::-webkit-scrollbar]:hidden">
+            <div ref={tabs} role="tablist" aria-label="Procedimentos" className="-mx-6 flex snap-x gap-2 overflow-x-auto px-6 pb-1 [mask-image:linear-gradient(to_right,transparent,#000_1.25rem,#000_calc(100%-1.75rem),transparent)] lg:mx-0 lg:[mask-image:none] lg:h-full lg:flex-col lg:justify-between lg:gap-0 lg:overflow-visible lg:px-0 lg:pb-0 [&::-webkit-scrollbar]:hidden">
               {procedures.map((x, k) => {
                 const on = k === i;
                 return (
@@ -224,7 +228,7 @@ export function Procedures() {
                     }`}
                   >
                     <span className={`eyebrow !text-[0.6rem] ${on ? "text-marfim lg:text-caramelo" : "text-oliva"}`}>0{k + 1}</span>
-                    <span className="fat-sm text-[0.8rem] tracking-tight lg:text-lg">{x.name}</span>
+                    <span className="fat-sm text-[0.8rem] tracking-tight lg:text-[0.95rem] xl:text-base">{x.name}</span>
                     {on && <span aria-hidden className="ml-auto hidden h-px w-8 bg-caramelo lg:block" />}
                   </button>
                 );
@@ -243,7 +247,8 @@ export function Procedures() {
               onPointerCancel={() => (swipe.current = null)}
               data-anatomia={on3d || undefined}
               data-tres={show3d || undefined}
-              className="group/card relative grid touch-pan-y overflow-hidden rounded-sm border border-vinho/10 bg-marfim p-3.5 text-vinho [--bh:clamp(6.5rem,15vh,9.5rem)] data-[tres]:[--bh:clamp(13.5rem,30vh,16.5rem)] md:p-6 md:max-lg:data-[tres]:min-h-[min(31rem,50vh)] lg:p-7 xl:p-8"
+              data-alto={(capable && !failed) || undefined}
+              className="group/card relative grid touch-pan-y overflow-hidden rounded-sm border border-vinho/10 bg-marfim p-3.5 text-vinho [--bh:clamp(6.5rem,15vh,9.5rem)] data-[alto]:[--bh:clamp(10.5rem,26vh,15rem)] baixo:data-[alto]:[--bh:max(8.75rem,22.5vh)] md:p-6 md:max-lg:data-[tres]:min-h-[min(31rem,50vh)] lg:overflow-visible lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0 lg:[--stage:clamp(13rem,38vh,26rem)]"
             >
               {/* celular: a ilustração anatômica em quadro fixo (renderizado do próprio modelo 3D), sem o custo do WebGL
                   nem gesto disputando a rolagem; só o quadro do procedimento aberto é baixado */}
@@ -282,31 +287,41 @@ export function Procedures() {
                     id={`proc-panel-${k}`}
                     aria-labelledby={`proc-tab-${k}`}
                     aria-hidden={!on}
-                    className={`col-start-1 row-start-2 transition-[opacity,transform,visibility] duration-500 short:row-start-1 md:row-start-1 ${on ? "visible translate-y-0 opacity-100" : "invisible translate-y-3 opacity-0"}`}
+                    className={`col-start-1 row-start-2 transition-[opacity,transform,visibility] duration-500 short:row-start-1 md:row-start-1 lg:pt-[calc(var(--stage)+1.1rem)] ${on ? "visible translate-y-0 opacity-100" : "invisible translate-y-3 opacity-0"}`}
                   >
-                    <div className="flex gap-4 lg:gap-9">
-                    {/* foto padronizada em preto e branco (desktop) */}
-                    <div className="relative order-last hidden w-[13rem] shrink-0 overflow-hidden rounded-sm transition-opacity duration-700 group-data-[anatomia]/card:opacity-0 md:block md:max-lg:group-data-[tres]/card:w-[17rem] lg:w-[11rem] lg:max-xl:group-data-[tres]/card:w-[13rem] xl:w-[13.5rem]">
+                    <div className="flex gap-4 lg:block">
+                    {/* foto padronizada em preto e branco (tablet) */}
+                    <div className="relative order-last hidden w-[13rem] shrink-0 overflow-hidden rounded-sm transition-opacity duration-700 group-data-[anatomia]/card:opacity-0 md:block md:max-lg:group-data-[tres]/card:w-[17rem] lg:hidden">
                       <Image src={p.photo[0]} alt="" fill sizes="220px" style={{ objectPosition: p.photo[1] }} className="object-cover" />
                       <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-vinho/60 via-transparent to-transparent" />
                       <span aria-hidden className="fat absolute bottom-3 left-4 text-5xl leading-none text-marfim/90">0{k + 1}</span>
                     </div>
-                    <div className="min-w-0 flex-1">
-                    <p className="eyebrow text-caramelo">{p.full}</p>
-                    <h3 className="mt-1.5 max-w-md text-[0.95rem] leading-[1.15] tracking-tight lg:mt-3 lg:text-[1.45rem]">{p.lead}</h3>
+                    <div className="min-w-0 flex-1 lg:grid lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center lg:gap-x-6">
+                    <p className="eyebrow text-caramelo max-md:hidden lg:hidden">{p.full}</p>
+                    <h3 className="mt-1.5 max-w-md text-[0.95rem] leading-[1.15] tracking-tight lg:col-start-1 lg:row-start-1 lg:mt-0 lg:max-w-xl lg:text-[1.35rem] lg:max-xl:text-[1.1rem]">{p.lead}</h3>
 
-                    <dl className="mt-3 border-t border-vinho/15 text-[0.76rem] leading-relaxed lg:mt-5 lg:text-[0.78rem]">
-                      {[
-                        ["Para quem", p.who],
-                        ["Duração", p.duration],
-                        ["Resultado", p.result],
-                      ].map(([label, v]) => (
-                        <div key={label} className="grid grid-cols-1 gap-0.5 border-b border-vinho/15 py-[0.75vh] sm:grid-cols-[5.6rem_minmax(0,1fr)] sm:gap-3 lg:grid-cols-[6.5rem_minmax(0,1fr)] lg:gap-5 lg:py-[1.1vh]">
-                          <dt className="eyebrow !text-[0.55rem] text-caramelo">{label}</dt>
+                    <div role="group" aria-label="Detalhes do procedimento" className="mt-1.5 grid grid-cols-3 border-b border-vinho/15 md:hidden">
+                      {TOPICS.map((label, j) => (
+                        <button
+                          key={label}
+                          type="button"
+                          aria-pressed={topic === j}
+                          tabIndex={on ? 0 : -1}
+                          onClick={() => setTopic(j)}
+                          className={`eyebrow -mb-px min-h-11 border-b-2 !text-[0.6rem] transition-colors ${topic === j ? "border-caramelo text-caramelo" : "border-transparent text-vinho/60"}`}
+                        >
+                          {label}
+                        </button>
+                      ))}
+                    </div>
+                    <dl className="text-[0.76rem] leading-relaxed max-md:min-h-[5.25rem] md:mt-3 md:border-t md:border-vinho/15 lg:col-span-2 lg:row-start-2 lg:mt-[1.8vh] lg:grid lg:grid-cols-[1.35fr_1fr_1.15fr] lg:gap-x-6 lg:border-t-0 lg:text-[0.74rem]">
+                      {[p.who, p.duration, p.result].map((v, j) => (
+                        <div key={TOPICS[j]} className={`grid-cols-1 gap-0.5 py-2.5 md:grid md:grid-cols-[5.6rem_minmax(0,1fr)] md:gap-3 md:border-b md:border-vinho/15 md:py-[0.75vh] lg:flex lg:flex-col lg:gap-1.5 lg:border-t lg:border-b-0 lg:pt-3 lg:pb-0 ${topic === j ? "grid" : "hidden"}`}>
+                          <dt className="eyebrow !text-[0.55rem] text-caramelo max-md:sr-only">{TOPICS[j]}</dt>
                           <dd className="text-vinho/90">{v}</dd>
                         </div>
                       ))}
-                      <div className="hidden grid-cols-[6.5rem_minmax(0,1fr)] gap-5 border-b border-vinho/15 py-[1.1vh] [@media(min-width:1280px)_and_(min-height:1000px)]:grid">
+                      <div className="col-span-full mt-3 hidden grid-cols-[6.5rem_minmax(0,1fr)] gap-5 border-t border-vinho/15 pt-3 [@media(min-width:1280px)_and_(min-height:1000px)]:grid">
                         <dt className="eyebrow !text-[0.55rem] text-caramelo">Proporciona</dt>
                         <dd className="text-vinho/90">{p.gives.join(" · ")}</dd>
                       </div>
@@ -317,7 +332,7 @@ export function Procedures() {
                       target="_blank"
                       rel="noopener noreferrer"
                       tabIndex={on ? 0 : -1}
-                      className="fat-sm link-draw mt-4 flex min-h-12 items-center justify-between gap-3 border border-caramelo/40 px-4 text-sm text-caramelo transition-colors active:bg-caramelo/10 lg:mt-5 lg:inline-flex lg:min-h-0 lg:justify-start lg:border-0 lg:px-0"
+                      className="fat-sm link-draw mt-1 flex min-h-11 items-center justify-between md:mt-4 md:min-h-12 gap-3 border border-caramelo/40 px-4 text-sm text-caramelo transition-colors active:bg-caramelo/10 lg:col-start-2 lg:row-start-1 lg:mt-0 lg:inline-flex lg:min-h-0 lg:justify-start lg:border-0 lg:px-0 lg:text-[0.8rem]"
                     >
                       <span>Perguntar sobre {p.name.toLowerCase()}</span>
                       <span aria-hidden>→</span>
@@ -328,14 +343,43 @@ export function Procedures() {
                 );
               })}
 
+              {/* Computador: foto e anatomia em dois quadros gêmeos (mesmo tamanho, fundo, véus e legendas).
+                  A foto é multiplicada sobre o fundo creme e aquecida, para o branco dela virar o mesmo tom do 3D. */}
+              <div aria-hidden className={`pointer-events-none absolute top-0 left-0 hidden h-[var(--stage)] w-[calc(50%-0.4rem)] overflow-hidden rounded-sm border border-vinho/10 lg:block ${STAGE_BG}`}>
+                {procedures.map((p, k) => (
+                  <Image
+                    key={p.name}
+                    src={p.photo[0]}
+                    alt=""
+                    fill
+                    sizes="(min-width: 1024px) 420px, 1px"
+                    style={{ objectPosition: p.photo[2] }}
+                    className={`scale-[1.04] object-cover mix-blend-multiply brightness-[1.04] contrast-[0.95] sepia-[0.3] transition-[opacity,scale] duration-1000 ${k === i ? "opacity-100" : "scale-[1.1] opacity-0"}`}
+                  />
+                ))}
+                <div className="absolute inset-x-0 top-0 h-12 bg-gradient-to-b from-white/75 to-transparent" />
+                <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#ece7e0]/95 to-transparent" />
+                <p className="eyebrow absolute top-4 left-4 !text-[0.58rem] text-oliva">O procedimento</p>
+                <p className="eyebrow absolute inset-x-4 bottom-4 !text-[0.58rem] leading-snug text-vinho/80">{procedures[i].full}</p>
+              </div>
+              {/* quadro da anatomia enquanto o 3D carrega, ou quando o aparelho não o suporta */}
+              <div aria-hidden className={`pointer-events-none absolute top-0 right-0 hidden h-[var(--stage)] w-[calc(50%-0.4rem)] overflow-hidden rounded-sm border border-vinho/10 transition-opacity duration-700 group-data-[anatomia]/card:opacity-0 lg:block ${STAGE_BG}`}>
+                {/* a ilustração é bem larga: fica inteira na altura, no meio do quadro, com as bordas dissolvidas no fundo */}
+                <div className="absolute top-1/2 left-1/2 aspect-[27/10] w-[135%] -translate-x-1/2 -translate-y-1/2 [mask-image:linear-gradient(to_bottom,transparent,#000_20%,#000_80%,transparent)]">
+                  <Image key={i} src={`/anatomia/${String(i + 1).padStart(2, "0")}.webp`} alt="" fill sizes="(min-width: 1024px) 570px, 1px" className="object-cover" />
+                </div>
+                <p className="eyebrow absolute top-4 left-4 !text-[0.58rem] text-oliva">Anatomia 3D</p>
+                <p className="eyebrow absolute inset-x-4 bottom-4 !text-[0.58rem] leading-snug text-vinho/80">{SCENES[i].legenda}</p>
+              </div>
+
               {/* Anatomia 3D: no celular ocupa a faixa do topo do cartão (rolagem vertical continua livre), a partir de 768px a coluna da foto; sem WebGL ou em aparelho modesto ficam a ilustração fixa e a foto */}
               {show3d && (
                 <div
                   data-lab
-                  className={`pointer-events-none absolute inset-x-0 top-0 h-[var(--bh)] transition-opacity duration-700 short:max-md:hidden md:inset-y-0 md:right-0 md:left-auto md:h-auto md:w-[18.5rem] lg:w-[15.5rem] xl:w-[16.25rem] ${on3d ? "opacity-100" : "opacity-0"}`}
+                  className={`pointer-events-none absolute inset-x-0 top-0 h-[var(--bh)] transition-opacity duration-700 short:max-md:hidden md:inset-y-0 md:right-0 md:left-auto md:h-auto md:w-[18.5rem] lg:bottom-auto lg:h-[var(--stage)] lg:w-[calc(50%-0.4rem)] ${on3d ? "opacity-100" : "opacity-0"}`}
                 >
                   {/* ocupa a coluna da foto (e um pouco do respiro antes dela, sem tocar no texto) e vai até as bordas do cartão */}
-                  <div className="pointer-events-auto absolute inset-0 overflow-hidden border-b border-vinho/10 bg-[radial-gradient(120%_75%_at_50%_40%,#ffffff_0%,rgb(244_241_238/0.85)_55%,rgb(218_212_201/0.55)_100%)] md:border-b-0 md:border-l">
+                  <div className={`pointer-events-auto absolute inset-0 overflow-hidden border-b border-vinho/10 md:border-b-0 md:border-l lg:rounded-sm lg:border ${STAGE_BG}`}>
                     <AnatomyStage
                       index={i}
                       layers={layers}
@@ -349,7 +393,7 @@ export function Procedures() {
                     <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-14 bg-gradient-to-b from-white/80 to-transparent" />
                     <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#ece7e0]/90 to-transparent" />
                   </div>
-                  <div aria-hidden className="eyebrow absolute top-4 left-4 !text-[0.58rem] md:!text-[0.5rem]">
+                  <div aria-hidden className="eyebrow absolute top-4 left-4 !text-[0.58rem] md:!text-[0.5rem] lg:!text-[0.58rem]">
                     <p className="text-oliva">Anatomia 3D</p>
                     {/* dica de interação: some depois do primeiro arraste */}
                     <p className={`mt-1 text-vinho/45 transition-opacity duration-700 ${dragged ? "opacity-0" : "opacity-100"}`}>
@@ -377,7 +421,7 @@ export function Procedures() {
                           aria-pressed={layers[l]}
                           onClick={() => toggle(l)}
                           tabIndex={on3d ? 0 : -1}
-                          className={`eyebrow rounded-full border px-2.5 py-2 !text-[0.62rem] md:px-1.5 md:py-1 md:!text-[0.47rem] transition-colors duration-300 focus-visible:outline-caramelo ${
+                          className={`eyebrow rounded-full border px-2.5 py-2 !text-[0.62rem] md:px-1.5 md:py-1 md:!text-[0.47rem] lg:px-3 lg:py-1.5 lg:!text-[0.55rem] transition-colors duration-300 focus-visible:outline-caramelo ${
                             layers[l] ? "border-caramelo bg-caramelo text-marfim" : "border-vinho/20 bg-white/70 text-vinho hover:border-caramelo"
                           }`}
                         >
@@ -386,7 +430,7 @@ export function Procedures() {
                       ))}
                     </div>
                   ) : (
-                    <p aria-hidden className="eyebrow absolute inset-x-4 bottom-4 !text-[0.58rem] leading-snug text-vinho/70 md:!text-[0.5rem]">{SCENES[i].legenda}</p>
+                    <p aria-hidden className="eyebrow absolute inset-x-4 bottom-4 !text-[0.58rem] leading-snug text-vinho/70 md:!text-[0.5rem] lg:!text-[0.58rem] lg:text-vinho/80">{SCENES[i].legenda}</p>
                   )}
                   <div
                     id="anatomia-info"

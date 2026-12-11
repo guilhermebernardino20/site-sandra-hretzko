@@ -15,16 +15,16 @@ export function Philosophy() {
         <div className="md:col-span-6">
           <Item>
             <p className="eyebrow kicker mb-[2vh] text-[#DAD4C9]">Envelhecer bem</p>
-            <h2 className="text-[clamp(2.2rem,min(11vw,8vh),6rem)] md:text-[clamp(2.2rem,min(6.6vw,8vh),6rem)] leading-[0.95] tracking-tighter uppercase">
+            <h2 className="text-[clamp(2.1rem,min(9.6vw,7.4vh),6rem)] md:text-[clamp(2.2rem,min(6.6vw,8vh),6rem)] leading-[0.95] tracking-tighter uppercase">
               O medo do <span className="text-areia">artificial.</span>
             </h2>
           </Item>
           <Item>
-            <p className="lead mt-[2.4vh] text-[1rem] leading-[1.45] md:text-[1.45rem] md:leading-[1.4]">
+            <p className="lead mt-[2.4vh] text-[1rem] leading-[1.45] baixo:text-[0.88rem] baixo:leading-[1.4] md:text-[1.45rem] md:leading-[1.4]">
               “Eu não quero ficar com cara de outra pessoa.” Depois dos 40, o receio quase nunca é envelhecer. É perder a{" "}
               <strong className="fat text-[#DAD4C9]">expressão</strong> que levou uma vida para construir.
             </p>
-            <p className="mt-[1.5vh] text-[0.9rem] leading-snug text-marfim/90 md:text-[1.2rem]">
+            <p className="mt-[1.5vh] text-[0.9rem] leading-snug text-marfim/90 baixo:text-[0.8rem] md:text-[1.2rem]">
               Por isso o objetivo aqui nunca é <strong className="fat text-[#DAD4C9]">transformar</strong>. É devolver firmeza,
               sustentação e um aspecto <strong className="fat text-[#DAD4C9]">descansado</strong>, respeitando a anatomia e a
               identidade de cada paciente.

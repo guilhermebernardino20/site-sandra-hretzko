@@ -65,7 +65,7 @@ export function Location() {
 
         <Item className="md:col-span-7 md:col-start-6">
           <div className="relative">
-            <Reveal className="relative h-[21vh] w-full short:h-[15vh] overflow-hidden rounded-sm border border-vinho/10 md:h-[62vh]">
+            <Reveal className="relative h-[21vh] w-full baixo:h-[18vh] short:h-[15vh] overflow-hidden rounded-sm border border-vinho/10 md:h-[62vh]">
               <iframe
                 title="Mapa com a localização do consultório da Dra. Sandra Hretzko"
                 src={maps.embed}

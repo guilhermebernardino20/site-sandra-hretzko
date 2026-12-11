@@ -19,7 +19,7 @@ export function AboutFooter() {
           <Item className="md:col-span-5">
             <div className="relative mx-auto w-full md:max-w-md">
               <div className="relative">
-                <Reveal className="relative h-[40vh] w-full overflow-hidden rounded-sm short:h-[24vh] md:h-[64vh]">
+                <Reveal className="relative h-[40vh] w-full overflow-hidden rounded-sm baixo:h-[38vh] short:h-[24vh] md:h-[64vh]">
                   <Image src={photos.about} alt="Dra. Sandra Hretzko marcando o rosto de uma paciente durante o atendimento" fill sizes="(min-width: 768px) 35vw, 90vw" className="parallax object-cover object-[50%_6%] md:object-[38%_20%]" />
                 </Reveal>
               </div>
@@ -77,13 +77,17 @@ export function AboutFooter() {
       <Section
         id="contato"
         theme="brown"
+        compact
         art={
           // flor pintada do Manual de Marca (fundo vinho), esmaecida na borda esquerda
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
+          <Image
             data-drift
             src="/brand/flor-pintada.jpg"
             alt=""
+            width={1672}
+            height={941}
+            sizes="(min-width: 768px) 70vw, 220vw"
+            quality={75}
             style={{
               maskImage: "linear-gradient(to right, transparent, black 40%), linear-gradient(to bottom, black 55%, transparent 92%)",
               WebkitMaskImage: "linear-gradient(to right, transparent, black 40%), linear-gradient(to bottom, black 55%, transparent 92%)",
@@ -97,7 +101,7 @@ export function AboutFooter() {
         <Stagger className="flex flex-col gap-[4vh]">
           <Item>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/brand/logo-horizontal-claro.svg" alt="Dra. Sandra Hretzko, Harmonização Orofacial" className="mb-[3vh] h-[7vh] max-h-16 w-auto md:max-h-20" />
+            <img src="/brand/logo-horizontal-claro.svg" alt="Dra. Sandra Hretzko, Harmonização Orofacial" loading="lazy" decoding="async" width={473} height={163} className="mb-[3vh] h-[7vh] max-h-16 w-auto md:max-h-20" />
             <h2 className="text-[clamp(2rem,min(9.4vw,8vh),7rem)] leading-[0.95] tracking-tighter whitespace-nowrap uppercase">
               <span className="block">Pronta para</span>
               <span className="block">

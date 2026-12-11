@@ -19,7 +19,7 @@ export function Hero() {
   const loaded = useLoaded();
 
   return (
-    <Section id="inicio" theme="white">
+    <Section id="inicio" theme="white" compact>
       <Stagger animate={loaded ? "visible" : "hidden"} viewport={undefined} className="grid items-center gap-[2.5vh] md:grid-cols-12 md:gap-16">
         <div className="@container md:col-span-7">
           <Item>
@@ -62,9 +62,9 @@ export function Hero() {
           <div className="relative mx-auto w-full md:max-w-[24rem]">
             {/* contorno em arco, levemente deslocado, como moldura */}
             <div aria-hidden className="absolute inset-0 hidden translate-x-4 translate-y-4 rounded-t-[999px] border border-caramelo/50 md:block" />
-            <div className="relative h-[34vh] w-full overflow-hidden short:h-[22vh] rounded-sm md:h-[67vh] md:rounded-t-[999px] md:rounded-b-none">
+            <div className="relative h-[34vh] w-full overflow-hidden baixo:h-[32vh] short:h-[22vh] rounded-sm md:h-[67vh] md:rounded-t-[999px] md:rounded-b-none">
               <Reveal className="absolute inset-0">
-                <Image src={photos.hero} alt={`${site.name}, ${site.profession.toLowerCase()}`} fill priority sizes="(min-width: 768px) 26vw, 90vw" className="parallax object-cover object-[50%_22%] md:object-[56%_40%]" />
+                <Image src={photos.hero} alt={`${site.name}, ${site.profession.toLowerCase()}`} fill loading="eager" fetchPriority="high" sizes="(min-width: 768px) 26vw, 90vw" className="parallax object-cover object-[50%_22%] md:object-[56%_40%]" />
               </Reveal>
             </div>
             <p className="eyebrow mt-[2.2vh] hidden !text-[0.56rem] md:block" style={{ textAlign: "right" }}>

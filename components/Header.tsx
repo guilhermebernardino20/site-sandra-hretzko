@@ -58,7 +58,7 @@ export function Header() {
   const loaded = useLoaded();
   const active = useActiveSection(sectionIds);
   const [scrolled, setScrolled] = useState(false);
-  const [progress, setProgress] = useState(0);
+  const bar = useRef<HTMLSpanElement>(null);
   const [open, setOpen] = useState(false);
   const dark = darkSections.has(active) && !open;
 
@@ -66,9 +66,10 @@ export function Header() {
   useEffect(() => {
     const main = document.querySelector("main");
     if (!main) return;
+    // a barra é atualizada direto no elemento: o cabeçalho só re-renderiza quando muda de estado
     const onScroll = () => {
       setScrolled(main.scrollTop > 40);
-      setProgress(main.scrollTop / Math.max(1, main.scrollHeight - main.clientHeight));
+      if (bar.current) bar.current.style.transform = `scaleX(${main.scrollTop / Math.max(1, main.scrollHeight - main.clientHeight)})`;
     };
     onScroll();
     main.addEventListener("scroll", onScroll, { passive: true });
@@ -102,8 +103,8 @@ export function Header() {
           className={`relative w-full border-b transition-all duration-700 ${
             scrolled
               ? dark
-                ? "border-marfim/10 bg-vinho/85 text-marfim backdrop-blur-xl"
-                : "border-vinho/10 bg-white/85 text-vinho backdrop-blur-xl"
+                ? "border-marfim/10 bg-vinho/[0.97] text-marfim md:bg-vinho/85 md:backdrop-blur-xl"
+                : "border-vinho/10 bg-white/[0.97] text-vinho md:bg-white/85 md:backdrop-blur-xl"
               : dark
                 ? "border-transparent bg-transparent text-marfim"
                 : "border-transparent bg-transparent text-vinho"
@@ -161,7 +162,7 @@ export function Header() {
 
           {/* Progresso de leitura */}
           <span aria-hidden className={`absolute inset-x-0 bottom-[-1px] h-px ${dark ? "bg-marfim/10" : "bg-vinho/5"}`}>
-            <span className={`block h-full origin-left ${dark ? "bg-areia" : "bg-caramelo"}`} style={{ transform: `scaleX(${progress})` }} />
+            <span ref={bar} className={`block h-full origin-left [transform:scaleX(0)] ${dark ? "bg-areia" : "bg-caramelo"}`} />
           </span>
         </div>
       </motion.header>
@@ -180,7 +181,7 @@ export function Header() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.4, ease: EASE }}
-            className="fixed inset-0 z-40 flex flex-col justify-center bg-white/90 px-8 pt-[clamp(5.5rem,14vh,7rem)] pb-6 backdrop-blur-2xl xl:hidden"
+            className="fixed inset-0 z-40 flex flex-col justify-center bg-white px-8 pt-[clamp(5.5rem,14vh,7rem)] pb-6 md:bg-white/90 md:backdrop-blur-2xl xl:hidden"
           >
             <motion.ul
               initial="hidden"
@@ -202,7 +203,7 @@ export function Header() {
                       active === l.id ? "text-caramelo" : "text-vinho"
                     }`}
                   >
-                    <span className="eyebrow !text-[0.6rem] text-oliva">0{i + 1}</span>
+                    <span className="eyebrow w-5 shrink-0 !text-[0.6rem] text-oliva">{String(i + 1).padStart(2, "0")}</span>
                     {l.label}
                   </a>
                 </motion.li>

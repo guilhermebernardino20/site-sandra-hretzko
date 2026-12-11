@@ -6,6 +6,10 @@ import { LOGO_CENTER_X, LOGO_VIEWBOX, PART_VIEWBOX, logoLeft, logoRight, logoSym
 
 const MIN_MS = 3600; // tempo mínimo, para a animação respirar
 const MAX_MS = 7000; // nunca prende o visitante, mesmo com rede lenta
+// celular: versão curta, contada desde o início da navegação (o tempo de download já conta)
+const MOBILE = "(max-width: 767px)";
+const MOBILE_MIN_MS = 2200;
+const MOBILE_MAX_MS = 4500;
 
 type Part = "left" | "symbol" | "right";
 const vars = (v: Record<string, string>) => v as CSSProperties;
@@ -90,20 +94,27 @@ export function Loader() {
 
   useEffect(() => {
     const timers: ReturnType<typeof setTimeout>[] = [];
-    const minWait = new Promise<void>((r) => timers.push(setTimeout(r, reduce ? 700 : MIN_MS)));
+    const wait = (ms: number) => new Promise<void>((r) => timers.push(setTimeout(r, Math.max(0, ms))));
+    const mobile = window.matchMedia(MOBILE).matches;
+    const elapsed = mobile ? performance.now() : 0;
+    const minWait = wait(reduce ? 700 : mobile ? MOBILE_MIN_MS - elapsed : MIN_MS);
     const fonts = document.fonts?.ready ?? Promise.resolve();
-    const loaded = new Promise<void>((r) => {
-      if (document.readyState === "complete") r();
-      else window.addEventListener("load", () => r(), { once: true });
-    });
-    const cap = new Promise<void>((r) => timers.push(setTimeout(r, MAX_MS)));
+    // no celular basta a foto da primeira tela; no computador espera a página inteira
+    const hero = document.querySelector<HTMLImageElement>("#inicio img");
+    const loaded = mobile
+      ? (hero?.decode().catch(() => {}) ?? Promise.resolve())
+      : new Promise<void>((r) => {
+          if (document.readyState === "complete") r();
+          else window.addEventListener("load", () => r(), { once: true });
+        });
+    const cap = wait(mobile ? MOBILE_MAX_MS - elapsed : MAX_MS);
 
     // sobe até 92% sozinho; o resto só chega quando tudo estiver pronto
-    const toCap = animate(progress, 92, { duration: reduce ? 0.5 : 2.9, ease: [0.45, 0.1, 0.4, 1] });
+    const toCap = animate(progress, 92, { duration: reduce ? 0.5 : mobile ? 1.2 : 2.9, ease: [0.45, 0.1, 0.4, 1] });
     let alive = true;
     Promise.race([Promise.all([minWait, fonts, loaded]), cap]).then(() => {
       if (!alive) return;
-      animate(progress, 100, { duration: 0.5, ease: "easeOut" }).then(() => alive && setPhase("exit"));
+      animate(progress, 100, { duration: mobile ? 0.25 : 0.5, ease: "easeOut" }).then(() => alive && setPhase("exit"));
     });
     return () => {
       alive = false;
@@ -143,7 +154,7 @@ export function Loader() {
       html.dataset.logoLanded = "true";
       setPhase("done");
       setTimeout(() => delete html.dataset.logoLanded, 150);
-    }, reduce ? 400 : flies ? 1450 : 1700);
+    }, reduce ? 400 : flies ? 1450 : window.matchMedia(MOBILE).matches ? 900 : 1700);
     return () => {
       clearTimeout(t1);
       clearTimeout(t2);

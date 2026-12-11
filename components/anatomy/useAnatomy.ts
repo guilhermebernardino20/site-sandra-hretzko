@@ -35,9 +35,10 @@ export function useAnatomy(ref: RefObject<HTMLElement | null>) {
     // celular deitado (curto e estreito): não há espaço para o palco 3D, fica a ilustração fixa
     const cramped = matchMedia("(max-width: 767px) and (max-height: 620px)");
     const rm = matchMedia("(prefers-reduced-motion: reduce)");
-    const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+    const net = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+    const slow = net?.saveData || /2g|3g/.test(net?.effectiveType ?? "");
     const update = () => {
-      setOk(!cramped.matches && !saveData && !lowEnd() && hasWebGL());
+      setOk(!cramped.matches && !slow && !lowEnd() && hasWebGL());
       setReduced(rm.matches);
     };
     update();
@@ -54,15 +55,42 @@ export function useAnatomy(ref: RefObject<HTMLElement | null>) {
     if (!el || !ok) return;
     // a página rola dentro de #conteudo: é ele a raiz para a margem de pré-carga funcionar
     const root = document.getElementById("conteudo");
-    const pre = new IntersectionObserver(([e]) => e.isIntersecting && setNear(true), { root, rootMargin: "120% 0px" });
+    // montar o 3D ocupa o processador por um instante: espera a rolagem parar para não engasgar o gesto
+    let timer = 0;
+    let idle = 0;
+    const cancel = () => {
+      clearTimeout(timer);
+      if (idle) window.cancelIdleCallback?.(idle);
+      root?.removeEventListener("scroll", arm);
+    };
+    const go = () => {
+      cancel();
+      setNear(true);
+    };
+    function arm() {
+      clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        if (window.requestIdleCallback) idle = window.requestIdleCallback(go, { timeout: 800 });
+        else go();
+      }, 250);
+    }
+    const pre = new IntersectionObserver(
+      ([e]) => {
+        if (!e.isIntersecting) return cancel();
+        root?.addEventListener("scroll", arm, { passive: true });
+        arm();
+      },
+      { root, rootMargin: "120% 0px" },
+    );
     const vis = new IntersectionObserver(([e]) => setInView(e.isIntersecting), { root, threshold: 0.01 });
     pre.observe(el);
     vis.observe(el);
     return () => {
+      cancel();
       pre.disconnect();
       vis.disconnect();
     };
   }, [ref, ok]);
 
-  return { enabled: ok && near, inView, reduced };
+  return { capable: ok, enabled: ok && near, inView, reduced };
 }

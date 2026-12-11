@@ -17,7 +17,7 @@ export function Experience() {
       <Stagger className="grid items-center gap-[3vh] md:grid-cols-12 md:gap-16">
         <Item className="md:col-span-6">
           <div className="relative mx-auto w-full md:max-w-md">
-            <Reveal className="relative h-[26vh] w-full overflow-hidden short:h-[14vh] rounded-sm md:h-[62vh]">
+            <Reveal className="relative h-[26vh] w-full overflow-hidden baixo:h-[17vh] short:h-[14vh] rounded-sm md:h-[62vh]">
               <Image
                 src={photos.experience}
                 alt="Dra. Sandra Hretzko sentada, à vontade, diante de um painel de madeira"
@@ -36,9 +36,9 @@ export function Experience() {
               Como ser recebida em <span className="text-oliva">casa.</span>
             </h2>
           </Item>
-          <ul className="mt-[2.5vh] border-t border-vinho/15 md:mt-[5vh]">
+          <ul className="mt-[2.5vh] border-t border-vinho/15 baixo:mt-[1.5vh] md:mt-[5vh]">
             {pillars.map((p) => (
-              <ItemLi key={p.title} className="border-b border-vinho/15 py-[1.5vh] transition-colors duration-500 hover:border-caramelo md:py-6">
+              <ItemLi key={p.title} className="border-b border-vinho/15 py-[1.5vh] transition-colors duration-500 hover:border-caramelo baixo:py-[1.1vh] md:py-6">
                 <div>
                   <h3 className="text-base tracking-tight uppercase md:text-xl">{p.title}</h3>
                   <p className="lead mt-0.5 text-[0.78rem] leading-snug md:mt-2 md:text-[0.95rem] md:leading-relaxed">{p.text}</p>

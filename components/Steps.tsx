@@ -26,7 +26,7 @@ export function Steps() {
         <ol className="mt-[4vh] grid gap-0 md:mt-[8vh] md:grid-cols-4 md:gap-10">
           {steps.map((s, i) => (
             <ItemLi key={s.title} className="group relative flex gap-4 border-t border-vinho/15 py-[1.6vh] transition-colors duration-500 hover:border-caramelo md:block md:pt-8">
-              <DrawLine className="absolute -top-px left-0 w-full bg-caramelo" delay={i * 0.25} />
+              <DrawLine className="absolute -top-px left-0 w-full bg-caramelo max-md:hidden" delay={i * 0.25} />
               <span className="font-display block w-11 shrink-0 text-[2rem] leading-none text-caramelo/70 transition-colors duration-500 group-hover:text-caramelo md:w-auto md:text-[3.75rem]">0{i + 1}</span>
               <div className="md:mt-6">
                 <h3 className="text-lg tracking-tight uppercase md:text-2xl">{s.title}</h3>

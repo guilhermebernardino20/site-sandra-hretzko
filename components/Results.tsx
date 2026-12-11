@@ -31,14 +31,14 @@ export function Results() {
         <Item className="flex flex-col justify-between gap-3 lg:flex-row lg:items-end">
           <div>
             <p className="eyebrow kicker mb-[1.5vh] text-[#DAD4C9]">Resultados naturais</p>
-            <h2 className="text-[clamp(2.1rem,min(9.6vw,7.4vh),5.4rem)] md:text-[clamp(2.1rem,min(5.6vw,7.4vh),5.4rem)] leading-[0.95] tracking-tighter uppercase">
+            <h2 className="text-[clamp(2.1rem,min(9.6vw,7.4vh),5.4rem)] baixo:text-[2rem] md:text-[clamp(2.1rem,min(5.6vw,7.4vh),5.4rem)] leading-[0.95] tracking-tighter uppercase">
               Resultados que ninguém <span className="text-areia">percebe.</span>
             </h2>
           </div>
           <p className="hidden max-w-xs leading-snug text-marfim/85 md:block md:text-base">Quem vê, nota você, não o procedimento.</p>
         </Item>
 
-        <Item className="mt-[3vh] grid grid-cols-[minmax(0,1fr)] items-center gap-[2vh] md:grid-cols-12 md:gap-12">
+        <Item className="mt-[3vh] grid grid-cols-[minmax(0,1fr)] items-center gap-[2vh] baixo:mt-[2vh] baixo:gap-[1.2vh] md:grid-cols-12 md:gap-12">
           <div className="md:col-span-7">
             <BeforeAfter key={c.id} data={c} className="w-full" />
           </div>
@@ -62,14 +62,14 @@ export function Results() {
                 <figcaption className={c.quote ? "mt-3 md:mt-5" : ""}>
                   {c.patient && <p className="eyebrow !text-[0.62rem] text-[#DAD4C9]">{c.patient}</p>}
                   <p className="font-display mt-1 text-[1.4rem] leading-tight md:text-[2.2rem]">{c.procedure}</p>
-                  {c.note && <p className="mt-2 text-[0.82rem] leading-relaxed text-marfim/90 md:mt-4 md:text-[0.95rem]">{c.note}</p>}
-                  <p className="eyebrow mt-3 !text-[0.6rem] text-[#DAD4C9]">{c.time ?? "Arraste a foto para comparar"}</p>
+                  {c.note && <p className="mt-2 text-[0.82rem] leading-relaxed text-marfim/90 baixo:mt-1 baixo:leading-snug md:mt-4 md:text-[0.95rem]">{c.note}</p>}
+                  <p className="eyebrow mt-3 !text-[0.6rem] text-[#DAD4C9] baixo:hidden">{c.time ?? "Arraste a foto para comparar"}</p>
                 </figcaption>
               </motion.figure>
             </AnimatePresence>
             </div>
 
-            <div className="mt-[2.5vh] flex items-center gap-2">
+            <div className="mt-[2.5vh] flex items-center gap-2 baixo:mt-[1.2vh]">
               <button type="button" onClick={() => go(-1)} aria-label="Caso anterior" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-marfim/40 transition-colors hover:bg-marfim hover:text-caramelo">
                 <ChevronLeft size={18} strokeWidth={1.5} />
               </button>
@@ -106,7 +106,7 @@ export function Results() {
                 Quero um resultado natural
               </Button>
             </div>
-            <p className="mt-[1.5vh] text-[0.65rem] leading-snug text-marfim/60">
+            <p className="mt-[1.5vh] text-[0.65rem] leading-snug text-marfim/60 baixo:mt-1 max-md:pr-14">
               Resultados variam de pessoa para pessoa. Imagens publicadas com autorização.
             </p>
           </div>
