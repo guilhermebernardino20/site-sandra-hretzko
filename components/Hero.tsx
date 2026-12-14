@@ -1,12 +1,8 @@
-"use client";
-
 import Image from "next/image";
+import type { CSSProperties, ReactNode } from "react";
 import { Section } from "./Section";
 import { Button } from "./Button";
-import { Item, MaskLine, Reveal, Stagger } from "./Motion";
-import { motion } from "framer-motion";
 import { photos, site, whatsappUrl } from "@/lib/site";
-import { useLoaded } from "@/lib/useLoaded";
 
 // Informações que sustentam a confiança logo na primeira tela
 const facts = [
@@ -15,28 +11,41 @@ const facts = [
   { k: "Consultório", v: "Pinhais, Paraná" },
 ];
 
-export function Hero() {
-  const loaded = useLoaded();
+// ordem de entrada de cada bloco (ver .entra em globals.css)
+const ordem = (n: number) => ({ "--n": n }) as CSSProperties;
 
+/** Linha do título que sobe de dentro de uma máscara. */
+function Linha({ children }: { children: ReactNode }) {
+  return (
+    <span className="block overflow-hidden pt-[0.3em] pr-[0.12em] pb-[0.22em] -mt-[0.3em] -mr-[0.12em] -mb-[0.22em]">
+      <span className="entra-linha block" style={ordem(1)}>{children}</span>
+    </span>
+  );
+}
+
+/**
+ * Primeira tela. A entrada é só CSS: no celular, o texto e a foto aparecem sem esperar o JavaScript.
+ */
+export function Hero() {
   return (
     <Section id="inicio" theme="white" compact>
-      <Stagger animate={loaded ? "visible" : "hidden"} viewport={undefined} className="grid items-center gap-[2.5vh] md:grid-cols-12 md:gap-16">
+      <div className="grid items-center gap-[2.5vh] md:grid-cols-12 md:gap-16">
         <div className="@container md:col-span-7">
-          <Item>
+          <div className="entra" style={ordem(0)}>
             <p className="eyebrow kicker mb-[2.4vh] text-caramelo">Harmonização orofacial natural</p>
-          </Item>
-          <motion.h1 className="text-[clamp(2rem,min(12.2cqw,12.5vh),8.2rem)] leading-[0.95] whitespace-nowrap">
-            <MaskLine>Realçar</MaskLine>
-            <MaskLine>
+          </div>
+          <h1 className="text-[clamp(2rem,min(12.2cqw,12.5vh),8.2rem)] leading-[0.95] whitespace-nowrap">
+            <Linha>Realçar</Linha>
+            <Linha>
               o que já é <span className="text-caramelo">seu</span>
-            </MaskLine>
-          </motion.h1>
-          <Item>
+            </Linha>
+          </h1>
+          <div className="entra" style={ordem(2)}>
             <p className="lead mt-[3vh] max-w-[26rem] text-[0.98rem] leading-[1.75] md:text-[1.08rem]">
               A estética unida à naturalidade e ao propósito, para que você continue se reconhecendo no espelho.
             </p>
-          </Item>
-          <Item className="mt-[3.4vh] flex flex-wrap items-center gap-3">
+          </div>
+          <div className="entra mt-[3.4vh] flex flex-wrap items-center gap-3" style={ordem(3)}>
             <Button href={whatsappUrl} variant="brown">
               Agendar avaliação
             </Button>
@@ -45,8 +54,8 @@ export function Hero() {
                 Procedimentos
               </Button>
             </div>
-          </Item>
-          <Item className="hidden md:block">
+          </div>
+          <div className="entra hidden md:block" style={ordem(4)}>
             <dl className="mt-[6vh] grid max-w-xl grid-cols-3 gap-6 border-t border-vinho/15 pt-[2.2vh]">
               {facts.map((f) => (
                 <div key={f.k}>
@@ -55,24 +64,24 @@ export function Hero() {
                 </div>
               ))}
             </dl>
-          </Item>
+          </div>
         </div>
 
-        <Item className="md:col-span-5">
+        <div className="entra md:col-span-5" style={ordem(5)}>
           <div className="relative mx-auto w-full md:max-w-[24rem]">
             {/* contorno em arco, levemente deslocado, como moldura */}
             <div aria-hidden className="absolute inset-0 hidden translate-x-4 translate-y-4 rounded-t-[999px] border border-caramelo/50 md:block" />
-            <div className="relative h-[34vh] w-full overflow-hidden baixo:h-[32vh] short:h-[22vh] rounded-sm md:h-[67vh] md:rounded-t-[999px] md:rounded-b-none">
-              <Reveal className="absolute inset-0">
+            <div className="relative h-[34vh] w-full overflow-hidden baixo:h-[32vh] short:max-md:h-[22vh] rounded-sm md:h-[67vh] md:rounded-t-[999px] md:rounded-b-none">
+              <div className="entra-foto absolute inset-0" style={ordem(5)}>
                 <Image src={photos.hero} alt={`${site.name}, ${site.profession.toLowerCase()}`} fill loading="eager" fetchPriority="high" sizes="(min-width: 768px) 26vw, 90vw" className="parallax object-cover object-[50%_22%] md:object-[56%_40%]" />
-              </Reveal>
+              </div>
             </div>
             <p className="eyebrow mt-[2.2vh] hidden !text-[0.56rem] md:block" style={{ textAlign: "right" }}>
               {site.name} · {site.profession}
             </p>
           </div>
-        </Item>
-      </Stagger>
+        </div>
+      </div>
     </Section>
   );
 }

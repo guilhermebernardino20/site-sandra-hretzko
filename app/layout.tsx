@@ -1,15 +1,12 @@
 import type { Metadata, Viewport } from "next";
 import { Bodoni_Moda, Hanken_Grotesk } from "next/font/google";
 import { Providers } from "@/components/Providers";
-import { site } from "@/lib/site";
+import { site, siteUrl } from "@/lib/site";
 import "./globals.css";
 
 // Tipografia do site: Bodoni Moda Regular nos títulos; Hanken Grotesk Light e Semi-Bold no corpo
 const body = Hanken_Grotesk({ subsets: ["latin"], weight: ["300", "600"], variable: "--font-body", display: "swap" });
 const display = Bodoni_Moda({ subsets: ["latin"], weight: ["400"], variable: "--font-title", display: "swap" });
-
-// TODO: definir NEXT_PUBLIC_SITE_URL com o domínio real quando o site for publicado
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),

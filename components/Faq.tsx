@@ -1,6 +1,6 @@
 "use client";
 
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, m } from "framer-motion";
 import { Plus } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Section } from "./Section";
@@ -69,16 +69,16 @@ export function Faq() {
                     aria-expanded={isOpen}
                     aria-controls={`faq-a-${i}`}
                     onClick={() => setOpen(isOpen ? null : i)}
-                    className="fat-sm flex w-full items-center justify-between gap-4 py-[1.6vh] text-left transition-all duration-300 hover:pl-2 hover:text-caramelo text-[0.95rem] md:py-5 md:text-xl"
+                    className="fat-sm flex w-full items-center justify-between gap-4 py-[1.6vh] baixo:py-[1.35vh] text-left transition-all duration-300 hover:pl-2 hover:text-caramelo text-[0.95rem] md:py-5 md:text-xl"
                   >
                     {f.q}
-                    <motion.span aria-hidden animate={{ rotate: isOpen ? 45 : 0 }} transition={{ duration: 0.4 }} className="shrink-0 text-caramelo">
+                    <m.span aria-hidden animate={{ rotate: isOpen ? 45 : 0 }} transition={{ duration: 0.4 }} className="shrink-0 text-caramelo">
                       <Plus size={20} strokeWidth={1.5} />
-                    </motion.span>
+                    </m.span>
                   </button>
                   <AnimatePresence initial={false}>
                     {isOpen && (
-                      <motion.div
+                      <m.div
                         id={`faq-a-${i}`}
                         role="region"
                         aria-labelledby={`faq-q-${i}`}
@@ -89,7 +89,7 @@ export function Faq() {
                         className="overflow-hidden"
                       >
                         <p className="pb-[2vh] text-[0.85rem] leading-relaxed md:pb-5 md:text-base">{f.a}</p>
-                      </motion.div>
+                      </m.div>
                     )}
                   </AnimatePresence>
                 </li>

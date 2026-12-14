@@ -1,12 +1,11 @@
 import Image from "next/image";
-import { img } from "@/lib/site";
 
 /** Foto em preto e branco, igual às fotos dos procedimentos. */
-export function EditorialPhoto({ id, sizes, w = 800, className = "", priority = false }: { id: string; n?: number; sizes: string; w?: number; className?: string; priority?: boolean }) {
+export function EditorialPhoto({ src, sizes, className = "", priority = false }: { src: string; sizes: string; className?: string; priority?: boolean }) {
   return (
     <div className={`relative overflow-hidden bg-areia ${className}`}>
       <Image
-        src={img(id, w)}
+        src={src}
         alt=""
         fill
         priority={priority}

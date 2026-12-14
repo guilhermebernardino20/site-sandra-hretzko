@@ -56,7 +56,7 @@ export default async function PostPage({ params }: Props) {
 
       <article className="relative mx-auto max-w-5xl px-6">
         {/* Imagem sobreposta à capa */}
-        <EditorialPhoto id={post.image} w={1400} priority sizes="(min-width: 768px) 768px, 100vw" className="relative mx-auto -mt-20 aspect-[16/9] max-w-3xl rounded-sm shadow-2xl shadow-vinho/20 md:-mt-28 md:aspect-[21/9]" />
+        <EditorialPhoto src={post.image} priority sizes="(min-width: 768px) 768px, 100vw" className="relative mx-auto -mt-20 aspect-[16/9] max-w-3xl rounded-sm shadow-2xl shadow-vinho/20 md:-mt-28 md:aspect-[21/9]" />
 
         <div className="mx-auto mt-10 max-w-3xl md:mt-14">
           {post.body.map((b, i) => {
@@ -116,7 +116,7 @@ export default async function PostPage({ params }: Props) {
         <div className="mt-5 grid gap-6 md:grid-cols-2">
           {related.map((p) => (
             <Link key={p.slug} href={`/blog/${p.slug}`} className="group block">
-              <EditorialPhoto id={p.image} w={700} sizes="(min-width: 768px) 370px, 100vw" className="aspect-[16/9] rounded-sm" />
+              <EditorialPhoto src={p.image} sizes="(min-width: 768px) 370px, 100vw" className="aspect-[16/9] rounded-sm" />
               <p className="eyebrow mt-3 text-oliva">{p.category} · {p.readTime}</p>
               <h3 className="mt-1 text-lg leading-tight tracking-tight">{p.title}</h3>
             </Link>

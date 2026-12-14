@@ -19,8 +19,8 @@ export function AboutFooter() {
           <Item className="md:col-span-5">
             <div className="relative mx-auto w-full md:max-w-md">
               <div className="relative">
-                <Reveal className="relative h-[40vh] w-full overflow-hidden rounded-sm baixo:h-[38vh] short:h-[24vh] md:h-[64vh]">
-                  <Image src={photos.about} alt="Dra. Sandra Hretzko marcando o rosto de uma paciente durante o atendimento" fill sizes="(min-width: 768px) 35vw, 90vw" className="parallax object-cover object-[50%_6%] md:object-[38%_20%]" />
+                <Reveal className="relative h-[min(50vh,100vw)] w-full overflow-hidden rounded-sm short:max-md:h-[24vh] md:h-[64vh]">
+                  <Image src={photos.about} alt="Dra. Sandra Hretzko marcando o rosto de uma paciente durante o atendimento" fill sizes="(min-width: 768px) 35vw, 90vw" className="object-cover object-top md:object-[12%_0%]" />
                 </Reveal>
               </div>
             </div>
@@ -44,7 +44,7 @@ export function AboutFooter() {
               </blockquote>
             </Item>
             <Item>
-              <ol className="mt-[3vh] grid grid-cols-2 gap-3 md:gap-6">
+              <ol className="mt-[3vh] grid grid-cols-2 gap-3 baixo:hidden md:gap-6">
                 {[
                   ["1998", "Odontologia", "PUC-PR"],
                   ["Hoje", "Harmonização orofacial", "Naturalidade e sutileza"],
@@ -94,14 +94,14 @@ export function AboutFooter() {
               maskComposite: "intersect",
               WebkitMaskComposite: "source-in",
             }}
-            className="absolute top-0 right-0 h-[72%] w-[75%] object-cover object-left opacity-50 md:h-[78%] md:w-[55%] md:opacity-100"
+            className="absolute top-0 right-0 h-[72%] w-[75%] object-cover object-left opacity-50 md:h-[78%] md:w-[55%] md:opacity-40 lg:opacity-100"
           />
         }
       >
         <Stagger className="flex flex-col gap-[4vh]">
           <Item>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/brand/logo-horizontal-claro.svg" alt="Dra. Sandra Hretzko, Harmonização Orofacial" loading="lazy" decoding="async" width={473} height={163} className="mb-[3vh] h-[7vh] max-h-16 w-auto md:max-h-20" />
+            <img src="/brand/logo-horizontal-claro.svg" alt="Dra. Sandra Hretzko, Harmonização Orofacial" loading="lazy" decoding="async" width={473} height={163} className="mb-[3vh] h-[9vh] max-h-[4.6rem] w-auto short:h-[7vh] md:h-[7vh] md:max-h-20" />
             <h2 className="text-[clamp(2rem,min(9.4vw,8vh),7rem)] leading-[0.95] tracking-tighter whitespace-nowrap uppercase">
               <span className="block">Pronta para</span>
               <span className="block">

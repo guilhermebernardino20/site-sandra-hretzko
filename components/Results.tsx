@@ -1,7 +1,7 @@
 "use client";
 
 import { tabKeys } from "@/lib/tabKeys";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, m } from "framer-motion";
 import { ChevronLeft, ChevronRight, Quote } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Section } from "./Section";
@@ -46,7 +46,7 @@ export function Results() {
           <div className="md:col-span-5">
             <div id="case-panel" role="tabpanel" aria-labelledby={`case-tab-${i}`} aria-live="polite">
             <AnimatePresence mode="wait">
-              <motion.figure
+              <m.figure
                 key={c.id}
                 initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -65,7 +65,7 @@ export function Results() {
                   {c.note && <p className="mt-2 text-[0.82rem] leading-relaxed text-marfim/90 baixo:mt-1 baixo:leading-snug md:mt-4 md:text-[0.95rem]">{c.note}</p>}
                   <p className="eyebrow mt-3 !text-[0.6rem] text-[#DAD4C9] baixo:hidden">{c.time ?? "Arraste a foto para comparar"}</p>
                 </figcaption>
-              </motion.figure>
+              </m.figure>
             </AnimatePresence>
             </div>
 
@@ -73,7 +73,7 @@ export function Results() {
               <button type="button" onClick={() => go(-1)} aria-label="Caso anterior" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-marfim/40 transition-colors hover:bg-marfim hover:text-caramelo">
                 <ChevronLeft size={18} strokeWidth={1.5} />
               </button>
-              <div role="tablist" aria-label="Casos" ref={strip} className="relative flex min-w-0 flex-1 gap-2 overflow-x-auto scroll-smooth py-1 [&::-webkit-scrollbar]:hidden">
+              <div role="tablist" aria-label="Casos" ref={strip} className="relative flex min-w-0 flex-1 gap-2 md:max-lg:gap-1 overflow-x-auto scroll-smooth py-1 [&::-webkit-scrollbar]:hidden">
                 {cases.map((x, k) => (
                   <button
                     key={x.id}
@@ -86,7 +86,7 @@ export function Results() {
                     tabIndex={k === i ? 0 : -1}
                     onClick={() => setI(k)}
                     onKeyDown={(e) => tabKeys(e, k, cases.length, setI, "case-tab")}
-                    className={`fat-sm h-10 w-10 shrink-0 rounded-full border text-[0.8rem] transition-all duration-300 ${
+                    className={`fat-sm h-10 w-10 md:max-lg:h-8 md:max-lg:w-8 shrink-0 rounded-full border text-[0.8rem] transition-all duration-300 ${
                       k === i ? "border-[#DAD4C9] bg-[#DAD4C9] text-vinho" : "border-marfim/40 text-marfim hover:border-marfim hover:bg-marfim/10"
                     }`}
                   >
@@ -97,7 +97,7 @@ export function Results() {
               <button type="button" onClick={() => go(1)} aria-label="Próximo caso" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-marfim/40 transition-colors hover:bg-marfim hover:text-caramelo">
                 <ChevronRight size={18} strokeWidth={1.5} />
               </button>
-              <span className="eyebrow hidden shrink-0 !text-[0.6rem] text-[#DAD4C9] sm:block">
+              <span className="eyebrow hidden shrink-0 !text-[0.6rem] text-[#DAD4C9] sm:block md:max-lg:hidden">
                 {String(i + 1).padStart(2, "0")} / {String(cases.length).padStart(2, "0")}
               </span>
             </div>

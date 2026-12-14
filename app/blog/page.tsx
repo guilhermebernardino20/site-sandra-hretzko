@@ -18,9 +18,9 @@ export default function BlogIndex() {
       <div className="mt-10 grid gap-8 md:grid-cols-3">
         {posts.map((p) => (
           <Link key={p.slug} href={`/blog/${p.slug}`} className="group flex h-full flex-col border-t border-vinho/25 pt-4 transition-colors duration-500 hover:border-caramelo">
-            <EditorialPhoto id={p.image} w={800} sizes="(min-width: 768px) 30vw, 90vw" className="aspect-[4/5] rounded-sm" />
+            <EditorialPhoto src={p.image} sizes="(min-width: 768px) 30vw, 90vw" className="aspect-[16/10] rounded-sm md:aspect-[4/5]" />
             <p className="eyebrow mt-4 text-caramelo">{p.category} · {p.readTime}</p>
-            <h2 className="mt-1 line-clamp-2 min-h-[2.5em] text-2xl leading-tight">{p.title}</h2>
+            <h2 className="mt-1 text-2xl leading-tight md:min-h-[3.75em]">{p.title}</h2>
             <p className="mt-2 line-clamp-3 text-sm leading-snug">{p.excerpt}</p>
           </Link>
         ))}

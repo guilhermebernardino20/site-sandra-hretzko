@@ -26,9 +26,18 @@ pontos de referência para rótulos, contornos, olhos e trajetos ilustrativos do
 fios.
 
 Os olhos, cílios, contornos e o corte da pele das cenas 07 a 09 são gerados no
-código do site. Os quadros fixos de /public/anatomia são renderizações destes
+código do site. As texturas (poros, vincos dos lábios, fibras dos músculos,
+porosidade dos ossos) e o cabelo preso também são gerados no código
+(components/anatomy/realismo.ts); a direção das fibras é uma aproximação
+ilustrativa. Os quadros fixos de /public/anatomia são renderizações destes
 mesmos modelos. Todos estes arquivos adaptados seguem a mesma licença CC BY-SA 4.0.
 
-Uso: ilustração educativa e esquemática. O modelo representa um único adulto e
-não mostra técnica, pontos ou profundidade de aplicação de nenhum procedimento.
+O modelo original é de um adulto do sexo masculino. No site ele é adaptado para
+um rosto feminino por uma deformação suave aplicada igualmente a todas as camadas
+(components/anatomy/feminino.ts); sobrancelhas, cílios, lábios, cabelo e brincos
+também são ajustados no código. A adaptação é estética e não representa as medidas
+anatômicas de uma pessoa real.
+
+Uso: ilustração educativa e esquemática. O modelo não
+mostra técnica, pontos ou profundidade de aplicação de nenhum procedimento.
 Os trajetos dos fios (cena 01) são ilustrativos e não indicam vetores de aplicação.

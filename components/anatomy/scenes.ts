@@ -190,6 +190,8 @@ export const LAYER_CYCLE: Layers[] = [
  */
 export function dragLimits(s: Scene): { yaw: [number, number]; pitch: [number, number] } {
   if (s.kind === "bloco") return { yaw: [-0.9, 0.9], pitch: [-0.25, 0.3] };
-  if (s.fx === "labios" || s.fx === "olheira") return { yaw: [-0.55, 0.6], pitch: [-0.2, 0.2] };
+  // nos lábios, girar demais para o perfil faz o contorno do outro lado aparecer como um gancho solto
+  if (s.fx === "labios") return { yaw: [-0.18, 0.6], pitch: [-0.2, 0.2] };
+  if (s.fx === "olheira") return { yaw: [-0.55, 0.6], pitch: [-0.2, 0.2] };
   return { yaw: [-1.25 - s.frame.yaw, 0.32 - s.frame.yaw], pitch: [-0.22, 0.22] };
 }

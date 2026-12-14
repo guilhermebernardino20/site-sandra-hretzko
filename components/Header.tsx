@@ -1,12 +1,11 @@
 "use client";
 
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, m } from "framer-motion";
 import { ArrowUpRight, MessageCircle } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useDialogFocus } from "@/lib/useDialogFocus";
 import { whatsappUrl } from "@/lib/site";
 import { useActiveSection } from "@/lib/useActiveSection";
-import { useLoaded } from "@/lib/useLoaded";
 import { sectionList } from "@/lib/sections";
 
 export const sectionIds = ["inicio", "filosofia", "procedimentos", "protocolo", "como-funciona", "experiencia", "resultados", "sobre", "blog", "duvidas", "como-chegar", "contato"];
@@ -39,7 +38,7 @@ function NavLink({ l, active, dark, scrolled }: { l: { id: string; label: string
       }`}
     >
       {on && (
-        <motion.span
+        <m.span
           layoutId="nav-pill"
           transition={{ type: "spring", stiffness: 380, damping: 32 }}
           className={`absolute inset-x-3.5 bottom-0.5 h-px ${dark ? "bg-areia" : "bg-caramelo"}`}
@@ -55,7 +54,6 @@ const EASE = [0.76, 0, 0.24, 1] as const;
 const darkSections = new Set(["filosofia", "resultados", "contato"]);
 
 export function Header() {
-  const loaded = useLoaded();
   const active = useActiveSection(sectionIds);
   const [scrolled, setScrolled] = useState(false);
   const bar = useRef<HTMLSpanElement>(null);
@@ -93,12 +91,8 @@ export function Header() {
 
   return (
     <>
-      <motion.header
-        initial={{ opacity: 0 }}
-        animate={{ opacity: loaded ? 1 : 0 }}
-        transition={{ duration: 0.8, ease: "easeOut" }}
-        className="fixed inset-x-0 top-0 z-50"
-      >
+      {/* a entrada é em CSS (.entra-topo): no celular o cabeçalho não espera o JavaScript */}
+      <header className="entra-topo fixed inset-x-0 top-0 z-50">
         <div
           className={`relative w-full border-b transition-all duration-700 ${
             scrolled
@@ -154,8 +148,8 @@ export function Header() {
                 aria-controls="menu-mobile"
                 className={`relative flex h-10 w-10 shrink-0 md:h-11 md:w-11 items-center justify-center rounded-full border transition-colors xl:hidden ${dark ? "border-marfim/30 hover:bg-marfim/15" : "border-vinho/15 hover:bg-vinho/5"}`}
               >
-                <motion.span aria-hidden className="absolute block h-px w-4 bg-current" animate={{ y: open ? 0 : -3, rotate: open ? 45 : 0 }} transition={{ duration: 0.4, ease: EASE }} />
-                <motion.span aria-hidden className="absolute block h-px w-4 bg-current" animate={{ y: open ? 0 : 3, rotate: open ? -45 : 0 }} transition={{ duration: 0.4, ease: EASE }} />
+                <span aria-hidden className={`absolute block h-px w-4 bg-current transition-[translate,rotate] duration-400 ease-out motion-reduce:transition-none ${open ? "rotate-45" : "-translate-y-[3px]"}`} />
+                <span aria-hidden className={`absolute block h-px w-4 bg-current transition-[translate,rotate] duration-400 ease-out motion-reduce:transition-none ${open ? "-rotate-45" : "translate-y-[3px]"}`} />
               </button>
             </div>
           </div>
@@ -165,12 +159,12 @@ export function Header() {
             <span ref={bar} className={`block h-full origin-left [transform:scaleX(0)] ${dark ? "bg-areia" : "bg-caramelo"}`} />
           </span>
         </div>
-      </motion.header>
+      </header>
 
       {/* Menu mobile em tela cheia */}
       <AnimatePresence>
         {open && (
-          <motion.div
+          <m.div
             key="menu"
             ref={menu}
             id="menu-mobile"
@@ -183,14 +177,14 @@ export function Header() {
             transition={{ duration: 0.4, ease: EASE }}
             className="fixed inset-0 z-40 flex flex-col justify-center bg-white px-8 pt-[clamp(5.5rem,14vh,7rem)] pb-6 md:bg-white/90 md:backdrop-blur-2xl xl:hidden"
           >
-            <motion.ul
+            <m.ul
               initial="hidden"
               animate="visible"
               exit="hidden"
               variants={{ visible: { transition: { staggerChildren: 0.06, delayChildren: 0.1 } }, hidden: {} }}
             >
               {links.map((l, i) => (
-                <motion.li
+                <m.li
                   key={l.id}
                   variants={{ hidden: { opacity: 0, y: 20 }, visible: { opacity: 1, y: 0 } }}
                   transition={{ duration: 0.6, ease: "easeOut" }}
@@ -206,9 +200,9 @@ export function Header() {
                     <span className="eyebrow w-5 shrink-0 !text-[0.6rem] text-oliva">{String(i + 1).padStart(2, "0")}</span>
                     {l.label}
                   </a>
-                </motion.li>
+                </m.li>
               ))}
-            </motion.ul>
+            </m.ul>
             <a
               href={whatsappUrl}
               target="_blank"
@@ -220,7 +214,7 @@ export function Header() {
             <button type="button" onClick={closeMenu} className="sr-only focus:not-sr-only focus:mt-3 focus:self-center focus:underline">
               Fechar menu
             </button>
-          </motion.div>
+          </m.div>
         )}
       </AnimatePresence>
 

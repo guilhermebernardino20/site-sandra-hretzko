@@ -48,7 +48,7 @@ export function Protocol() {
           {stages.map((s, i) => (
             <ItemLi
               key={s.title}
-              className="group relative flex gap-4 border-t border-vinho/15 py-3 transition-colors duration-500 hover:border-caramelo md:block md:py-8"
+              className="group relative flex gap-4 border-t border-vinho/15 py-3 baixo:py-2.5 short:max-md:py-1.5 transition-colors duration-500 hover:border-caramelo md:block md:py-8"
             >
               <span aria-hidden className="font-display w-10 shrink-0 text-[2rem] leading-none text-caramelo/70 transition-colors duration-500 group-hover:text-caramelo md:block md:w-auto md:text-[3.75rem]">
                 {String(i + 1).padStart(2, "0")}
@@ -56,7 +56,7 @@ export function Protocol() {
               <div className="md:mt-6">
                 <p className="eyebrow !text-[0.5rem] text-caramelo">{s.tag}</p>
                 <h3 className="mt-0.5 text-[1.15rem] leading-tight tracking-tight uppercase md:text-2xl">{s.title}</h3>
-                <p className="lead mt-1 text-[0.76rem] leading-snug text-vinho/85 md:mt-3 md:text-sm md:leading-relaxed">{s.text}</p>
+                <p className="lead mt-1 text-[0.76rem] leading-snug short:max-md:leading-tight short:max-md:text-[0.72rem] text-vinho/85 md:mt-3 md:text-sm md:leading-relaxed">{s.text}</p>
                 <p className="eyebrow mt-2 hidden !text-[0.52rem] text-caramelo md:mt-4 md:block">{s.note}</p>
               </div>
             </ItemLi>

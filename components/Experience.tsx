@@ -17,7 +17,7 @@ export function Experience() {
       <Stagger className="grid items-center gap-[3vh] md:grid-cols-12 md:gap-16">
         <Item className="md:col-span-6">
           <div className="relative mx-auto w-full md:max-w-md">
-            <Reveal className="relative h-[26vh] w-full overflow-hidden baixo:h-[17vh] short:h-[14vh] rounded-sm md:h-[62vh]">
+            <Reveal className="relative h-[26vh] w-full overflow-hidden baixo:h-[17vh] short:max-md:h-[14vh] rounded-sm md:h-[62vh]">
               <Image
                 src={photos.experience}
                 alt="Dra. Sandra Hretzko sentada, à vontade, diante de um painel de madeira"

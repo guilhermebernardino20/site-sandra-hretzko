@@ -1,8 +1,7 @@
 "use client";
 
-import { motion, useMotionValue, useSpring } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
-import type { MouseEvent, ReactNode } from "react";
+import type { PointerEvent, ReactNode } from "react";
 
 const variants = {
   brown: "border border-vinho bg-vinho text-marfim hover:border-caramelo hover:bg-caramelo",
@@ -23,35 +22,27 @@ export function Button({
   className?: string;
 }) {
   const external = href.startsWith("http");
-  // Efeito magnético: o botão acompanha levemente o cursor (só com mouse)
-  const mx = useMotionValue(0);
-  const my = useMotionValue(0);
-  const x = useSpring(mx, { stiffness: 220, damping: 18, mass: 0.4 });
-  const y = useSpring(my, { stiffness: 220, damping: 18, mass: 0.4 });
-
-  const onMove = (e: MouseEvent<HTMLAnchorElement>) => {
+  // Efeito magnético: o botão acompanha levemente o cursor (só com mouse; a suavidade vem do CSS)
+  const onMove = (e: PointerEvent<HTMLAnchorElement>) => {
+    if (e.pointerType !== "mouse") return;
     const r = e.currentTarget.getBoundingClientRect();
-    mx.set((e.clientX - (r.left + r.width / 2)) * 0.22);
-    my.set((e.clientY - (r.top + r.height / 2)) * 0.3);
+    e.currentTarget.style.translate = `${(e.clientX - (r.left + r.width / 2)) * 0.22}px ${(e.clientY - (r.top + r.height / 2)) * 0.3}px`;
   };
-  const onLeave = () => {
-    mx.set(0);
-    my.set(0);
+  const onLeave = (e: PointerEvent<HTMLAnchorElement>) => {
+    e.currentTarget.style.translate = "";
   };
 
   return (
-    <motion.a
+    <a
       href={href}
       target={external ? "_blank" : undefined}
       rel={external ? "noopener noreferrer" : undefined}
-      style={{ x, y }}
-      onMouseMove={onMove}
-      onMouseLeave={onLeave}
-      whileTap={{ scale: 0.97 }}
-      className={`btn-shine group relative inline-flex items-center gap-3 overflow-hidden rounded-none px-8 py-4 text-[0.7rem] tracking-[0.22em] uppercase transition-colors duration-500 fat-sm ${variants[variant]} ${className}`}
+      onPointerMove={onMove}
+      onPointerLeave={onLeave}
+      className={`btn-shine group relative inline-flex items-center gap-3 overflow-hidden rounded-none px-8 py-4 text-[0.7rem] tracking-[0.22em] uppercase transition-[color,background-color,border-color,translate,scale] duration-500 ease-out active:scale-[0.97] fat-sm ${variants[variant]} ${className}`}
     >
       <span className="relative">{children}</span>
       <ArrowUpRight size={16} strokeWidth={1.75} className="relative transition-transform duration-500 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-    </motion.a>
+    </a>
   );
 }

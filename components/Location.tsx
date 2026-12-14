@@ -55,7 +55,7 @@ export function Location() {
                   rel="noopener noreferrer"
                   className={`btn-shine group relative flex h-11 items-center justify-center gap-2 overflow-hidden rounded-none text-[0.66rem] tracking-[0.18em] uppercase transition-colors duration-500 fat-sm md:h-12 md:text-sm ${o.cls}`}
                 >
-                  <o.icon size={15} strokeWidth={1.75} className="relative transition-transform duration-500 group-hover:scale-125" />
+                  <o.icon size={15} strokeWidth={1.75} className="relative transition-transform duration-500 group-hover:scale-125 md:max-lg:hidden" />
                   <span className="relative">{o.label}</span>
                 </a>
               ))}
@@ -65,7 +65,7 @@ export function Location() {
 
         <Item className="md:col-span-7 md:col-start-6">
           <div className="relative">
-            <Reveal className="relative h-[21vh] w-full baixo:h-[18vh] short:h-[15vh] overflow-hidden rounded-sm border border-vinho/10 md:h-[62vh]">
+            <Reveal className="relative h-[21vh] w-full baixo:h-[18vh] short:max-md:h-[15vh] overflow-hidden rounded-sm border border-vinho/10 md:h-[62vh]">
               <iframe
                 title="Mapa com a localização do consultório da Dra. Sandra Hretzko"
                 src={maps.embed}

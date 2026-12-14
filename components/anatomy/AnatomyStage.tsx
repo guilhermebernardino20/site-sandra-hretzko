@@ -3,15 +3,19 @@
 // Palco 3D da seção de procedimentos: um único canvas para as nove cenas.
 // Carregado sob demanda (next/dynamic, sem SSR) só em telas a partir de 768px com WebGL.
 // Modelos: Z-Anatomy (a partir do BodyParts3D © DBCLS), CC BY-SA 4.0, adaptados em /public/3d.
+// As texturas (poros, lábios, fibras, osso) são geradas no código: ver realismo.ts.
+// O modelo original é masculino; feminino.ts o adapta para um rosto de mulher ao carregar.
 // A pele foi reconstruída como superfície única a partir das regiões do modelo, com lábios, pálpebras e
 // sobrancelhas esculpidos nela (mesma licença); olhos, cílios, contornos e o corte da pele são gerados aqui.
 
 import { Canvas, invalidate, useFrame, useThree } from "@react-three/fiber";
-import { useEffect, useMemo, useRef, type MutableRefObject } from "react";
+import { useEffect, useMemo, useRef, useState, type MutableRefObject } from "react";
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+import { feminizar } from "./feminino";
+import { hairMaterial, noiseTexture, patchBone, patchMuscle, patchTissue, skinDetail, softenBrows, softenLips, strands } from "./realismo";
 import { CHEEK, CICLO, SCENES, dragLimits, layersLook, type Frame, type Label, type Layer, type Layers, type LayerLook, type Look } from "./scenes";
 
 const FILES: Record<Layer, string> = {
@@ -23,7 +27,7 @@ const ORDER: Record<Layer, number> = { osso: 1, musculo: 2, pele: 4 };
 
 // Cores: tons de pele, músculo e osso puxados para a paleta da marca (sem saturação de "atlas escolar")
 const C = {
-  pele: new THREE.Color("#e3c9b8"),
+  pele: new THREE.Color("#dcb9a6"),
   musculo: new THREE.Color("#874049"),
   musculoFoco: new THREE.Color("#8d434b"),
   musculoContrai: new THREE.Color("#a0525a"),
@@ -32,7 +36,7 @@ const C = {
   ossoFoco: new THREE.Color("#e3bf96"),
   sombra: new THREE.Color("#a07f72"),
   luz: new THREE.Color("#efdccf"),
-  labio: new THREE.Color("#b8716b"),
+  labio: new THREE.Color("#bb6a6d"),
 };
 
 // O @react-three/fiber (9.8, a versão atual) ainda cria internamente um THREE.Clock, depreciado no three r183,
@@ -73,10 +77,27 @@ function useSceneClock(index: number) {
   };
 }
 
+const breathe = () => new Promise<void>((r) => setTimeout(r));
+
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 const cache = new Map<Layer, Promise<THREE.Group>>();
 function load(l: Layer) {
-  if (!cache.has(l)) cache.set(l, loader.loadAsync(FILES[l]).then((g) => g.scene));
+  if (!cache.has(l))
+    cache.set(
+      l,
+      loader.loadAsync(FILES[l]).then(async (g) => {
+        const root = await feminizar(g.scene);
+        if (l === "pele") {
+          // o que é pesado e só precisa ser feito uma vez sai aqui, com uma pausa entre um e outro
+          await breathe();
+          root.traverse((o) => (o as THREE.Mesh).isMesh && softenLips((o as THREE.Mesh).geometry));
+          await breathe();
+          noiseTexture();
+          await breathe();
+        }
+        return root;
+      }),
+    );
   return cache.get(l)!;
 }
 
@@ -108,7 +129,7 @@ function patchSkin(mat: THREE.MeshPhysicalMaterial, ghost: { value: number }, de
         diffuseColor.rgb = mix(diffuseColor.rgb, uTintL, uTintAmt.x * vMask.x);
         diffuseColor.rgb = mix(diffuseColor.rgb, uTintO, uTintAmt.y * vMask.y);`,
       )
-      .replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\n roughnessFactor = mix(roughnessFactor, 0.44, vMask.x);")
+      .replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\n roughnessFactor = mix(roughnessFactor, 0.34 + 0.12 * vinco(vRest), vMask.x);")
       .replace(
         "#include <emissivemap_fragment>",
         `#include <emissivemap_fragment>
@@ -121,8 +142,9 @@ function patchSkin(mat: THREE.MeshPhysicalMaterial, ghost: { value: number }, de
         float fres = 1.0 - abs(dot(normalize(normal), normalize(vViewPosition)));
         gl_FragColor.a *= mix(1.0, 0.3 + 1.5 * fres * fres, uGhost) * ${NECK};`,
       );
+    skinDetail(sh);
   };
-  mat.customProgramCacheKey = () => "pele-v4";
+  mat.customProgramCacheKey = () => "pele-v5";
 }
 
 // a pele grava a profundidade antes da cor (com o mesmo volume animado): só a superfície mais próxima aparece.
@@ -146,13 +168,14 @@ BACK.onBeforeCompile = (sh) => {
   sh.fragmentShader = sh.fragmentShader.replace("void main() {", "varying vec3 vWorld;\nvoid main() {").replace("#include <opaque_fragment>", `#include <opaque_fragment>\n gl_FragColor.a *= ${NECK};`);
 };
 
-const SKIN = { roughness: 0.6, specularIntensity: 0.3, sheen: 0.45, sheenRoughness: 0.7, sheenColor: "#f4d6c8" } as const;
+const SKIN = { roughness: 0.5, specularIntensity: 0.55, sheen: 0.2, sheenRoughness: 0.6, sheenColor: "#f4d6c8" } as const;
 function makeMaterial(l: Layer) {
   const base = { transparent: true, opacity: 0 };
   // a cor da pele vem por vértice (tom, vermelhão, margens das pálpebras, sobrancelhas e oclusão ambiente gravados no modelo)
   if (l === "pele") return new THREE.MeshPhysicalMaterial({ ...base, ...SKIN, color: C.pele, vertexColors: true });
   if (l === "musculo")
-    return new THREE.MeshPhysicalMaterial({ ...base, color: C.musculo, roughness: 0.5, specularIntensity: 0.35, sheen: 0.35, sheenRoughness: 0.55, sheenColor: "#d8a7a3" });
+    // verniz leve: o músculo tem aspecto úmido
+    return new THREE.MeshPhysicalMaterial({ ...base, color: C.musculo, roughness: 0.52, specularIntensity: 0.4, clearcoat: 0.18, clearcoatRoughness: 0.42, sheen: 0.2, sheenRoughness: 0.55, sheenColor: "#d8a7a3" });
   return new THREE.MeshPhysicalMaterial({ ...base, color: C.osso, roughness: 0.82, specularIntensity: 0.25, sheen: 0.15, sheenRoughness: 0.8, sheenColor: "#fff3e4" });
 }
 
@@ -225,12 +248,21 @@ function irisTexture() {
   c.beginPath();
   c.arc(m, m, S * 0.165, 0, Math.PI * 2);
   c.fill();
+  // sombra da pálpebra superior sobre a íris
+  const lid = c.createLinearGradient(0, 0, 0, S * 0.55);
+  lid.addColorStop(0, "rgba(20,10,6,0.7)");
+  lid.addColorStop(1, "rgba(20,10,6,0)");
+  c.fillStyle = lid;
+  c.fillRect(0, 0, S, S * 0.55);
   const tex = new THREE.CanvasTexture(cv);
   tex.colorSpace = THREE.SRGBColorSpace;
   return tex;
 }
 
-type Eye = { g: THREE.Group; solid: THREE.MeshPhysicalMaterial[]; cornea: THREE.MeshPhysicalMaterial; lash: THREE.LineSegments; lashMat: THREE.LineBasicMaterial };
+const SCLERA = new THREE.Color("#e9dfd8");
+const SCLERA_NUA = new THREE.Color("#cbb8b1");
+
+type Eye = { g: THREE.Group; ball: THREE.Mesh[]; solid: THREE.MeshPhysicalMaterial[]; cornea: THREE.MeshPhysicalMaterial; lash: THREE.Mesh; lashMat: THREE.MeshBasicMaterial };
 
 /**
  * Olho: esclera (com a abertura da íris), íris, córnea (só o reflexo, em mistura aditiva), carúncula
@@ -256,16 +288,19 @@ function buildEye(ud: Record<string, unknown>, iris: THREE.Texture): Eye {
   const col = new Float32Array(P.count * 3);
   for (let n = 0; n < P.count; n++) {
     const w = smoothstep(Math.hypot(P.getX(n), P.getY(n)) / R, 0.45, 0.98);
-    col.set([1 - 0.07 * w, 1 - 0.19 * w, 1 - 0.21 * w], n * 3);
+    const sombra = 1 - 0.42 * smoothstep(P.getY(n) / R, -0.05, 0.4); // a pálpebra de cima faz sombra no globo
+    col.set([(1 - 0.07 * w) * sombra, (1 - 0.19 * w) * sombra, (1 - 0.21 * w) * sombra], n * 3);
   }
   scl.setAttribute("color", new THREE.BufferAttribute(col, 3));
-  const sclera = new THREE.Mesh(scl, mk({ color: "#f0e8e1", vertexColors: true, roughness: 0.3, specularIntensity: 0.5 }));
+  const sclera = new THREE.Mesh(scl, mk({ color: "#e9dfd8", vertexColors: true, roughness: 0.22, specularIntensity: 0.55 }));
+  sclera.receiveShadow = true;
   sclera.renderOrder = 2.5;
 
   const iGeo = new THREE.CircleGeometry(ri, 48);
   iGeo.translate(0, 0, R * 0.995 * Math.cos(ti) - 0.004);
   const irisMesh = new THREE.Mesh(iGeo, mk({ map: iris, roughness: 0.45, specularIntensity: 0.3 }));
   irisMesh.renderOrder = 2.55;
+  irisMesh.receiveShadow = true;
 
   const rc = ri * 1.35;
   const tc = Math.asin(ri / rc);
@@ -316,15 +351,64 @@ function buildEye(ud: Record<string, unknown>, iris: THREE.Texture): Eye {
       pos.push(...p.map((v, i) => v - [x, y, z][i]), ...p1.map((v, i) => v - [x, y, z][i]), ...p1.map((v, i) => v - [x, y, z][i]), ...p2.map((v, i) => v - [x, y, z][i]));
     }
   };
-  lashes(ud.margemSup as number[][], 80, 1, 0.3);
-  lashes(ud.margemInf as number[][], 36, -1, 0.13);
-  const lGeo = new THREE.BufferGeometry();
-  lGeo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
-  const lashMat = new THREE.LineBasicMaterial({ color: "#3b2a24", transparent: true, opacity: 0 });
-  const lash = new THREE.LineSegments(lGeo, lashMat);
+  lashes(ud.margemSup as number[][], 140, 1, 0.43);
+  const nSup = pos.length / 6; // trechos dos cílios de cima
+  lashes(ud.margemInf as number[][], 60, -1, 0.1);
+  // cada fio tem dois trechos: grosso na raiz, fino na ponta
+  // os de baixo são bem mais finos: grossos, pareceriam pontos de costura
+  const lGeo = strands(pos, (n) => (n < nSup ? (n % 2 ? [0.015, 0.002] : [0.027, 0.015]) : n % 2 ? [0.006, 0.001] : [0.01, 0.006]), new THREE.Vector3());
+  const lashMat = new THREE.MeshBasicMaterial({ color: "#1f1411", side: THREE.DoubleSide, transparent: true, opacity: 0, depthWrite: false });
+  const lash = new THREE.Mesh(lGeo, lashMat);
   lash.renderOrder = 4.6;
+  // traço fino rente à raiz dos cílios de cima, que define o olhar
+  const raiz = (ud.margemSup as number[][]).map((p) => new THREE.Vector3(p[0] - x, p[1] - y + 0.012, p[2] - z + 0.02));
+  const liner = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(raiz), 48, 0.022, 5, false), lashMat);
+  liner.renderOrder = 4.6;
+  lash.add(liner);
   g.add(lash);
-  return { g, solid, cornea, lash, lashMat };
+  return { g, ball: [sclera, irisMesh, corneaMesh], solid, cornea, lash, lashMat };
+}
+
+/**
+ * Sobrancelhas: os fios do modelo são juntados em torno da linha central (ficam finas e desenhadas) e cada um
+ * vira três fios, levemente espalhados, para a borda não ficar recortada.
+ */
+function browStrands(ls: THREE.LineSegments) {
+  const P = ls.geometry.attributes.position;
+  const idx = ls.geometry.index;
+  const n = idx ? idx.count : P.count;
+  let seed = 11;
+  const rnd = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646 - 0.5;
+  const v = new THREE.Vector3();
+  const raw: number[][] = [];
+  for (let i = 0; i + 1 < n; i += 2) for (const k of [i, i + 1]) raw.push(v.fromBufferAttribute(P, idx ? idx.getX(k) : k).applyMatrix4(ls.matrixWorld).toArray());
+  // linha central: altura média em faixas de meio centímetro, interpolada entre elas
+  const faixas = new Map<number, [number, number]>();
+  for (const p of raw) {
+    const k = Math.round(p[0] * 2);
+    const f = faixas.get(k) ?? [0, 0];
+    faixas.set(k, [f[0] + p[1], f[1] + 1]);
+  }
+  const media = (k: number, alt: number) => {
+    const f = faixas.get(k);
+    return f ? f[0] / f[1] : alt;
+  };
+  const centro = (x: number, y: number) => {
+    const k = Math.floor(x * 2);
+    return THREE.MathUtils.lerp(media(k, y), media(k + 1, y), x * 2 - k);
+  };
+  const pts: number[] = [];
+  for (let i = 0; i < raw.length; i += 2) {
+    // o fio inteiro se aproxima do centro, sem perder o comprimento nem a direção
+    const meio = (raw[i][0] + raw[i + 1][0]) / 2;
+    const alto = (raw[i][1] + raw[i + 1][1]) / 2;
+    const dy = (centro(meio, alto) - alto) * 0.44;
+    for (let copy = 0; copy < 3; copy++) {
+      const off = copy ? [rnd() * 0.12, rnd() * 0.06, 0] : [0, 0, 0];
+      for (const e of [raw[i], raw[i + 1]]) pts.push(e[0] + off[0], e[1] + dy + off[1], e[2] + off[2] + (copy ? 0.006 : 0) + 0.012);
+    }
+  }
+  return strands(pts, () => [0.012, 0.002], new THREE.Vector3(0, 1.5, 0));
 }
 
 /** Linha fina sobre a superfície (contorno dos lábios, sulco lacrimal), desenhada aos poucos. */
@@ -361,9 +445,40 @@ function buildThreads(fios: { lado: number; pts: number[][] }[]) {
   return { meshes, mats, op: 0, anchor: anchor as THREE.Vector3 | null };
 }
 
+/** Ponta de baixo de cada orelha (onde vai o brinco), achada na própria malha. */
+function earlobes(geo: THREE.BufferGeometry) {
+  const P = geo.getAttribute("position");
+  const low = [new THREE.Vector3(0, Infinity, 0), new THREE.Vector3(0, Infinity, 0)];
+  for (let i = 0; i < P.count; i++) {
+    const x = P.getX(i), y = P.getY(i), z = P.getZ(i);
+    if (Math.abs(x) < 6.45 || y > 0 || y < -5 || z < -3 || z > 2.5) continue;
+    const side = low[x < 0 ? 0 : 1];
+    if (y < side.y) side.set(x, y, z);
+  }
+  return low.filter((p) => p.y < 0).map((p) => p.add(new THREE.Vector3(Math.sign(p.x) * 0.12, 0.22, 0.12)));
+}
+
+/**
+ * Um desenho com tudo visível, logo antes do quadro normal (que o cobre): envia malhas, texturas e sombras para a
+ * placa de vídeo de uma vez, para a primeira visita a cada cena não engasgar.
+ */
+function warmUp(gl: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.Camera) {
+  const before: [THREE.Object3D, boolean, boolean][] = [];
+  scene.traverse((o) => {
+    before.push([o, o.visible, o.frustumCulled]);
+    o.visible = true;
+    o.frustumCulled = false;
+  });
+  gl.render(scene, camera);
+  for (const [o, visible, culled] of before) {
+    o.visible = visible;
+    o.frustumCulled = culled;
+  }
+}
+
 const lookOp = (L: LayerLook | undefined, name: string) => (!L ? 0 : L.foco && !L.foco.test(name) ? (L.resto ?? L.op) : L.op);
 
-function Head({ index, layers, reduced, vis, shared, onReady, onError }: { index: number; layers: Layers; reduced: boolean; vis: Vis; shared: Shared; onReady: () => void; onError: () => void }) {
+function Head({ index, layers, reduced, vis, shared, onReady, onError, onIdle }: { index: number; layers: Layers; reduced: boolean; vis: Vis; shared: Shared; onReady: () => void; onError: () => void; onIdle: () => void }) {
   const group = useRef<THREE.Group>(null!);
   const parts = useRef<Part[]>([]);
   const threads = useRef<ReturnType<typeof buildThreads> | null>(null);
@@ -371,19 +486,33 @@ function Head({ index, layers, reduced, vis, shared, onReady, onError }: { index
   const lines = useRef<{ m: THREE.Mesh; fx: "labios" | "olheira" }[]>([]);
   const lineMat = useMemo(() => ({ labios: new THREE.MeshBasicMaterial({ color: "#8a5a33", transparent: true, opacity: 0 }), olheira: new THREE.MeshBasicMaterial({ color: "#8a5a33", transparent: true, opacity: 0 }) }), []);
   // sobrancelhas: fios finos gravados no modelo, sobre a área pintada da pele
-  const browMat = useMemo(() => new THREE.LineBasicMaterial({ color: "#563d31", transparent: true, opacity: 0 }), []);
-  const brows = useRef<THREE.LineSegments[]>([]);
+  const browMat = useMemo(() => new THREE.MeshBasicMaterial({ color: "#5a4135", side: THREE.DoubleSide, transparent: true, opacity: 0, depthWrite: false }), []);
+  const brows = useRef<THREE.Mesh[]>([]);
+  const hair = useRef<THREE.Mesh[]>([]);
   const st = useRef({ eye: 0, skin: 0, lines: 0 });
   const camLocal = useMemo(() => new THREE.Vector3(), []);
   const clock = useSceneClock(index);
+  const three = useThree((s) => s.get);
+  const cold = useRef(false);
+  // o rosto só é desenhado depois que os programas estão compilados (senão a compilação trava a página)
+  const compiled = useRef(false);
 
   useEffect(() => {
     let alive = true;
+    // compila os programas da placa de vídeo sem travar a página; o aquecimento acontece no quadro seguinte
+    const prepare = async () => {
+      const { gl, scene, camera } = three();
+      await gl.compileAsync(scene, camera).catch(() => {});
+      if (!alive) return;
+      compiled.current = true;
+      cold.current = true;
+      invalidate();
+    };
     const own: { dispose: () => void }[] = [lineMat.labios, lineMat.olheira, browMat];
     const iris = irisTexture();
     own.push(iris);
     const add = (l: Layer) =>
-      load(l).then((src) => {
+      load(l).then(async (src) => {
         if (!alive) return;
         // cópia por montagem: o original em cache fica intacto se o palco for montado de novo
         const g = src.clone(true);
@@ -392,11 +521,15 @@ function Head({ index, layers, reduced, vis, shared, onReady, onError }: { index
         g.traverse((o) => {
           if ((o as THREE.Mesh).isMesh) meshes.push(o as THREE.Mesh);
           else if ((o as THREE.LineSegments).isLineSegments) {
-            const ls = o as THREE.LineSegments;
-            ls.material = browMat;
-            ls.renderOrder = 4.6;
-            ls.visible = false;
-            brows.current.push(ls);
+            // as linhas do modelo viram fios com espessura (o original fica escondido)
+            o.visible = false;
+            const hair = browStrands(o as THREE.LineSegments);
+            own.push(hair);
+            const mesh = new THREE.Mesh(hair, browMat);
+            mesh.renderOrder = 4.6;
+            mesh.visible = false;
+            brows.current.push(mesh);
+            group.current.add(mesh);
           }
         });
         meshes.forEach((mesh) => {
@@ -415,13 +548,41 @@ function Head({ index, layers, reduced, vis, shared, onReady, onError }: { index
             const back = new THREE.Mesh(mesh.geometry, BACK);
             back.renderOrder = ORDER.pele - 0.75;
             mesh.add(pre, back);
+            softenBrows(mesh.geometry, brows.current[0]?.geometry);
+            const hairMat = hairMaterial();
+            const scalp = new THREE.Mesh(mesh.geometry, hairMat);
+            mesh.add(scalp);
+            // coque na nuca
+            const bunMat = hairMaterial(true);
+            const bunGeo = new THREE.SphereGeometry(2.7, 48, 32);
+            const bun = new THREE.Mesh(bunGeo, bunMat);
+            bun.position.set(0, 1.4, new THREE.Box3().setFromObject(mesh).min.z - 0.25);
+            bun.scale.set(1.15, 1.02, 0.8);
+            group.current.add(bun);
+            own.push(hairMat, bunMat, bunGeo);
+            // brincos de pérola nos lóbulos
+            const pearlMat = new THREE.MeshPhysicalMaterial({ color: "#f1e8dc", roughness: 0.22, clearcoat: 1, clearcoatRoughness: 0.12, sheen: 0.6, sheenColor: "#ffe9e0", transparent: true, opacity: 0 });
+            const pearlGeo = new THREE.SphereGeometry(0.34, 32, 24);
+            own.push(pearlMat, pearlGeo);
+            const pearls = earlobes(mesh.geometry).map((p) => {
+              const m = new THREE.Mesh(pearlGeo, pearlMat);
+              m.position.copy(p);
+              group.current.add(m);
+              return m;
+            });
+            for (const h of [scalp, bun, ...pearls]) {
+              h.renderOrder = ORDER.pele + 0.2;
+              h.receiveShadow = true;
+              h.visible = false;
+              hair.current.push(h);
+            }
             const ud = mesh.userData as Record<string, unknown>;
             // âncoras dos rótulos (pele, músculos e ossos) gravadas na pele
             const anc = ud.ancoras as Record<string, number[]> | undefined;
             if (anc) for (const [k, p] of Object.entries(anc)) shared.current.anchors.set(k, v3(p));
             for (const o of (ud.olhos as Record<string, unknown>[] | undefined) ?? []) {
               const eye = buildEye(o, iris);
-              own.push(...eye.solid, eye.cornea, eye.lashMat, eye.lash.geometry);
+              own.push(...eye.solid, eye.cornea, eye.lashMat);
               eye.g.traverse((m) => (m as THREE.Mesh).geometry && own.push((m as THREE.Mesh).geometry));
               eye.g.visible = false;
               eyes.current.push(eye);
@@ -441,12 +602,29 @@ function Head({ index, layers, reduced, vis, shared, onReady, onError }: { index
               own.push(threads.current.mats[-1], threads.current.mats[1]);
             }
           }
+          if (l === "musculo") patchMuscle(mat, mesh);
+          if (l === "osso") {
+            // dentes: esmalte claro e liso; o restante do esqueleto ganha porosidade
+            if (/incisor|canine|molar/i.test(mesh.name)) {
+              mat.color.set("#f1ebdd");
+              mat.roughness = 0.3;
+              mat.clearcoat = 0.6;
+              mat.sheen = 0;
+            } else patchBone(mat);
+          }
           mesh.material = mat;
+          mesh.receiveShadow = true;
           mesh.renderOrder = ORDER[l];
           mesh.visible = false;
           const c = new THREE.Box3().setFromObject(mesh).getCenter(new THREE.Vector3());
           parts.current.push({ mesh, name: mesh.name, layer: l, mat, base: mat.color.clone(), pos: mesh.position.clone(), scl: mesh.scale.clone(), c, ghost, det, op: 0, tint: 0, s: 1 });
         });
+        // os ossos chegam com o rosto já na tela: compilam antes de entrar na cena
+        if (l === "osso") {
+          const { gl, scene, camera } = three();
+          await gl.compileAsync(g, camera, scene).catch(() => {});
+          if (!alive) return;
+        }
         group.current.add(g);
         if (l === "pele")
           lines.current.forEach(({ m }) => {
@@ -457,15 +635,24 @@ function Head({ index, layers, reduced, vis, shared, onReady, onError }: { index
         invalidate();
       });
     Promise.all([add("pele"), add("musculo")])
+      .then(() => (alive ? prepare() : undefined))
       .then(() => {
         if (!alive) return;
         requestAnimationFrame(() => alive && onReady());
-        add("osso").catch(() => {});
+        add("osso")
+          .catch(() => {})
+          // com o rosto já na tela, monta o corte da pele e prepara tudo o que ainda não foi desenhado
+          .then(() => {
+            if (!alive) return;
+            onIdle();
+            setTimeout(() => alive && prepare(), 120);
+          });
       })
       .catch(() => alive && onError());
     const grp = group.current;
     return () => {
       alive = false;
+      compiled.current = false;
       // libera o que esta montagem criou (as geometrias dos modelos ficam no cache, compartilhadas)
       own.forEach((m) => m.dispose());
       grp.clear();
@@ -473,12 +660,17 @@ function Head({ index, layers, reduced, vis, shared, onReady, onError }: { index
       eyes.current = [];
       lines.current = [];
       brows.current = [];
+      hair.current = [];
       threads.current = null;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useFrame((state, delta) => {
+    if (cold.current) {
+      cold.current = false;
+      warmUp(state.gl, state.scene, state.camera);
+    }
     const dt = Math.min(delta, 0.05);
     const t = state.clock.elapsedTime;
     const ts = clock(t);
@@ -486,7 +678,7 @@ function Head({ index, layers, reduced, vis, shared, onReady, onError }: { index
     const k = reduced ? 1e3 : 3.2;
     const kf = reduced ? 1e3 : 7;
     const face = vis.current.face;
-    group.current.visible = face > 0.004;
+    group.current.visible = compiled.current && face > 0.004;
     const isFace = sc.kind === "face";
     const fx = isFace ? sc.fx : "";
     const look: Look | null = isFace ? (sc.fx === "camadas" ? layersLook(layers) : sc.look) : null;
@@ -559,6 +751,7 @@ function Head({ index, layers, reduced, vis, shared, onReady, onError }: { index
       if (!p.mesh.visible) continue;
       p.mat.opacity = o;
       p.mat.depthWrite = p.layer !== "pele" && o > 0.9;
+      p.mesh.castShadow = o > 0.82; // camada translúcida não faz sombra no que está por baixo
       if (p.ghost) p.ghost.value = clamp((1 - p.op) * 1.5, 0, 1);
       p.mat.color.copy(p.base).lerp(to, p.tint);
       p.mesh.scale.copy(p.scl).multiplyScalar(p.s);
@@ -569,6 +762,12 @@ function Head({ index, layers, reduced, vis, shared, onReady, onError }: { index
     const skinT = target("pele", "");
     S.skin = damp(S.skin, skinT, k, dt);
     BACK.opacity = smoothstep(S.skin, 0.8, 0.95) * face;
+    // o cabelo só aparece com a pele inteira (nas camadas internas ele esconderia o que importa)
+    for (const h of hair.current) {
+      const m = h.material as THREE.MeshPhysicalMaterial;
+      m.opacity = BACK.opacity;
+      h.visible = m.opacity > 0.004;
+    }
 
     // olhos: seguem a pele (ou o músculo, quando a pele some), salvo quando a cena define
     const eyeT = !isFace ? 0 : (sc.olhos ?? Math.max(skinT, 0.95 * target("musculo", "")));
@@ -577,7 +776,18 @@ function Head({ index, layers, reduced, vis, shared, onReady, onError }: { index
     // com a pele presente, o olho desenha depois da profundidade da pele: só aparece pela fenda das pálpebras
     // (com a pele translúcida, o globo inteiro viraria uma esfera solta); sem a pele, aparece inteiro na órbita
     const behind = S.skin > 0.45 ? 1.2 : 0;
+    camLocal.copy(state.camera.position);
+    group.current.worldToLocal(camLocal);
     for (const e of eyes.current) {
+      // o olhar acompanha de leve a câmera (só o globo gira; pálpebras e cílios ficam)
+      const dx = camLocal.x - e.g.position.x;
+      const dy = camLocal.y - e.g.position.y;
+      const dz = camLocal.z - e.g.position.z;
+      const yaw = clamp(Math.atan2(dx, dz) * 0.75, -0.24, 0.24);
+      const pitch = clamp(-Math.atan2(dy, Math.hypot(dx, dz)) * 0.75, -0.12, 0.12);
+      for (const m of e.ball) m.rotation.set(pitch, yaw, 0, "YXZ");
+      // sem a pele não há pálpebras: o branco do olho escurece para não parecer arregalado
+      (e.ball[0].material as THREE.MeshPhysicalMaterial).color.copy(SCLERA_NUA).lerp(SCLERA, smoothstep(S.skin, 0.2, 0.85));
       e.g.visible = eo > 0.004;
       e.g.children.forEach((m) => m !== e.lash && (m.renderOrder = (m.userData.ro ??= m.renderOrder) + behind));
       for (const m of e.solid) {
@@ -585,10 +795,13 @@ function Head({ index, layers, reduced, vis, shared, onReady, onError }: { index
         m.depthWrite = eo > 0.95;
       }
       e.cornea.opacity = eo;
-      e.lashMat.opacity = 0.7 * smoothstep(S.skin, 0.3, 0.9) * face;
+      // a carúncula (canto interno) só faz sentido com as pálpebras: sem a pele viraria um ponto solto
+      e.solid[2].opacity = eo * smoothstep(S.skin, 0.35, 0.85);
+      e.solid[2].visible = e.solid[2].opacity > 0.004;
+      e.lashMat.opacity = 0.88 * smoothstep(S.skin, 0.3, 0.9) * face;
       e.lash.visible = e.lashMat.opacity > 0.004;
     }
-    browMat.opacity = 0.5 * smoothstep(S.skin, 0.3, 0.9) * face;
+    browMat.opacity = 0.62 * smoothstep(S.skin, 0.3, 0.9) * face;
     for (const b of brows.current) b.visible = browMat.opacity > 0.004;
 
     // contorno dos lábios e sulco lacrimal: desenhados no início de cada ciclo, somem antes da revelação
@@ -654,7 +867,7 @@ function sectionTexture() {
   const cv = document.createElement("canvas");
   cv.width = w;
   cv.height = h;
-  const c = cv.getContext("2d")!;
+  const c = cv.getContext("2d", { willReadFrequently: true })!; // pintada e relida no processador
   let seed = 11;
   const rnd = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
   const Y = (cm: number) => (top - cm) * PX;
@@ -674,14 +887,14 @@ function sectionTexture() {
   };
 
   // hipoderme
-  band(Y(B.HYPO), h, "rgba(241,224,192,0.4)");
+  band(Y(B.HYPO), h, "rgba(232,200,142,0.36)");
   for (let n = 0; n < 230; n++) {
     const x = rnd() * w;
     const y = Y(B.HYPO) + 5 + rnd() * (h - Y(B.HYPO) - 8);
     const r = (0.17 + rnd() * 0.1) * PX;
     c.beginPath();
     c.ellipse(x, y, r, r * (0.78 + rnd() * 0.2), rnd() * 3, 0, Math.PI * 2);
-    c.fillStyle = "rgba(250,238,208,0.32)";
+    c.fillStyle = "rgba(247,226,176,0.28)";
     c.fill();
     c.strokeStyle = "rgba(196,160,112,0.5)";
     c.lineWidth = 1.1;
@@ -700,7 +913,7 @@ function sectionTexture() {
   }
 
   // derme reticular: feixes de colágeno ondulados e núcleos de fibroblastos
-  band(Y(B.PAP), Y(B.HYPO), "rgba(226,176,164,0.5)");
+  band(Y(B.PAP), Y(B.HYPO), "rgba(205,128,120,0.46)");
   for (let n = 0; n < 110; n++) {
     c.strokeStyle = `rgba(247,228,218,${0.35 + rnd() * 0.3})`;
     c.lineWidth = 1.2 + rnd() * 2.4;
@@ -719,7 +932,7 @@ function sectionTexture() {
   for (let x = 0; x <= w; x += 4) c.lineTo(x, junction(x));
   c.lineTo(w, Y(B.PAP));
   c.closePath();
-  c.fillStyle = "rgba(236,190,178,0.82)";
+  c.fillStyle = "rgba(220,146,138,0.8)";
   c.fill();
   c.strokeStyle = "rgba(250,232,224,0.45)";
   c.lineWidth = 1;
@@ -741,7 +954,7 @@ function sectionTexture() {
   for (let x = 0; x <= w; x += 4) c.lineTo(x, junction(x));
   c.lineTo(w, 0);
   c.closePath();
-  c.fillStyle = "rgba(233,205,188,0.97)";
+  c.fillStyle = "rgba(220,178,156,0.98)";
   c.fill();
   c.fillStyle = "rgba(214,182,164,0.55)";
   for (let n = 0; n < 420; n++) {
@@ -764,10 +977,24 @@ function sectionTexture() {
     c.ellipse(x, 0.12 * PX + rnd() * 2, 1.6, 0.9, 0, 0, Math.PI * 2);
     c.fill();
   }
-  band(0, 0.09 * PX, "rgba(224,198,178,1)");
+  band(0, 0.09 * PX, "rgba(205,164,140,1)");
   c.strokeStyle = "rgba(196,166,146,0.6)";
   c.lineWidth = 0.8;
   for (let n = 1; n < 4; n++) wavy(0, n * 0.022 * PX, w, 0.6, 30, n);
+
+  // grão fino de tecido sobre a pintura toda
+  const img = c.getImageData(0, 0, w, h);
+  const px = img.data;
+  for (let n = 0, r = 11; n < px.length; n += 4) {
+    r ^= r << 13; // sorteio inteiro: são mais de 500 mil pontos
+    r ^= r >>> 17;
+    r ^= r << 5;
+    const k = 230 + ((r >>> 8) & 51); // de 0,9 a 1,1 em 256 avos
+    px[n] = (px[n] * k) >> 8;
+    px[n + 1] = (px[n + 1] * k) >> 8;
+    px[n + 2] = (px[n + 2] * k) >> 8;
+  }
+  c.putImageData(img, 0, 0);
 
   const tex = new THREE.CanvasTexture(cv);
   tex.colorSpace = THREE.SRGBColorSpace;
@@ -827,7 +1054,9 @@ function SkinBlock({ index, reduced, vis, shared }: { index: number; reduced: bo
       P.setY(v, 0.024 * (Math.sin(x * 3.4 + z * 1.3) + Math.sin(z * 4.1 - x * 0.7) + 0.6 * Math.sin((x + z) * 7.3)));
     }
     surfGeo.computeVertexNormals();
-    const surfMat = mk(new THREE.MeshPhysicalMaterial({ color: "#eed8ca", roughness: 0.62, specularIntensity: 0.3, sheen: 0.5, sheenRoughness: 0.7, sheenColor: "#f6dccf" }), 1);
+    const surfMat = mk(new THREE.MeshPhysicalMaterial({ color: "#e6c1ab", roughness: 0.55, specularIntensity: 0.4, sheen: 0.25, sheenRoughness: 0.7, sheenColor: "#f6dccf" }), 1);
+    patchTissue(surfMat, 8, 0.035, 0.12);
+    patchTissue(flat, 11, 0.012, 0.1);
     const surf = new THREE.Mesh(surfGeo, surfMat);
     surf.position.y = TOP;
     add(surf, 3);
@@ -883,11 +1112,9 @@ function SkinBlock({ index, reduced, vis, shared }: { index: number; reduced: bo
 
     // lóbulos de gordura, contidos na hipoderme
     const LOB = 30;
-    const lob = new THREE.InstancedMesh(
-      new THREE.SphereGeometry(1, 18, 12),
-      mk(new THREE.MeshPhysicalMaterial({ color: "#eedcb6", roughness: 0.55, specularIntensity: 0.3, sheen: 0.3, sheenColor: "#fff1d6" }), 0.85),
-      LOB,
-    );
+    const fatMat = mk(new THREE.MeshPhysicalMaterial({ color: "#ecd49a", roughness: 0.42, specularIntensity: 0.45, clearcoat: 0.4, clearcoatRoughness: 0.35 }), 0.9);
+    patchTissue(fatMat, 6.5, 0.055, 0.18);
+    const lob = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 24, 16), fatMat, LOB);
     const o3 = new THREE.Object3D();
     for (let n = 0; n < LOB; n++) {
       const r = 0.34 + rnd() * 0.18;
@@ -1078,8 +1305,8 @@ function SkinBlock({ index, reduced, vis, shared }: { index: number; reduced: bo
 
   return <group ref={root} />;
 }
-const SURF = new THREE.Color("#eed8ca");
-const FRESH = new THREE.Color("#f7e7dd");
+const SURF = new THREE.Color("#e6c1ab");
+const FRESH = new THREE.Color("#f4dccd");
 
 /** Câmera: órbita em torno do enquadramento de cada cena, com molas; entre rosto e corte da pele passa pela bochecha. */
 function Rig({ index, reduced, drag, vis }: { index: number; reduced: boolean; drag: Drag; vis: Vis }) {
@@ -1117,7 +1344,12 @@ function Rig({ index, reduced, drag, vis }: { index: number; reduced: boolean; d
     const cam = camera as THREE.PerspectiveCamera;
     const v = THREE.MathUtils.degToRad(cam.fov) / 2;
     const hf = Math.atan(Math.tan(v) * cam.aspect);
-    const dist = Math.max(f.h / Math.tan(v), f.w / Math.tan(hf));
+    // faixa baixa (celular): no Full Face os botões ficam embaixo, então o rosto sobe e afasta um pouco
+    const sobBotoes = state.size.height < 320 && sc.kind === "face" && sc.fx === "camadas" && f === sc.frame;
+    // e o corte da pele desce e afasta: o rótulo do topo não disputa espaço com "Deslize para girar"
+    const corteBaixo = state.size.height < 320 && sc.kind === "bloco" && f === sc.frame;
+    const folga = sobBotoes ? 1.18 : corteBaixo ? 1.14 : 1;
+    const dist = Math.max((f.h * folga) / Math.tan(v), f.w / Math.tan(hf));
 
     // arraste: volta ao ângulo da cena depois de alguns segundos parado
     if (performance.now() - drag.current.t > 6000) {
@@ -1136,7 +1368,7 @@ function Rig({ index, reduced, drag, vis }: { index: number; reduced: boolean; d
     const w = reduced || !S.init ? 1e3 : 3.6;
     S.init = true;
     spring(S.x, f.c[0], w, dt);
-    spring(S.y, f.c[1], w, dt);
+    spring(S.y, f.c[1] - (sobBotoes ? 1.8 : 0) + (corteBaixo ? f.h * 0.06 : 0), w, dt);
     spring(S.z, f.c[2], w, dt);
     spring(S.dist, dist, w, dt);
     spring(S.yaw, yaw, w, dt);
@@ -1207,7 +1439,9 @@ function Labels({ index, reduced, drag, vis, shared, els }: { index: number; red
         const y = ((1 - v.y) / 2) * H;
         const inside = v.z < 1 && x > SAFE.x && x < W - SAFE.x && y > SAFE.top - 10 && y < H - SAFE.bottom + 10;
         const fase = e.l.fase === "pele" ? 1 - smoothstep(rv, 0.05, 0.4) : e.l.fase === "revela" ? smoothstep(rv, 0.55, 0.9) : 1;
-        target = inside && still ? settle * fase * shown : 0;
+        // na faixa baixa o topo do bloco é pequeno: "Epiderme" cederia o lugar ao rótulo do efeito, que fica no mesmo ponto
+        const coberto = H < 320 && e.l.a === "epiderme" && (sc.fx === "micro" || sc.fx === "peel");
+        target = inside && still && !coberto ? settle * fase * shown : 0;
         if (target > 0 || e.op > 0.004) place(e, x, y, W, H);
       }
       e.op = damp(e.op, target, reduced ? 1e3 : 7, dt);
@@ -1270,6 +1504,9 @@ export default function AnatomyStage({ index, layers, reduced, active, onReady, 
   const shared = useRef({ anchors: new Map<string, THREE.Vector3>(), rv: 0 });
   const els = useRef(new Map<string, LabelEl>());
   const from = useRef<{ x: number; y: number; yaw: number; pitch: number; id: number } | null>(null);
+  // o corte da pele (cenas 07 a 09) é montado depois do rosto, para o primeiro quadro sair mais rápido
+  const [idle, setIdle] = useState(false);
+  const block = idle || SCENES[index].kind === "bloco";
 
   // referências estáveis por cena: o rótulo não recomeça (nem pisca) quando o palco renderiza de novo
   const rotulos = useMemo(
@@ -1308,7 +1545,8 @@ export default function AnatomyStage({ index, layers, reduced, active, onReady, 
       onPointerCancel={() => (from.current = null)}
     >
       <Canvas
-        dpr={[1, coarse ? 1.5 : 1.75]}
+        dpr={[1, coarse ? 1.5 : 2]}
+        shadows="percentage"
         frameloop={active ? (reduced ? "demand" : "always") : "never"}
         gl={{ antialias: true, alpha: true, powerPreference: "low-power" }}
         camera={{ fov: 24, near: 1, far: 500, position: [0, 0, 80] }}
@@ -1316,18 +1554,41 @@ export default function AnatomyStage({ index, layers, reduced, active, onReady, 
           // tone mapping neutro: preserva as cores da marca e suaviza os realces
           gl.toneMapping = THREE.NeutralToneMapping;
           gl.toneMappingExposure = 1;
+          // em produção não vale parar a página para conferir erros de cada programa da placa de vídeo
+          gl.debug.checkShaderErrors = process.env.NODE_ENV !== "production";
           if (process.env.NODE_ENV !== "production") (window as unknown as { __anat?: unknown }).__anat = { gl, scene, camera };
         }}
         aria-hidden
       >
         <Env />
-        <hemisphereLight args={["#ffffff", "#e3d7cc", 0.4]} />
-        <directionalLight position={[2.5, 7, 6]} intensity={2} color="#fff6ee" />
-        <directionalLight position={[-7, 1, 5]} intensity={0.5} color="#f3e4d8" />
-        <directionalLight position={[3, 5, -8]} intensity={0.9} color="#ffffff" />
+        {/* luz de estúdio: principal marcada e do alto, preenchimento baixo (as sombras dão o volume),
+            reflexo quente vindo de baixo e contraluz que desenha o contorno */}
+        <hemisphereLight args={["#ffffff", "#d9c3b4", 0.2]} />
+        {/* só a luz principal projeta sombra (nariz, pálpebras, queixo, um músculo sobre o outro) */}
+        <directionalLight
+          position={[9, 25, 27]}
+          intensity={2.3}
+          color="#fff2e6"
+          castShadow
+          shadow-mapSize={coarse ? [1024, 1024] : [2048, 2048]}
+          shadow-camera-left={-14}
+          shadow-camera-right={14}
+          shadow-camera-top={15}
+          shadow-camera-bottom={-15}
+          shadow-camera-near={10}
+          shadow-camera-far={70}
+          shadow-bias={-0.0004}
+          shadow-normalBias={0.09}
+          shadow-radius={coarse ? 6 : 13}
+          shadow-intensity={0.68}
+        />
+        <directionalLight position={[-8, 1.5, 5]} intensity={0.45} color="#e9ecf4" />
+        <directionalLight position={[-1, -7, 4]} intensity={0.18} color="#ffd9c4" />
+        <directionalLight position={[5, 4, -8]} intensity={1.35} color="#ffffff" />
+        <directionalLight position={[-8, 3, -6]} intensity={0.75} color="#fff0e4" />
         <Rig index={index} reduced={reduced} drag={drag} vis={vis} />
-        <Head index={index} layers={layers} reduced={reduced} vis={vis} shared={shared} onReady={onReady} onError={onError} />
-        <SkinBlock index={index} reduced={reduced} vis={vis} shared={shared} />
+        <Head index={index} layers={layers} reduced={reduced} vis={vis} shared={shared} onReady={onReady} onError={onError} onIdle={() => setIdle(true)} />
+        {block && <SkinBlock index={index} reduced={reduced} vis={vis} shared={shared} />}
         <Labels index={index} reduced={reduced} drag={drag} vis={vis} shared={shared} els={els} />
         <Redraw index={index} layers={layers} reduced={reduced} />
       </Canvas>
@@ -1337,7 +1598,7 @@ export default function AnatomyStage({ index, layers, reduced, active, onReady, 
           <div key={key} ref={ref} className="absolute inset-0" style={{ opacity: 0 }}>
             <span className={`absolute top-0 left-0 -mt-[2.5px] -ml-[2.5px] size-[5px] rounded-full bg-caramelo ring-1 ring-white/90 ${l.dir === "tag" ? "hidden" : ""}`} />
             <span className={`absolute top-0 left-0 h-px origin-left bg-vinho/45 ${l.dir === "tag" ? "hidden" : ""}`} />
-            <span className="eyebrow absolute top-0 left-0 !text-[0.56rem] leading-none md:!text-[0.5rem] whitespace-nowrap text-vinho [text-shadow:0_0_2px_#fff,0_0_4px_#fff,0_0_7px_rgb(255_255_255/0.9)]">{l.t}</span>
+            <span className="eyebrow absolute top-0 left-0 !text-[0.66rem] leading-none md:!text-[0.5rem] whitespace-nowrap text-vinho [text-shadow:0_0_2px_#fff,0_0_4px_#fff,0_0_7px_rgb(255_255_255/0.9)]">{l.t}</span>
           </div>
         ))}
       </div>

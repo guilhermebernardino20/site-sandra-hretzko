@@ -1,10 +1,11 @@
 "use client";
 
 import Image from "next/image";
-import { animate, useInView } from "framer-motion";
+import { useInView } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 import { ChevronsLeftRight } from "lucide-react";
 import type { Case } from "@/lib/cases";
+import { tween } from "@/lib/tween";
 
 /** Comparador de antes e depois com divisor arrastável (mouse, toque e teclado). */
 export function BeforeAfter({ data, className = "" }: { data: Case; className?: string }) {
@@ -12,12 +13,23 @@ export function BeforeAfter({ data, className = "" }: { data: Case; className?: 
   const box = useRef<HTMLDivElement>(null);
   const seen = useInView(box, { once: true, amount: 0.6 });
   const touched = useRef(false);
+  // no toque, só arrasta quando o gesto é de lado; deslizar para cima ou para baixo continua rolando a página
+  const start = useRef<{ x: number; y: number; on: boolean } | null>(null);
 
   // Ao aparecer, o divisor passeia sozinho uma vez para mostrar que dá para arrastar
   useEffect(() => {
     if (!seen) return;
-    const a = animate(50, [50, 24, 76, 50], { duration: 3.6, delay: 0.6, ease: "easeInOut", onUpdate: (v) => !touched.current && setPos(v) });
-    return () => a.stop();
+    const path = [50, 24, 76, 50];
+    let stop = () => {};
+    const step = (k: number) => {
+      if (k >= path.length - 1) return;
+      stop = tween(path[k], path[k + 1], 1200, (v) => !touched.current && setPos(v), () => step(k + 1));
+    };
+    const wait = setTimeout(() => step(0), 600);
+    return () => {
+      clearTimeout(wait);
+      stop();
+    };
   }, [seen]);
 
   const move = (clientX: number) => {
@@ -36,11 +48,34 @@ export function BeforeAfter({ data, className = "" }: { data: Case; className?: 
       aria-valuemax={100}
       aria-valuenow={Math.round(pos)}
       onPointerDown={(e) => {
-        touched.current = true;
         e.currentTarget.setPointerCapture(e.pointerId);
+        const touch = e.pointerType === "touch";
+        start.current = { x: e.clientX, y: e.clientY, on: !touch };
+        if (touch) return;
+        touched.current = true;
         move(e.clientX);
       }}
-      onPointerMove={(e) => e.buttons > 0 && move(e.clientX)}
+      onPointerMove={(e) => {
+        const s = start.current;
+        if (!s || e.buttons === 0) return;
+        if (!s.on) {
+          const dx = Math.abs(e.clientX - s.x);
+          if (dx < 6 || dx < Math.abs(e.clientY - s.y)) return;
+          s.on = true;
+          touched.current = true;
+        }
+        move(e.clientX);
+      }}
+      onPointerUp={(e) => {
+        const s = start.current;
+        start.current = null;
+        // toque curto, sem arrastar: leva o divisor até o dedo
+        if (s && !s.on && Math.hypot(e.clientX - s.x, e.clientY - s.y) < 8) {
+          touched.current = true;
+          move(e.clientX);
+        }
+      }}
+      onPointerCancel={() => (start.current = null)}
       onKeyDown={(e) => {
         if (e.key === "ArrowLeft") setPos((p) => Math.max(0, p - 5));
         if (e.key === "ArrowRight") setPos((p) => Math.min(100, p + 5));

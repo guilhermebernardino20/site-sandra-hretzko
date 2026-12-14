@@ -1,5 +1,3 @@
-import { images } from "./site";
-
 // TODO: textos de exemplo — a Dra. Sandra deve revisar ou substituir cada artigo antes de publicar.
 export type Post = {
   slug: string;
@@ -8,7 +6,7 @@ export type Post = {
   category: string;
   date: string; // ISO
   readTime: string;
-  image: string; // id Unsplash
+  image: string; // caminho em /public
   body: { type: "p" | "h2" | "quote"; text: string }[];
 };
 
@@ -20,7 +18,7 @@ export const posts: Post[] = [
     category: "Filosofia",
     date: "2026-10-20",
     readTime: "4 min",
-    image: images.philosophy,
+    image: "/images/dra-sandra-espelho.jpg",
     body: [
       { type: "p", text: "Quando alguém diz que quer um resultado natural, quase sempre quer dizer: 'não quero que percebam que fiz algo'. E isso é totalmente possível, desde que o plano seja pensado para o seu rosto e não para uma tendência." },
       { type: "h2", text: "1. Começa na conversa, não na agulha" },
@@ -39,7 +37,7 @@ export const posts: Post[] = [
     category: "Procedimentos",
     date: "2026-09-28",
     readTime: "5 min",
-    image: images.fios,
+    image: "/procedimentos/fios-faciais.jpg",
     body: [
       { type: "p", text: "Os fios faciais são utilizados para sustentar tecidos e estimular a produção de colágeno, ajudando a melhorar a firmeza e o contorno do rosto." },
       { type: "h2", text: "Para quem são indicados?" },
@@ -55,7 +53,7 @@ export const posts: Post[] = [
     category: "Cuidados",
     date: "2026-09-05",
     readTime: "4 min",
-    image: images.preench,
+    image: "/procedimentos/preenchimento-labial.jpg",
     body: [
       { type: "p", text: "O preenchimento é uma ferramenta de harmonização e hidratação. Para que a experiência seja segura e confortável, alguns cuidados ajudam muito." },
       { type: "h2", text: "Antes" },

@@ -33,10 +33,10 @@ export function Blog() {
                 href={`/blog/${p.slug}`}
                 className="group flex h-full items-center gap-4 border-t border-vinho/15 bg-transparent py-3 transition-colors duration-500 hover:border-caramelo md:min-h-[24rem] md:flex-col md:items-stretch md:pt-5"
               >
-                <EditorialPhoto id={p.image} n={i + 1} w={700} sizes="(min-width: 768px) 30vw, 30vw" className="h-[13vh] w-[28%] shrink-0 rounded-sm md:h-[24vh] md:w-full" />
+                <EditorialPhoto src={p.image} sizes="(min-width: 768px) 30vw, 30vw" className="h-[13vh] w-[28%] shrink-0 rounded-sm md:h-[24vh] md:w-full" />
                 <div className="flex min-w-0 flex-1 flex-col">
                   <p className="eyebrow whitespace-nowrap !text-[0.6rem] text-caramelo md:!text-[0.7rem]">{p.category} · {p.readTime}</p>
-                  <h3 className="mt-1 line-clamp-3 min-h-[3.3em] text-[0.92rem] leading-tight tracking-tight md:mt-2 md:line-clamp-2 md:min-h-[2.5em] md:text-xl">{p.title}</h3>
+                  <h3 className="mt-1 line-clamp-3 min-h-[3.3em] text-[0.92rem] leading-tight tracking-tight md:mt-2 md:min-h-[3.75em] md:text-xl">{p.title}</h3>
                   <p className="lead mt-2 hidden line-clamp-3 text-sm leading-snug text-vinho/75 md:block">{p.excerpt}</p>
                 </div>
               </Link>

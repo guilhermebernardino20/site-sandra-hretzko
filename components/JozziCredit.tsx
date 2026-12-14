@@ -1,6 +1,6 @@
 "use client";
 
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, m } from "framer-motion";
 import { ArrowUpRight, X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useDialogFocus } from "@/lib/useDialogFocus";
@@ -44,7 +44,7 @@ export function JozziCredit() {
         createPortal(
           <AnimatePresence>
             {open && (
-              <motion.div
+              <m.div
                 key="jozzi"
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
@@ -53,7 +53,7 @@ export function JozziCredit() {
                 onClick={() => setOpen(false)}
                 className="fixed inset-0 z-[100] flex items-center justify-center bg-vinho/70 p-5 backdrop-blur-sm"
               >
-                <motion.div
+                <m.div
                   ref={dialog}
                   role="dialog"
                   aria-modal="true"
@@ -78,8 +78,8 @@ export function JozziCredit() {
                     <span className="relative">Visitar o site da Jozzi</span>
                     <ArrowUpRight size={15} strokeWidth={1.75} className="relative" />
                   </a>
-                </motion.div>
-              </motion.div>
+                </m.div>
+              </m.div>
             )}
           </AnimatePresence>,
           document.body,

@@ -1,15 +1,19 @@
 "use client";
 
-import { animate, motion, useMotionValue, useMotionValueEvent, useReducedMotion, useTransform } from "framer-motion";
+import { useReducedMotion } from "framer-motion";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { LOGO_CENTER_X, LOGO_VIEWBOX, PART_VIEWBOX, logoLeft, logoRight, logoSymbol, type Glyph } from "@/lib/logo";
+import { tween } from "@/lib/tween";
 
 const MIN_MS = 3600; // tempo mínimo, para a animação respirar
 const MAX_MS = 7000; // nunca prende o visitante, mesmo com rede lenta
-// celular: versão curta, contada desde o início da navegação (o tempo de download já conta)
-const MOBILE = "(max-width: 767px)";
-const MOBILE_MIN_MS = 2200;
-const MOBILE_MAX_MS = 4500;
+const MOBILE = "(max-width: 767px)"; // no celular a saída é toda em CSS (ver .ld-root em globals.css)
+
+/** Avisa o resto do site que a abertura terminou. */
+function announce() {
+  document.documentElement.dataset.loaded = "true";
+  window.dispatchEvent(new Event("loader:done"));
+}
 
 type Part = "left" | "symbol" | "right";
 const vars = (v: Record<string, string>) => v as CSSProperties;
@@ -82,46 +86,60 @@ function Pieces({ parts, vb, spread }: { parts: Part[]; vb: string; spread: bool
 export function Loader() {
   const reduce = useReducedMotion();
   const [phase, setPhase] = useState<"loading" | "exit" | "done">("loading");
-  const progress = useMotionValue(0);
+  const progress = useRef(0);
+  const bar = useRef<HTMLDivElement>(null);
   const counter = useRef<HTMLSpanElement>(null);
   const root = useRef<HTMLDivElement>(null);
   const logo = useRef<HTMLDivElement>(null);
-  const barScale = useTransform(progress, (v) => v / 100);
 
-  useMotionValueEvent(progress, "change", (v) => {
-    if (counter.current) counter.current.textContent = String(Math.round(v)).padStart(2, "0");
-  });
-
+  // celular: espera a animação de saída do CSS acabar (se já acabou, segue na hora) e remove a tela
   useEffect(() => {
-    const timers: ReturnType<typeof setTimeout>[] = [];
-    const wait = (ms: number) => new Promise<void>((r) => timers.push(setTimeout(r, Math.max(0, ms))));
-    const mobile = window.matchMedia(MOBILE).matches;
-    const elapsed = mobile ? performance.now() : 0;
-    const minWait = wait(reduce ? 700 : mobile ? MOBILE_MIN_MS - elapsed : MIN_MS);
-    const fonts = document.fonts?.ready ?? Promise.resolve();
-    // no celular basta a foto da primeira tela; no computador espera a página inteira
-    const hero = document.querySelector<HTMLImageElement>("#inicio img");
-    const loaded = mobile
-      ? (hero?.decode().catch(() => {}) ?? Promise.resolve())
-      : new Promise<void>((r) => {
-          if (document.readyState === "complete") r();
-          else window.addEventListener("load", () => r(), { once: true });
-        });
-    const cap = wait(mobile ? MOBILE_MAX_MS - elapsed : MAX_MS);
+    if (!window.matchMedia(MOBILE).matches) return;
+    let alive = true;
+    const finish = () => {
+      if (!alive) return;
+      announce();
+      setPhase("done");
+    };
+    const out = root.current?.getAnimations().find((a) => (a as CSSAnimation).animationName === "ld-out");
+    if (out) out.finished.then(finish, finish);
+    else finish();
+    return () => {
+      alive = false;
+    };
+  }, []);
 
+  // computador e tablet: o progresso acompanha as fontes e a página
+  useEffect(() => {
+    if (window.matchMedia(MOBILE).matches) return;
+    const timers: ReturnType<typeof setTimeout>[] = [];
+    const minWait = new Promise<void>((r) => timers.push(setTimeout(r, reduce ? 700 : MIN_MS)));
+    const fonts = document.fonts?.ready ?? Promise.resolve();
+    const loaded = new Promise<void>((r) => {
+      if (document.readyState === "complete") r();
+      else window.addEventListener("load", () => r(), { once: true });
+    });
+    const cap = new Promise<void>((r) => timers.push(setTimeout(r, MAX_MS)));
+
+    const show = (v: number) => {
+      progress.current = v;
+      if (bar.current) bar.current.style.transform = `scaleX(${v / 100})`;
+      if (counter.current) counter.current.textContent = String(Math.round(v)).padStart(2, "0");
+    };
     // sobe até 92% sozinho; o resto só chega quando tudo estiver pronto
-    const toCap = animate(progress, 92, { duration: reduce ? 0.5 : mobile ? 1.2 : 2.9, ease: [0.45, 0.1, 0.4, 1] });
+    let stop = tween(progress.current, 92, reduce ? 500 : 2900, show);
     let alive = true;
     Promise.race([Promise.all([minWait, fonts, loaded]), cap]).then(() => {
       if (!alive) return;
-      animate(progress, 100, { duration: mobile ? 0.25 : 0.5, ease: "easeOut" }).then(() => alive && setPhase("exit"));
+      stop();
+      stop = tween(progress.current, 100, 500, show, () => setPhase("exit"));
     });
     return () => {
       alive = false;
-      toCap.stop();
+      stop();
       timers.forEach(clearTimeout);
     };
-  }, [progress, reduce]);
+  }, [reduce]);
 
   // saída: o logotipo voa até a navbar enquanto a tela se abre; o site começa a animar no meio do voo
   useEffect(() => {
@@ -145,16 +163,13 @@ export function Loader() {
       }
     }
 
-    const t1 = setTimeout(() => {
-      html.dataset.loaded = "true";
-      window.dispatchEvent(new Event("loader:done"));
-    }, reduce ? 0 : 150);
+    const t1 = setTimeout(announce, reduce ? 0 : 150);
     // o logotipo da navbar aparece no instante em que o voo termina (sem fade, sem piscar)
     const t2 = setTimeout(() => {
       html.dataset.logoLanded = "true";
       setPhase("done");
       setTimeout(() => delete html.dataset.logoLanded, 150);
-    }, reduce ? 400 : flies ? 1450 : window.matchMedia(MOBILE).matches ? 900 : 1700);
+    }, reduce ? 400 : flies ? 1450 : 1700);
     return () => {
       clearTimeout(t1);
       clearTimeout(t2);
@@ -168,7 +183,7 @@ export function Loader() {
   return (
     <div id="loader" ref={root} data-phase={phase} role="status" aria-live="polite" aria-label="Carregando o site da Dra. Sandra Hretzko" className="ld-root fixed inset-0 z-[200] overflow-hidden text-vinho">
       <noscript>
-        <style>{`#loader{display:none}`}</style>
+        <style>{`#loader{display:none}.entra,.entra-linha,.entra-foto,.entra-topo{opacity:1!important;transform:none!important}`}</style>
       </noscript>
 
       {/* Fundo igual ao do site: ao final só se dissolve, sem recorte, para tudo parecer um bloco só */}
@@ -196,7 +211,7 @@ export function Loader() {
         {/* Progresso discreto: filete curto e número */}
         <div aria-hidden className="ld-meter mt-[7vh] flex flex-col items-center gap-3">
           <div className="h-px w-[min(44vw,12rem)] bg-vinho/15">
-            <motion.div className="h-full origin-left bg-vinho will-change-transform" style={{ scaleX: barScale }} />
+            <div ref={bar} className="h-full origin-left bg-vinho will-change-transform [transform:scaleX(0)]" />
           </div>
           <span className="font-display text-[0.95rem] leading-none tracking-[0.25em] tabular-nums opacity-80">
             <span ref={counter}>00</span>

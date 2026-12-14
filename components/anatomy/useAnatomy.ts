@@ -7,7 +7,7 @@ function hasWebGL() {
   if (webglOk === undefined) {
     try {
       const c = document.createElement("canvas");
-      webglOk = !!(c.getContext("webgl2") || c.getContext("webgl"));
+      webglOk = !!c.getContext("webgl2"); // o three.js atual só desenha em WebGL 2
     } catch {
       webglOk = false;
     }
@@ -23,7 +23,8 @@ function lowEnd() {
 
 /**
  * Decide se a anatomia 3D entra: com WebGL, sem economia de dados, em aparelho capaz e com espaço na tela.
- * O código e os modelos só carregam quando o cartão chega perto da tela; fora dela o canvas pausa.
+ * O código e os modelos só carregam quando o cartão chega perto da tela (no celular, só quando a pessoa
+ * chega nele, com a ilustração fixa no lugar até lá); fora da tela o canvas pausa.
  */
 export function useAnatomy(ref: RefObject<HTMLElement | null>) {
   const [ok, setOk] = useState(false);
@@ -36,7 +37,8 @@ export function useAnatomy(ref: RefObject<HTMLElement | null>) {
     const cramped = matchMedia("(max-width: 767px) and (max-height: 620px)");
     const rm = matchMedia("(prefers-reduced-motion: reduce)");
     const net = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
-    const slow = net?.saveData || /2g|3g/.test(net?.effectiveType ?? "");
+    // "3g" não desliga: basta um Wi-Fi com latência alta para o navegador dizer isso, e a imagem segura enquanto o 3D chega
+    const slow = net?.saveData || /2g/.test(net?.effectiveType ?? "");
     const update = () => {
       setOk(!cramped.matches && !slow && !lowEnd() && hasWebGL());
       setReduced(rm.matches);
@@ -80,7 +82,8 @@ export function useAnatomy(ref: RefObject<HTMLElement | null>) {
         root?.addEventListener("scroll", arm, { passive: true });
         arm();
       },
-      { root, rootMargin: "120% 0px" },
+      // celular: quem não chega aos procedimentos não baixa o 3D (são quase 2 MB)
+      { root, rootMargin: matchMedia("(max-width: 767px)").matches ? "-10% 0px" : "120% 0px" },
     );
     const vis = new IntersectionObserver(([e]) => setInView(e.isIntersecting), { root, threshold: 0.01 });
     pre.observe(el);

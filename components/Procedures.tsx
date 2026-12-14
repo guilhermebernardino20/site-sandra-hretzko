@@ -117,11 +117,11 @@ const procedures = [
 const infoText = (
   <>
     Ilustração educativa e esquemática: mostra as estruturas envolvidas, não a técnica, os pontos ou a profundidade de aplicação. As
-    animações são conceituais e não representam resultados. Modelo de um único adulto do{" "}
+    animações são conceituais e não representam resultados. Rosto feminino adaptado no site a partir do modelo anatômico de um adulto do{" "}
     <a href="https://www.z-anatomy.com" target="_blank" rel="noopener noreferrer" className="underline">
       Z-Anatomy
     </a>{" "}
-    (a partir do BodyParts3D © DBCLS), adaptado,{" "}
+    (a partir do BodyParts3D © DBCLS),{" "}
     <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.pt-br" target="_blank" rel="noopener noreferrer" className="underline">
       CC BY-SA 4.0
     </a>
@@ -209,7 +209,7 @@ export function Procedures() {
         <Item className="mt-[2vh] grid grid-cols-[minmax(0,1fr)] gap-[1.6vh] lg:mt-[4vh] lg:grid-cols-[16rem_minmax(0,1fr)] lg:gap-8 xl:gap-10">
           {/* Lista (desktop) / abas rolantes (celular) */}
           <div className="min-w-0">
-            <div ref={tabs} role="tablist" aria-label="Procedimentos" className="-mx-6 flex snap-x gap-2 overflow-x-auto px-6 pb-1 [mask-image:linear-gradient(to_right,transparent,#000_1.25rem,#000_calc(100%-1.75rem),transparent)] lg:mx-0 lg:[mask-image:none] lg:h-full lg:flex-col lg:justify-between lg:gap-0 lg:overflow-visible lg:px-0 lg:pb-0 [&::-webkit-scrollbar]:hidden">
+            <div ref={tabs} role="tablist" aria-label="Procedimentos" className="-mx-6 flex snap-x scroll-px-6 gap-2 overflow-x-auto px-6 pb-1 [mask-image:linear-gradient(to_right,transparent,#000_1.25rem,#000_calc(100%-1.75rem),transparent)] lg:mx-0 lg:scroll-px-0 lg:[mask-image:none] lg:h-full lg:flex-col lg:justify-between lg:gap-0 lg:overflow-visible lg:px-0 lg:pb-0 [&::-webkit-scrollbar]:hidden">
               {procedures.map((x, k) => {
                 const on = k === i;
                 return (
@@ -223,7 +223,7 @@ export function Procedures() {
                     tabIndex={on ? 0 : -1}
                     onClick={() => setI(k)}
                     onKeyDown={(e) => tabKeys(e, k, procedures.length, setI, "proc-tab")}
-                    className={`group group relative flex h-11 w-[10.75rem] shrink-0 snap-start items-center justify-center gap-2 rounded-full border px-3 text-left whitespace-nowrap transition-all duration-500 lg:h-auto lg:w-auto lg:justify-start lg:gap-3 lg:rounded-none lg:border-0 lg:border-b lg:border-caramelo/25 lg:px-0 lg:py-[1.45vh] ${
+                    className={`group group relative flex h-11 min-w-[10.75rem] shrink-0 snap-start items-center justify-center gap-2 rounded-full border px-4 text-left whitespace-nowrap transition-all duration-500 lg:h-auto lg:w-auto lg:min-w-0 lg:justify-start lg:gap-3 lg:rounded-none lg:border-0 lg:border-b lg:border-caramelo/25 lg:px-0 lg:py-[1.45vh] ${
                       on ? "border-caramelo bg-caramelo text-marfim lg:bg-transparent lg:text-caramelo" : "border-vinho/20 hover:border-caramelo lg:hover:pl-2"
                     }`}
                   >
@@ -248,7 +248,7 @@ export function Procedures() {
               data-anatomia={on3d || undefined}
               data-tres={show3d || undefined}
               data-alto={(capable && !failed) || undefined}
-              className="group/card relative grid touch-pan-y overflow-hidden rounded-sm border border-vinho/10 bg-marfim p-3.5 text-vinho [--bh:clamp(6.5rem,15vh,9.5rem)] data-[alto]:[--bh:clamp(10.5rem,26vh,15rem)] baixo:data-[alto]:[--bh:max(8.75rem,22.5vh)] md:p-6 md:max-lg:data-[tres]:min-h-[min(31rem,50vh)] lg:overflow-visible lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0 lg:[--stage:clamp(13rem,38vh,26rem)]"
+              className="group/card relative grid touch-pan-y overflow-hidden rounded-sm border border-vinho/10 bg-marfim p-3.5 text-vinho [--bh:clamp(6.5rem,15vh,9.5rem)] data-[alto]:[--bh:clamp(10rem,calc(100dvh-36rem),22rem)] max-[374px]:data-[alto]:[--bh:clamp(8.75rem,calc(100dvh-36rem),22rem)] md:p-6 md:max-lg:data-[tres]:min-h-[min(31rem,50vh)] lg:overflow-visible lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0 lg:[--stage:clamp(13rem,38vh,26rem)]"
             >
               {/* celular: a ilustração anatômica em quadro fixo (renderizado do próprio modelo 3D), sem o custo do WebGL
                   nem gesto disputando a rolagem; só o quadro do procedimento aberto é baixado */}
@@ -258,9 +258,8 @@ export function Procedures() {
                   src={`/anatomia/${String(i + 1).padStart(2, "0")}.webp`}
                   alt=""
                   fill
-                  loading="eager"
                   sizes="(max-width: 767px) 100vw, 1px"
-                  className="animate-[ld-fade_0.5s_ease-out] motion-reduce:animate-none object-cover"
+                  className="animate-[ld-fade_0.5s_ease-out] motion-reduce:animate-none object-cover group-data-[anatomia]/card:invisible group-data-[anatomia]/card:[transition:visibility_0s_0.8s]"
                 />
                 <p aria-hidden className="eyebrow absolute top-3 left-3.5 !text-[0.5rem] text-oliva group-data-[tres]/card:hidden [text-shadow:0_0_2px_#fff,0_0_5px_#fff]">Anatomia 3D</p>
                 <p aria-hidden className="eyebrow absolute inset-x-3.5 bottom-2.5 !text-[0.5rem] leading-snug text-vinho/75 group-data-[tres]/card:hidden [text-shadow:0_0_2px_#fff,0_0_5px_#fff]">{SCENES[i].legenda}</p>
@@ -270,7 +269,7 @@ export function Procedures() {
                   aria-controls="anatomia-info-m"
                   aria-label="Sobre esta ilustração 3D"
                   onClick={() => setInfo((v) => !v)}
-                  className="absolute top-1.5 right-1.5 grid size-8 place-items-center rounded-full text-caramelo transition-colors hover:bg-caramelo/10 focus-visible:outline-caramelo group-data-[tres]/card:hidden"
+                  className="absolute top-1.5 right-1.5 after:absolute after:-inset-2 grid size-8 place-items-center rounded-full text-caramelo transition-colors hover:bg-caramelo/10 focus-visible:outline-caramelo group-data-[tres]/card:hidden"
                 >
                   <Info size={13} strokeWidth={1.5} aria-hidden />
                 </button>
@@ -390,10 +389,10 @@ export function Procedures() {
                       onDrag={dragged ? undefined : () => setDragged(true)}
                     />
                     {/* véus suaves no topo e no rodapé: a marca, a dica, a legenda e os botões continuam legíveis quando o modelo chega até ali */}
-                    <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-14 bg-gradient-to-b from-white/80 to-transparent" />
-                    <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#ece7e0]/90 to-transparent" />
+                    <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-12 bg-gradient-to-b from-white/60 to-transparent" />
+                    <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-[#ece7e0]/80 to-transparent" />
                   </div>
-                  <div aria-hidden className="eyebrow absolute top-4 left-4 !text-[0.58rem] md:!text-[0.5rem] lg:!text-[0.58rem]">
+                  <div aria-hidden className="eyebrow absolute top-4 left-4 !text-[0.66rem] md:!text-[0.5rem] lg:!text-[0.58rem]">
                     <p className="text-oliva">Anatomia 3D</p>
                     {/* dica de interação: some depois do primeiro arraste */}
                     <p className={`mt-1 text-vinho/45 transition-opacity duration-700 ${dragged ? "opacity-0" : "opacity-100"}`}>
@@ -408,7 +407,7 @@ export function Procedures() {
                     aria-label="Sobre esta ilustração 3D"
                     onClick={() => setInfo((v) => !v)}
                     tabIndex={on3d ? 0 : -1}
-                    className="pointer-events-auto absolute top-1 right-1 grid size-10 place-items-center md:top-2.5 md:right-2.5 md:size-7 rounded-full text-caramelo transition-colors hover:bg-caramelo/10 focus-visible:outline-caramelo"
+                    className="pointer-events-auto absolute top-1 right-1 after:absolute after:-inset-1 grid size-10 place-items-center md:top-2.5 md:right-2.5 md:size-7 rounded-full text-caramelo transition-colors hover:bg-caramelo/10 focus-visible:outline-caramelo"
                   >
                     <Info size={13} strokeWidth={1.5} aria-hidden />
                   </button>
@@ -430,7 +429,7 @@ export function Procedures() {
                       ))}
                     </div>
                   ) : (
-                    <p aria-hidden className="eyebrow absolute inset-x-4 bottom-4 !text-[0.58rem] leading-snug text-vinho/70 md:!text-[0.5rem] lg:!text-[0.58rem] lg:text-vinho/80">{SCENES[i].legenda}</p>
+                    <p aria-hidden className="eyebrow absolute inset-x-4 bottom-4 !text-[0.66rem] leading-snug text-vinho/70 md:!text-[0.5rem] lg:!text-[0.58rem] lg:text-vinho/80">{SCENES[i].legenda}</p>
                   )}
                   <div
                     id="anatomia-info"
