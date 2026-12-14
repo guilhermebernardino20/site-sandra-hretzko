@@ -18,13 +18,23 @@ export const site = {
 } as const;
 
 const mapsQuery = "Rua João Leopoldo Jacomel, 12066, Pinhais, PR, Brasil"; // TODO: incluir CEP quando disponível
+// Ponto do número 12066 no Google Maps. O Uber só preenche o destino com latitude e longitude; o texto do endereço não basta.
+const coords = { lat: "-25.4326461", lng: "-49.1870055" };
+const uberParams = new URLSearchParams({
+  action: "setPickup",
+  pickup: "my_location",
+  "dropoff[latitude]": coords.lat,
+  "dropoff[longitude]": coords.lng,
+  "dropoff[nickname]": site.name,
+  "dropoff[formatted_address]": mapsQuery,
+});
 export const maps = {
   query: mapsQuery,
   embed: `https://maps.google.com/maps?q=${encodeURIComponent(mapsQuery)}&z=16&output=embed`,
   open: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapsQuery)}`,
   route: `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(mapsQuery)}`,
   waze: `https://waze.com/ul?q=${encodeURIComponent(mapsQuery)}&navigate=yes`,
-  uber: `https://m.uber.com/ul/?action=setPickup&pickup=my_location&dropoff%5Bnickname%5D=${encodeURIComponent("Dra. Sandra Hretzko")}&dropoff%5Bformatted_address%5D=${encodeURIComponent(mapsQuery)}`,
+  uber: `https://m.uber.com/ul/?${uberParams.toString().replace(/\+/g, "%20")}`, // o app do Uber mostraria "+" no lugar do espaço
 } as const;
 
 export const whatsappUrl = `https://wa.me/${site.whatsappNumber}?text=${encodeURIComponent(site.whatsappMessage)}`;
