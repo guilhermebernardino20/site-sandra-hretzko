@@ -9,14 +9,13 @@ import { Section } from "./Section";
 import { Item, Stagger } from "./Motion";
 import { waLink } from "@/lib/site";
 import { useAnatomy } from "./anatomy/useAnatomy";
-import { LAYER_CYCLE, SCENES, type Layer, type Layers } from "./anatomy/scenes";
+import { FIOS, SCENES, type Fio } from "./anatomy/scenes";
 
 // Anatomia 3D: só baixa o código (three.js) e os modelos quando o cartão se aproxima, e só no navegador
 const AnatomyStage = dynamic(() => import("./anatomy/AnatomyStage"), { ssr: false });
 const TOPICS = ["Para quem", "Duração", "Resultado"];
 // fundo comum aos quadros da foto e da anatomia
 const STAGE_BG = "bg-[radial-gradient(120%_75%_at_50%_40%,#ffffff_0%,rgb(244_241_238/0.85)_55%,rgb(218_212_201/0.55)_100%)]";
-const LAYER_LABEL: Record<Layer, string> = { pele: "Pele", musculo: "Músculos", osso: "Ossos" };
 
 // Conteúdo: checklist respondido pela Dra. Sandra em 06/11/2026.
 // TODO: revisar com a Dra. e conferir as regras de publicidade do CFO antes de publicar.
@@ -28,7 +27,7 @@ const procedures = [
     lead: "Sustentação e estímulo do colágeno da própria pele.",
     who: "Quem tem flacidez leve a moderada. A indicação depende da avaliação facial e do tipo de fio.",
     duration: "De 12 a 24 meses, conforme o tipo de fio.",
-    result: "A sustentação aparece logo nos fios de tração; o colágeno evolui entre 30 e 90 dias.",
+    result: "Os de tração sustentam logo; os lisos produzem colágeno, que evolui entre 30 e 90 dias. Há ainda o fio multifilamentar.",
     gives: ["Melhor sustentação dos tecidos", "Pele mais firme", "Contorno facial valorizado"],
   },
   {
@@ -36,7 +35,7 @@ const procedures = [
     photo: ["/procedimentos/botox.jpg", "50% 40%", "50% 38%"] as const,
     full: "Botox (toxina botulínica)",
     lead: "Suaviza linhas de expressão e previne que elas se aprofundem.",
-    who: "Quem quer suavizar rugas e linhas de expressão (testa, entre as sobrancelhas, pés de galinha) ou preveni-las.",
+    who: "Quem quer suavizar ou prevenir linhas de expressão: testa, bravo, pés de galinha, nariz, canto da boca e pescoço.",
     duration: "De 3 a 6 meses.",
     result: "Primeiros efeitos em 3 a 5 dias, máximo em 10 a 15 dias. Retorno no 15º dia para avaliar retoque.",
     gives: ["Linhas de expressão suavizadas", "Aparência descansada e natural", "Marcas que não se aprofundam"],
@@ -111,12 +110,35 @@ const procedures = [
     result: "Progressivo, com possível descamação. Pode exigir mais de uma sessão.",
     gives: ["Manchas e acne tratadas", "Textura mais uniforme", "Mais luminosidade e viço"],
   },
+  // TODO: a Dra. deve revisar os textos de PRP e i-PRF (e enviar fotos próprias para os dois)
+  {
+    name: "PRP",
+    photo: ["/procedimentos/bioestimuladores.jpg", "50% 45%", "50% 55%"] as const,
+    full: "PRP, plasma rico em plaquetas",
+    lead: "Plasma rico em plaquetas, preparado a partir do seu próprio sangue.",
+    who: "Quem busca melhorar a qualidade, a textura e a luminosidade da pele. A indicação é feita na avaliação.",
+    duration: "Definida na avaliação, conforme a pele e o número de sessões.",
+    result: "Gradual, ao longo das semanas. Não é imediato.",
+    gives: ["Qualidade da pele", "Luminosidade", "Textura mais uniforme"],
+  },
+  {
+    name: "i-PRF",
+    photo: ["/procedimentos/bioestimuladores.jpg", "50% 25%", "50% 25%"] as const,
+    full: "i-PRF, plasma rico em fibrina",
+    lead: "Plasma rico em fibrina, também preparado a partir do seu próprio sangue.",
+    who: "Quem busca cuidar da firmeza e da qualidade da pele com um componente do próprio organismo. A indicação é feita na avaliação.",
+    duration: "Definida na avaliação, conforme a pele e o número de sessões.",
+    result: "Gradual, ao longo das semanas. Não é imediato.",
+    gives: ["Qualidade da pele", "Firmeza", "Luminosidade"],
+  },
 ];
+
+const num = (k: number) => String(k + 1).padStart(2, "0");
 
 // Sobre a ilustração 3D: o que ela mostra e a licença do modelo (aparece no painel 3D e na faixa do celular)
 const infoText = (
   <>
-    Ilustração educativa e esquemática: mostra as estruturas envolvidas, não a técnica, os pontos ou a profundidade de aplicação. As
+    Ilustração educativa e esquemática: as marcas indicam regiões, não a técnica, os pontos exatos, a profundidade ou as doses de aplicação. As
     animações são conceituais e não representam resultados. Rosto feminino adaptado no site a partir do modelo anatômico de um adulto do{" "}
     <a href="https://www.z-anatomy.com" target="_blank" rel="noopener noreferrer" className="underline">
       Z-Anatomy
@@ -136,7 +158,7 @@ export function Procedures() {
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
   const [info, setInfo] = useState(false);
-  const [layers, setLayers] = useState<Layers>(LAYER_CYCLE[0]);
+  const [fio, setFio] = useState<Fio>("tracao");
   const [manual, setManual] = useState(false);
   const [dragged, setDragged] = useState(false);
   const [topic, setTopic] = useState(0); // celular: um detalhe por vez, para a seção caber numa tela
@@ -171,25 +193,19 @@ export function Procedures() {
     if (Math.abs(dx) > 56 && Math.abs(dx) > Math.abs(e.clientY - s0.y) * 1.6) setI((v) => Math.min(procedures.length - 1, Math.max(0, v + (dx < 0 ? 1 : -1))));
   };
 
-  // Full Face: as camadas se alternam sozinhas até a pessoa usar os botões
+  // Fios: os três tipos se alternam sozinhos até a pessoa usar os botões
   useEffect(() => {
-    if (!on3d || i !== 5 || manual || reduced || !inView) return;
-    let k = 0;
-    setLayers(LAYER_CYCLE[0]);
+    if (!on3d || i !== 0 || manual || reduced || !inView) return;
+    let k = FIOS.findIndex((f) => f.id === "tracao");
+    setFio(FIOS[k].id);
     const id = setInterval(() => {
-      k = (k + 1) % LAYER_CYCLE.length;
-      setLayers(LAYER_CYCLE[k]);
-    }, 2800);
+      k = (k + 1) % FIOS.length;
+      setFio(FIOS[k].id);
+    }, 3600);
     return () => clearInterval(id);
   }, [on3d, i, manual, reduced, inView]);
 
-  const toggle = (l: Layer) => {
-    setManual(true);
-    setLayers((s) => {
-      const n = { ...s, [l]: !s[l] };
-      return n.pele || n.musculo || n.osso ? n : s;
-    });
-  };
+  const legenda = i === 0 && on3d ? FIOS.find((f) => f.id === fio)!.legenda : SCENES[i].legenda;
 
   return (
     <Section id="procedimentos" compact wide>
@@ -227,7 +243,7 @@ export function Procedures() {
                       on ? "border-caramelo bg-caramelo text-marfim lg:bg-transparent lg:text-caramelo" : "border-vinho/20 hover:border-caramelo lg:hover:pl-2"
                     }`}
                   >
-                    <span className={`eyebrow !text-[0.6rem] ${on ? "text-marfim lg:text-caramelo" : "text-oliva"}`}>0{k + 1}</span>
+                    <span className={`eyebrow !text-[0.6rem] ${on ? "text-marfim lg:text-caramelo" : "text-oliva"}`}>{num(k)}</span>
                     <span className="fat-sm text-[0.8rem] tracking-tight lg:text-[0.95rem] xl:text-base">{x.name}</span>
                     {on && <span aria-hidden className="ml-auto hidden h-px w-8 bg-caramelo lg:block" />}
                   </button>
@@ -293,7 +309,7 @@ export function Procedures() {
                     <div className="relative order-last hidden w-[13rem] shrink-0 overflow-hidden rounded-sm transition-opacity duration-700 group-data-[anatomia]/card:opacity-0 md:block md:max-lg:group-data-[tres]/card:w-[17rem] lg:hidden">
                       <Image src={p.photo[0]} alt="" fill sizes="220px" style={{ objectPosition: p.photo[1] }} className="object-cover" />
                       <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-vinho/60 via-transparent to-transparent" />
-                      <span aria-hidden className="fat absolute bottom-3 left-4 text-5xl leading-none text-marfim/90">0{k + 1}</span>
+                      <span aria-hidden className="fat absolute bottom-3 left-4 text-5xl leading-none text-marfim/90">{num(k)}</span>
                     </div>
                     <div className="min-w-0 flex-1 lg:grid lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center lg:gap-x-6">
                     <p className="eyebrow text-caramelo max-md:hidden lg:hidden">{p.full}</p>
@@ -381,7 +397,7 @@ export function Procedures() {
                   <div className={`pointer-events-auto absolute inset-0 overflow-hidden border-b border-vinho/10 md:border-b-0 md:border-l lg:rounded-sm lg:border ${STAGE_BG}`}>
                     <AnatomyStage
                       index={i}
-                      layers={layers}
+                      fio={fio}
                       reduced={reduced}
                       active={inView}
                       onReady={() => setReady(true)}
@@ -411,25 +427,29 @@ export function Procedures() {
                   >
                     <Info size={13} strokeWidth={1.5} aria-hidden />
                   </button>
-                  {i === 5 ? (
-                    <div role="group" aria-label="Camadas do rosto" className="pointer-events-auto absolute inset-x-3 bottom-3.5 flex flex-wrap justify-center gap-1">
-                      {(["pele", "musculo", "osso"] as const).map((l) => (
+                  {i === 0 ? (
+                    <div role="group" aria-label="Tipos de fio" className="pointer-events-auto absolute inset-x-2 bottom-2.5 flex flex-wrap justify-center gap-1">
+                      <p aria-hidden className="eyebrow mb-1 hidden w-full text-center !text-[0.58rem] leading-snug text-vinho/80 lg:block">{legenda}</p>
+                      {FIOS.map((f) => (
                         <button
-                          key={l}
+                          key={f.id}
                           type="button"
-                          aria-pressed={layers[l]}
-                          onClick={() => toggle(l)}
+                          aria-pressed={fio === f.id}
+                          onClick={() => {
+                            setManual(true);
+                            setFio(f.id);
+                          }}
                           tabIndex={on3d ? 0 : -1}
                           className={`eyebrow rounded-full border px-2.5 py-2 !text-[0.62rem] md:px-1.5 md:py-1 md:!text-[0.47rem] lg:px-3 lg:py-1.5 lg:!text-[0.55rem] transition-colors duration-300 focus-visible:outline-caramelo ${
-                            layers[l] ? "border-caramelo bg-caramelo text-marfim" : "border-vinho/20 bg-white/70 text-vinho hover:border-caramelo"
+                            fio === f.id ? "border-caramelo bg-caramelo text-marfim" : "border-vinho/20 bg-white/70 text-vinho hover:border-caramelo"
                           }`}
                         >
-                          {LAYER_LABEL[l]}
+                          {f.nome}
                         </button>
                       ))}
                     </div>
                   ) : (
-                    <p aria-hidden className="eyebrow absolute inset-x-4 bottom-4 !text-[0.66rem] leading-snug text-vinho/70 md:!text-[0.5rem] lg:!text-[0.58rem] lg:text-vinho/80">{SCENES[i].legenda}</p>
+                    <p aria-hidden className="eyebrow absolute inset-x-4 bottom-4 !text-[0.66rem] leading-snug text-vinho/70 md:!text-[0.5rem] lg:!text-[0.58rem] lg:text-vinho/80">{legenda}</p>
                   )}
                   <div
                     id="anatomia-info"

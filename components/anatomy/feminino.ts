@@ -25,7 +25,7 @@ function forma(px: number, py: number, pz: number, out: P) {
   const olho = g((q(ax - 2.95) + q(py + 0.05) + q(pz - 6)) / q(1.7));
   x += lado * (ax - 2.95) * 0.055 * olho;
   y += (py + 0.05) * 0.055 * olho;
-  y -= 0.11 * g(q((ax - 2.95) / 1.05) + q((py - 0.5) / 0.42)) * frente;
+  y -= 0.035 * g(q((ax - 2.95) / 1.05) + q((py - 0.5) / 0.42)) * frente;
   y += 0.14 * g(q((ax - 4.15) / 0.75) + q((py - 0.05) / 0.75)) * frente;
 
   // testa lisa e arredondada (sem a saliência óssea sobre os olhos) e sobrancelhas arqueadas para fora
@@ -47,6 +47,9 @@ function forma(px: number, py: number, pz: number, out: P) {
   const boca = g(q(q(px / 2.15)) + q((py + 6.1) / 0.95) + q((pz - 8.3) / 1.6));
   y += (py + 6.1) * 0.13 * boca;
   z += 0.07 * boca;
+
+  // cantos da boca levemente erguidos, para uma expressão serena
+  y += 0.17 * g(q((ax - 2.2) / 0.75) + q((py + 6.0) / 0.7) + q((pz - 7.2) / 1.7));
 
   // maçãs do rosto altas e bochechas cheias, sem sulcos fundos
   const maca = g((q(ax - 4.2) + q(py + 1.9) + q(pz - 5.6)) / q(1.55));
@@ -80,9 +83,14 @@ function forma(px: number, py: number, pz: number, out: P) {
 
   // orelhas menores e mais junto da cabeça
   const orelha = smoothstep(ax, 6.3, 7.3) * g(q(q((py + 0.9) / 3.3)) + q(q((pz + 0.9) / 3.2)));
-  x -= lado * Math.max(0, ax - 6.3) * 0.36 * orelha;
+  x -= lado * Math.max(0, ax - 6.3) * 0.5 * orelha;
   y -= (py + 0.9) * 0.09 * orelha;
   z -= (pz + 0.9) * 0.07 * orelha;
+
+  // pescoço mais comprido (o modelo é cortado logo abaixo do queixo), abrindo de leve para os ombros
+  const corte = smoothstep(-py, 10.2, 12) * (1 - smoothstep(pz, 2.5, 5));
+  y -= 4.6 * corte;
+  x *= 1 + 0.55 * smoothstep(-py, 11.1, 12) * (1 - smoothstep(pz, 2.5, 5));
 
   // cabeça um pouco mais estreita no todo
   out[0] = x * 0.975;

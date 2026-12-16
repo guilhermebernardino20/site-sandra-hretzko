@@ -1,5 +1,5 @@
 // Realismo do 3D sem baixar nenhuma textura: poros, variação de tom, vincos dos lábios, fibras dos
-// músculos e porosidade dos ossos são desenhados pela placa de vídeo a partir de um ruído gerado aqui.
+// músculos são desenhados pela placa de vídeo a partir de um ruído gerado aqui.
 // Nada altera a malha: só a cor, o brilho e a direção da luz em cada ponto.
 import * as THREE from "three";
 
@@ -125,16 +125,16 @@ const PELE_COR = /* glsl */ `#include <color_fragment>
   // rubor nas maçãs do rosto, nariz, queixo e orelhas
   float rubor = 1.1 * perto(q, vec3(4.4, -2.6, 5.9), 1.7) + 0.45 * perto(q, vec3(0.0, -3.0, 9.5), 1.0)
               + 0.35 * perto(q, vec3(0.0, -8.4, 7.4), 1.1) + 0.6 * smoothstep(6.5, 7.3, q.x);
-  tom *= mix(vec3(1.0), vec3(1.0, 0.81, 0.82), clamp(rubor, 0.0, 1.0) * 0.64);
+  tom *= mix(vec3(1.0), vec3(1.0, 0.79, 0.8), clamp(rubor, 0.0, 1.0) * 0.72);
   // sombra suave na pálpebra de cima, como uma maquiagem leve
-  tom *= mix(vec3(1.0), vec3(0.88, 0.76, 0.75), clamp(perto(q * vec3(0.8, 1.7, 1.0), vec3(2.45, 1.05, 6.4), 0.8), 0.0, 1.0));
+  tom *= mix(vec3(1.0), vec3(0.8, 0.64, 0.6), clamp(perto(q * vec3(0.75, 1.8, 1.0), vec3(2.4, 1.0, 6.4), 0.75), 0.0, 1.0));
   // sob os olhos a pele é mais fina e um pouco arroxeada
-  tom *= mix(vec3(1.0), vec3(0.93, 0.89, 0.92), clamp(perto(q, vec3(2.5, -1.15, 6.4), 0.85), 0.0, 1.0));
+  tom *= mix(vec3(1.0), vec3(0.975, 0.955, 0.965), clamp(perto(q, vec3(2.5, -1.15, 6.4), 0.85), 0.0, 1.0));
   // pintas discretas
   float pinta = smoothstep(0.82, 0.97, vn(g * 7.0 + 19.0)) * lod(0.14);
-  tom *= mix(vec3(1.0), vec3(0.87, 0.78, 0.72), pinta * 0.12);
+  tom *= mix(vec3(1.0), vec3(0.87, 0.78, 0.72), pinta * 0.05);
   tom *= 1.0 - 0.025 * poro(p) * lod(0.07);
-  vec3 boca = vec3(1.0, 0.72, 0.77) * (1.0 - 0.07 * vinco(p) * lod(0.09)) * (0.95 + 0.1 * vn(g * 3.0));
+  vec3 boca = vec3(0.98, 0.8, 0.83) * (1.0 - 0.07 * vinco(p) * lod(0.09)) * (0.95 + 0.1 * vn(g * 3.0));
   diffuseColor.rgb *= mix(tom, boca, labio);
 }`;
 
@@ -251,30 +251,6 @@ export function patchMuscle(mat: THREE.MeshPhysicalMaterial, mesh: THREE.Mesh) {
   mat.customProgramCacheKey = () => "musculo-v1";
 }
 
-// ——— Ossos ———
-
-const OSSO = /* glsl */ `
-float furo(vec3 p) { return smoothstep(0.72, 0.94, vn(p * 10.0)); }
-float alturaOsso(vec3 p) {
-  return (vn(p * 2.1) - 0.5) * 0.04 * lod(0.48) - furo(p) * 0.01 * lod(0.1) + (vn(p * 17.0) - 0.5) * 0.007 * lod(0.06);
-}
-`;
-
-const OSSO_COR = /* glsl */ `#include <color_fragment>
-{
-  diffuseColor.rgb *= mix(vec3(1.0), vec3(0.9, 0.79, 0.61), smoothstep(0.42, 0.85, vn(vRest * 0.75)));
-  diffuseColor.rgb *= 0.88 + 0.22 * vn(vRest * 3.0 + 9.0);
-  diffuseColor.rgb *= 1.0 - 0.11 * furo(vRest) * lod(0.1);
-}`;
-
-export function patchBone(mat: THREE.MeshPhysicalMaterial) {
-  mat.onBeforeCompile = (sh) => {
-    base(sh, OSSO);
-    sh.fragmentShader = sh.fragmentShader.replace("#include <color_fragment>", OSSO_COR).replace("#include <normal_fragment_maps>", bump((p) => `alturaOsso(${p})`));
-  };
-  mat.customProgramCacheKey = () => "osso-v1";
-}
-
 // ——— Corte ampliado da pele ———
 
 const TECIDO = /* glsl */ `
@@ -314,8 +290,8 @@ export function patchTissue(mat: THREE.MeshPhysicalMaterial, escala: number, alt
 const LINHA = /* glsl */ `
 float linhaCabelo(vec3 p) {
   float a = atan(abs(p.x), p.z + 1.0); // 0 na frente, pi atrás
-  float h = mix(6.95, 5.5, smoothstep(0.3, 0.95, a));
-  h = mix(h, 2.6, smoothstep(0.8, 1.5, a));
+  float h = mix(6.1, 4.5, smoothstep(0.3, 0.95, a));
+  h = mix(h, 1.7, smoothstep(0.8, 1.45, a));
   h = mix(h, -3.2, smoothstep(1.85, 2.8, a));
   h -= 0.8 * exp(-pow((a - 1.25) / 0.22, 2.0)); // leve descida na frente da orelha
   return p.y - h;
@@ -342,7 +318,7 @@ float cobre(vec3 p) {
  * da pele, recortada na linha do cabelo, com os fios desenhados pela placa de vídeo.
  */
 export function hairMaterial(solto = false) {
-  const mat = new THREE.MeshPhysicalMaterial({ color: "#3d281c", roughness: 0.46, specularIntensity: 0.35, sheen: 0.45, sheenRoughness: 0.35, sheenColor: "#8a6245", transparent: true, opacity: 0 });
+  const mat = new THREE.MeshPhysicalMaterial({ color: "#43291b", roughness: 0.62, specularIntensity: 0.18, sheen: 0.35, sheenRoughness: 0.45, sheenColor: "#9a6c4a", transparent: true, opacity: 0 });
   mat.onBeforeCompile = (sh) => {
     sh.uniforms.uNoise = { value: noiseTexture() };
     sh.vertexShader = sh.vertexShader
@@ -355,8 +331,8 @@ export function hairMaterial(solto = false) {
         // rente à pele na raiz, ganhando volume para o alto
         // mais cheio no alto e dos lados
         // o volume só começa bem acima da raiz: junto dela o cabelo fica rente, sem frestas
-        float folga = 0.015 + 0.09 * smoothstep(0.2, 1.8, d) + 0.46 * smoothstep(1.3, 4.5, d)
-                    + 0.18 * smoothstep(3.5, 6.0, abs(vRest.x)) * smoothstep(1.8, 3.5, d);
+        float folga = 0.015 + 0.16 * smoothstep(0.2, 1.8, d) + 0.66 * smoothstep(1.1, 4.5, d)
+                    + 0.34 * smoothstep(3.2, 6.0, abs(vRest.x)) * smoothstep(1.4, 3.5, d);
         transformed += normalize(normal) * (folga / length(modelMatrix[0].xyz));`,
       );
     sh.fragmentShader = sh.fragmentShader

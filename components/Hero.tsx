@@ -32,7 +32,7 @@ export function Hero() {
       <div className="grid items-center gap-[2.5vh] md:grid-cols-12 md:gap-16">
         <div className="@container md:col-span-7">
           <div className="entra" style={ordem(0)}>
-            <p className="eyebrow kicker mb-[2.4vh] text-caramelo">Harmonização orofacial natural</p>
+            <p className="eyebrow kicker mb-[2.4vh] text-caramelo">Especialista em Harmonização Orofacial</p>
           </div>
           <h1 className="text-[clamp(2rem,min(12.2cqw,12.5vh),8.2rem)] leading-[0.95] whitespace-nowrap">
             <Linha>Realçar</Linha>

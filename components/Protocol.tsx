@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { Section } from "./Section";
 import { Button } from "./Button";
 import { Item, ItemLi, Stagger } from "./Motion";
@@ -48,7 +49,7 @@ export function Protocol() {
           {stages.map((s, i) => (
             <ItemLi
               key={s.title}
-              className="group relative flex gap-4 border-t border-vinho/15 py-3 baixo:py-2.5 short:max-md:py-1.5 transition-colors duration-500 hover:border-caramelo md:block md:py-8"
+              className="group relative flex gap-4 border-t border-vinho/15 py-3 baixo:py-1.5 short:max-md:py-1.5 transition-colors duration-500 hover:border-caramelo md:block md:py-8"
             >
               <span aria-hidden className="font-display w-10 shrink-0 text-[2rem] leading-none text-caramelo/70 transition-colors duration-500 group-hover:text-caramelo md:block md:w-auto md:text-[3.75rem]">
                 {String(i + 1).padStart(2, "0")}
@@ -63,10 +64,15 @@ export function Protocol() {
           ))}
         </ol>
 
-        <Item className="mt-[3vh] hidden md:block">
-          <Button href={waLink("Olá, Dra. Sandra! Gostaria de saber mais sobre o Protocolo Sandra.")} variant="brown">
-            Conhecer o protocolo
-          </Button>
+        <Item className="mt-[2vh] flex flex-wrap items-center gap-x-8 gap-y-3 md:mt-[3vh]">
+          <span className="hidden md:block">
+            <Button href={waLink("Olá, Dra. Sandra! Gostaria de saber mais sobre o Protocolo Sandra.")} variant="brown">
+              Conhecer o protocolo
+            </Button>
+          </span>
+          <Link href="/protocolos" className="eyebrow inline-flex min-h-11 items-center border-b border-caramelo text-vinho transition-colors hover:text-caramelo">
+            Protocolos 30+, 40+ e 50+
+          </Link>
         </Item>
       </Stagger>
     </Section>
