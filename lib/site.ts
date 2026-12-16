@@ -8,7 +8,7 @@ export const site = {
   whatsappNumber: "5541995055924", // TODO: confirmar — no formulário o telefone veio como 4199055924 (um dígito a menos)
   whatsappMessage: "Olá, Dra. Sandra! Gostaria de agendar uma avaliação.",
   instagram: "drasandrahretzko",
-  cro: "", // TODO: número e UF do CRO (ex.: "CRO-PR 00000") — não foi informado no formulário
+  cro: "CRO/PR 12411",
   cnpj: "34.296.794/0001-02",
   address: ["Rua João Leopoldo Jacomel, 12066", "Pinhais, PR"], // TODO: CEP, bairro, sala e ponto de referência
   hours: "Terças e quintas, das 8h às 18h",

@@ -7,7 +7,7 @@ import { photos, site, whatsappUrl } from "@/lib/site";
 // Informações que sustentam a confiança logo na primeira tela
 const facts = [
   { k: "Formação", v: "PUC-PR, 1998" },
-  { k: "Atendimento", v: "Terças e quintas" },
+  { k: "CRO/PR", v: "12411" },
   { k: "Consultório", v: "Pinhais, Paraná" },
 ];
 
