@@ -15,6 +15,7 @@ import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { feminizar } from "./feminino";
+import { hairStrands, strandMaterial } from "./cabelo";
 import { hairMaterial, noiseTexture, patchMuscle, patchTissue, skinDetail, softenBrows, softenLips, strands } from "./realismo";
 import { CHEEK, CICLO, FIOS, SCENES, dragLimits, type Fio, type Frame, type Label, type Layer, type LayerLook } from "./scenes";
 import { assentar, linhaMandibula, macaDoRosto, alisarQueixo, marcasBotox, platisma, sobrancelhas, trajetos } from "./marcas";
@@ -596,11 +597,23 @@ function Head({ index, fio, reduced, vis, shared, onReady, onError, onIdle }: { 
               group.current.add(m);
               return m;
             });
-            for (const h of [scalp, bun, ...pearls]) {
+            // os fios por cima da touca e do coque
+            const fiosMat = strandMaterial();
+            const fiosGeo = hairStrands(mesh.geometry, bun.position, window.matchMedia("(pointer: coarse)").matches);
+            const fios = new THREE.Mesh(fiosGeo, fiosMat);
+            // o material é próprio: a opacidade animada (como nas outras peças do cabelo) vai para o shader
+            fios.onBeforeRender = () => {
+              fiosMat.uniforms.uOp.value = fiosMat.opacity;
+              fiosMat.uniformsNeedUpdate = true;
+            };
+            group.current.add(fios);
+            own.push(fiosMat, fiosGeo);
+            for (const h of [scalp, bun, ...pearls, fios]) {
               h.renderOrder = ORDER.pele + 0.2;
               h.receiveShadow = true;
               h.visible = false;
               hair.current.push(h);
+              if (h === fios) h.renderOrder = ORDER.pele + 0.3;
             }
             const ud = mesh.userData as Record<string, unknown>;
             // âncoras dos rótulos (pele, músculos e ossos) gravadas na pele
@@ -772,7 +785,7 @@ function Head({ index, fio, reduced, vis, shared, onReady, onError, onIdle }: { 
     // o cabelo acompanha a pele; no botox continua presente, para o rosto não ficar careca
     const cabelo = Math.max(BACK.opacity, botox ? 0.85 * face * smoothstep(S.skin, 0.15, 0.3) : 0);
     for (const h of hair.current) {
-      const m = h.material as THREE.MeshPhysicalMaterial;
+      const m = h.material as THREE.Material;
       m.opacity = cabelo;
       h.visible = m.opacity > 0.004;
     }

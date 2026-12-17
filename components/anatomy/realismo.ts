@@ -318,7 +318,7 @@ float cobre(vec3 p) {
  * da pele, recortada na linha do cabelo, com os fios desenhados pela placa de vídeo.
  */
 export function hairMaterial(solto = false) {
-  const mat = new THREE.MeshPhysicalMaterial({ color: "#43291b", roughness: 0.62, specularIntensity: 0.18, sheen: 0.35, sheenRoughness: 0.45, sheenColor: "#9a6c4a", transparent: true, opacity: 0 });
+  const mat = new THREE.MeshPhysicalMaterial({ color: "#382419", roughness: 0.62, specularIntensity: 0.18, sheen: 0.35, sheenRoughness: 0.45, sheenColor: "#9a6c4a", transparent: true, opacity: 0 });
   mat.onBeforeCompile = (sh) => {
     sh.uniforms.uNoise = { value: noiseTexture() };
     sh.vertexShader = sh.vertexShader
@@ -332,8 +332,10 @@ export function hairMaterial(solto = false) {
         // mais cheio no alto e dos lados
         // o volume só começa bem acima da raiz: junto dela o cabelo fica rente, sem frestas
         float folga = 0.015 + 0.16 * smoothstep(0.2, 1.8, d) + 0.66 * smoothstep(1.1, 4.5, d)
-                    + 0.34 * smoothstep(3.2, 6.0, abs(vRest.x)) * smoothstep(1.4, 3.5, d);
-        transformed += normalize(normal) * (folga / length(modelMatrix[0].xyz));`,
+                    + 0.34 * smoothstep(3.2, 6.0, abs(vRest.x)) * smoothstep(1.4, 3.5, d)
+                    + 0.42 * smoothstep(2.2, 5.0, d) * smoothstep(4.5, 8.5, vRest.y);
+        // os fios (cabelo.ts) vêm por cima: a touca fica um pouco para dentro, para não atravessá-los
+        transformed += normalize(normal) * (folga * 0.72 / length(modelMatrix[0].xyz));`,
       );
     sh.fragmentShader = sh.fragmentShader
       // o coque não tem linha de raiz: é cabelo por inteiro
