@@ -9,151 +9,13 @@ import { Section } from "./Section";
 import { Item, Stagger } from "./Motion";
 import { waLink } from "@/lib/site";
 import { useAnatomy } from "./anatomy/useAnatomy";
+import { PROCEDIMENTOS as procedures } from "@/lib/procedimentos";
 import { FIOS, SCENES, type Fio } from "./anatomy/scenes";
 
 // Anatomia 3D: só baixa o código (three.js) e os modelos quando o cartão se aproxima, e só no navegador
 const AnatomyStage = dynamic(() => import("./anatomy/AnatomyStage"), { ssr: false });
-const TOPICS = ["Para quem", "Duração", "Resultado"];
 // fundo comum aos quadros da foto e da anatomia
 const STAGE_BG = "bg-[radial-gradient(120%_75%_at_50%_40%,#ffffff_0%,rgb(244_241_238/0.85)_55%,rgb(218_212_201/0.55)_100%)]";
-
-// Conteúdo: checklist respondido pela Dra. Sandra em 06/11/2026.
-// TODO: revisar com a Dra. e conferir as regras de publicidade do CFO antes de publicar.
-const procedures = [
-  {
-    name: "Fios faciais",
-    photo: ["/procedimentos/fios-faciais.jpg", "50% 28%", "50% 38%"] as const,
-    full: "Fios faciais",
-    lead: "Sustentação e estímulo de colágeno.",
-    // "para quem", "duração" e "resultado" mudam conforme o tipo de fio (FIO_INFO)
-    who: "",
-    duration: "",
-    result: "",
-    gives: ["Melhor sustentação dos tecidos", "Pele mais firme", "Contorno facial valorizado"],
-  },
-  {
-    name: "Botox",
-    photo: ["/procedimentos/botox.jpg", "50% 40%", "50% 38%"] as const,
-    full: "Botox (toxina botulínica)",
-    lead: "Suaviza linhas de expressão e previne que elas se aprofundem.",
-    who: "Quem quer suavizar ou prevenir linhas de expressão: testa, bravo, pés de galinha, nariz, canto da boca e pescoço.",
-    duration: "De 3 a 6 meses.",
-    result: "Primeiros efeitos em 3 a 5 dias, máximo em 10 a 15 dias. Retorno no 15º dia para avaliar retoque.",
-    gives: ["Linhas de expressão suavizadas", "Aparência descansada e natural", "Marcas que não se aprofundam"],
-  },
-  {
-    name: "Preenchimento labial",
-    photo: ["/procedimentos/preenchimento-labial.jpg", "50% 62%", "50% 52%"] as const,
-    full: "Preenchimento labial",
-    lead: "Volume e contorno na medida certa, respeitando o seu sorriso.",
-    who: "Quem deseja melhorar formato, volume ou definição, recuperar volume perdido ou corrigir pequenas assimetrias.",
-    duration: "De 8 a 12 meses.",
-    result: "Visível na hora, com inchaço nos primeiros dias. Resultado mais próximo do definitivo em 15 a 30 dias.",
-    gives: ["Mais definição e contorno", "Proporção e simetria", "Hidratação e valorização do sorriso"],
-  },
-  {
-    name: "Olheira",
-    photo: ["/procedimentos/olheira.jpg", "50% 25%", "50% 17%"] as const,
-    full: "Preenchimento de olheira",
-    lead: "Suaviza a sombra abaixo dos olhos para um olhar mais descansado.",
-    who: "Quem tem depressão no sulco lacrimal que dá aspecto cansado. Nem toda olheira se trata com preenchimento: a indicação é na avaliação.",
-    duration: "De 9 a 18 meses.",
-    result: "Recuperação rápida. Pode ficar um roxinho, que sai em até 15 dias.",
-    gives: ["Menos sombra sob os olhos", "Transição suave com a bochecha", "Olhar leve e rejuvenescido"],
-  },
-  {
-    name: "Mandíbula",
-    photo: ["/procedimentos/mandibula.jpg", "50% 62%", "50% 50%"] as const,
-    full: "Preenchimento de mandíbula",
-    lead: "Mais definição para o contorno do rosto e a transição para o pescoço.",
-    who: "Quem busca definir a linha da mandíbula, melhorar a proporção do rosto ou recuperar contornos perdidos com a idade.",
-    duration: "De 12 a 18 meses.",
-    result: "Visível na hora, com inchaço nos primeiros dias. Avaliação final em 15 a 30 dias.",
-    gives: ["Contorno mais definido", "Proporção facial harmoniosa", "Aspecto estruturado e elegante"],
-  },
-  {
-    name: "Full Face",
-    photo: ["/procedimentos/full-face.jpg", "50% 35%", "50% 34%"] as const,
-    full: "Preenchimento Full Face",
-    lead: "Harmonização do rosto como um todo, com volumes recuperados em pontos estratégicos.",
-    who: "Quem quer equilibrar proporções, recuperar volume e sustentação. O planejamento é individual para cada rosto.",
-    duration: "De 12 a 24 meses, conforme a região e o produto.",
-    result: "Visível na hora, com inchaço nos primeiros dias. Mais próximo do definitivo entre 15 e 30 dias.",
-    gives: ["Volumes perdidos recuperados", "Melhor sustentação e contornos", "Aparência descansada e natural"],
-  },
-  {
-    name: "Bioestimuladores",
-    photo: ["/procedimentos/bioestimuladores.jpg", "50% 30%", "50% 40%"] as const,
-    full: "Bioestimuladores de colágeno",
-    lead: "Firmeza que vem de dentro, de forma gradual e natural.",
-    who: "Quem tem flacidez, perda de firmeza ou de qualidade da pele, ou quer prevenir os sinais do envelhecimento. Inclui o do próprio sangue.",
-    duration: "De 18 a 24 meses.",
-    result: "Sem efeito imediato: primeiros resultados entre 30 e 60 dias, máximo entre 3 e 6 meses.",
-    gives: ["Mais firmeza e elasticidade", "Textura e qualidade da pele", "Sem alterar os seus traços"],
-  },
-  {
-    name: "Microagulhamento",
-    photo: ["/procedimentos/microagulhamento.jpg", "40% 45%", "50% 52%"] as const,
-    full: "Microagulhamento com ativos",
-    lead: "Renovação da pele com ativos escolhidos para cada necessidade.",
-    who: "Quem quer tratar manchas, poros dilatados, cicatrizes de acne, linhas finas ou textura irregular.",
-    duration: "Progressiva, com manutenção conforme o protocolo.",
-    result: "A evolução costuma aparecer entre 30 e 90 dias.",
-    gives: ["Pele mais uniforme e luminosa", "Cicatrizes e linhas suavizadas", "Poros menos evidentes"],
-  },
-  {
-    name: "Peelings",
-    photo: ["/procedimentos/peelings.jpg", "50% 35%", "50% 30%"] as const,
-    full: "Peelings químicos",
-    lead: "Renovação celular para uma pele mais uniforme e saudável.",
-    who: "Quem quer tratar manchas, acne e marcas, poros dilatados, linhas finas ou textura. O tipo de peeling depende da avaliação.",
-    duration: "Varia pelo tipo; mantida com skincare e fotoproteção.",
-    result: "Progressivo, com possível descamação. Pode exigir mais de uma sessão.",
-    gives: ["Manchas e acne tratadas", "Textura mais uniforme", "Mais luminosidade e viço"],
-  },
-  // TODO: a Dra. deve revisar os textos de PRP e i-PRF (e enviar fotos próprias para os dois)
-  {
-    name: "PRP",
-    photo: ["/procedimentos/bioestimuladores.jpg", "50% 45%", "50% 55%"] as const,
-    full: "PRP, plasma rico em plaquetas",
-    lead: "Plasma rico em plaquetas, preparado a partir do seu próprio sangue.",
-    who: "Quem busca melhorar a qualidade, a textura e a luminosidade da pele. A indicação é feita na avaliação.",
-    duration: "Definida na avaliação, conforme a pele e o número de sessões.",
-    result: "Gradual, ao longo das semanas. Não é imediato.",
-    gives: ["Qualidade da pele", "Luminosidade", "Textura mais uniforme"],
-  },
-  {
-    name: "i-PRF",
-    photo: ["/procedimentos/bioestimuladores.jpg", "50% 25%", "50% 25%"] as const,
-    full: "i-PRF, plasma rico em fibrina",
-    lead: "Plasma rico em fibrina, também preparado a partir do seu próprio sangue.",
-    who: "Quem busca cuidar da firmeza e da qualidade da pele com um componente do próprio organismo. A indicação é feita na avaliação.",
-    duration: "Definida na avaliação, conforme a pele e o número de sessões.",
-    result: "Gradual, ao longo das semanas. Não é imediato.",
-    gives: ["Qualidade da pele", "Firmeza", "Luminosidade"],
-  },
-];
-
-// Fios: detalhes de cada tipo. O "para quem" da tração é o texto enviado pela Dra.; os demais, e os prazos, vêm de
-// pesquisa em fontes públicas. TODO: a Dra. deve revisar antes de publicar.
-const FIO_INFO: Record<Fio, { who: string; duration: string; result: string }> = {
-  lisos: {
-    who: "Para quem tem flacidez leve, pele fina ou linhas superficiais e quer melhorar a firmeza e a qualidade da pele estimulando colágeno, sem tração.",
-    duration: "De 8 a 12 meses, em média.",
-    result: "Gradual, sem efeito de lifting imediato: a pele ganha firmeza entre 30 e 90 dias.",
-  },
-  tracao: {
-    who: "Para quem apresenta flacidez leve a moderada e deseja melhorar a firmeza da pele, recuperar o suporte facial e estimular a produção natural de colágeno.",
-    duration: "De 12 a 18 meses, em média.",
-    result: "Sustentação percebida logo após a aplicação; o colágeno evolui entre 30 e 90 dias.",
-  },
-  multi: {
-    who: "Para quem quer tratar sulcos e linhas mais marcadas, como entre as sobrancelhas, abaixo dos olhos e no bigode chinês.",
-    duration: "De 9 a 12 meses, em média.",
-    result: "Gradual: os vários filamentos concentram o estímulo de colágeno no sulco, com evolução entre 30 e 90 dias.",
-  },
-};
-const FIO_ESCOLHA = "A escolha do fio depende do grau de flacidez, das características do rosto e dos objetivos de cada paciente.";
 
 const num = (k: number) => String(k + 1).padStart(2, "0");
 
@@ -182,7 +44,7 @@ export function Procedures() {
   const [info, setInfo] = useState(false);
   const [fio, setFio] = useState<Fio>("tracao");
   const [dragged, setDragged] = useState(false);
-  const [topic, setTopic] = useState(0); // celular: um detalhe por vez, para a seção caber numa tela
+  const [pergunta, setPergunta] = useState(0); // uma pergunta por vez, a mesma ao trocar de procedimento
   const tabs = useRef<HTMLDivElement>(null);
   const swipe = useRef<{ x: number; y: number } | null>(null);
   const show3d = enabled && !failed;
@@ -273,7 +135,7 @@ export function Procedures() {
               data-anatomia={on3d || undefined}
               data-tres={show3d || undefined}
               data-alto={(capable && !failed) || undefined}
-              className="group/card relative grid touch-pan-y overflow-hidden rounded-sm border border-vinho/10 bg-marfim p-3.5 text-vinho [--bh:clamp(6.5rem,15vh,9.5rem)] data-[alto]:[--bh:clamp(10rem,calc(100dvh-39rem),22rem)] max-[374px]:data-[alto]:[--bh:clamp(8.75rem,calc(100dvh-39rem),22rem)] [@media(max-height:700px)]:data-[alto]:[--bh:7rem] md:p-6 md:max-lg:data-[tres]:min-h-[min(31rem,50vh)] lg:overflow-visible lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0 lg:[--stage:clamp(13rem,38vh,26rem)]"
+              className="group/card relative grid touch-pan-y overflow-hidden rounded-sm border border-vinho/10 bg-marfim p-3.5 text-vinho [--bh:clamp(6.5rem,15vh,9.5rem)] data-[alto]:[--bh:clamp(10rem,calc(100dvh-39rem),22rem)] max-[374px]:data-[alto]:[--bh:clamp(8.75rem,calc(100dvh-39rem),22rem)] [@media(max-height:700px)]:data-[alto]:[--bh:7rem] md:p-6 md:max-lg:data-[tres]:min-h-[min(31rem,50vh)] lg:overflow-visible lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0 lg:[--stage:clamp(11rem,calc(100dvh-37rem),26rem)]"
             >
               {/* celular: a ilustração anatômica em quadro fixo (renderizado do próprio modelo 3D), sem o custo do WebGL
                   nem gesto disputando a rolagem; só o quadro do procedimento aberto é baixado */}
@@ -304,7 +166,7 @@ export function Procedures() {
               </div>
               {procedures.map((p, k) => {
                 const on = k === i;
-                const x = k === 0 ? { ...p, ...FIO_INFO[fio] } : p;
+                const q = Math.min(pergunta, p.perguntas.length - 1);
                 return (
                   <div
                     key={p.name}
@@ -322,61 +184,57 @@ export function Procedures() {
                       <span aria-hidden className="fat absolute bottom-3 left-4 text-5xl leading-none text-marfim/90">{num(k)}</span>
                     </div>
                     <div className="min-w-0 flex-1 lg:grid lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center lg:gap-x-6">
-                    <p className="eyebrow text-caramelo max-md:hidden lg:hidden">{p.full}</p>
-                    <h3 className="mt-1.5 max-w-md text-[0.95rem] leading-[1.15] tracking-tight lg:col-start-1 lg:row-start-1 lg:mt-0 lg:max-w-xl lg:text-[1.35rem] lg:max-xl:text-[1.1rem]">{p.lead}</h3>
+                    <h3 className="text-[0.95rem] leading-[1.15] tracking-tight lg:text-[1.2rem] xl:text-[1.35rem]">{p.titulo}</h3>
 
-                    {/* sem a anatomia 3D (que traz os botões), a escolha do tipo de fio fica no próprio texto */}
-                    {k === 0 && !show3d && (
-                      <div role="group" aria-label="Tipos de fio" className="mt-1.5 flex flex-wrap gap-1 lg:col-span-2">
-                        {FIOS.map((f) => (
+                    <div className="mt-2 lg:col-span-2 lg:mt-[1.6vh] lg:grid lg:grid-cols-[minmax(0,18rem)_minmax(0,1fr)] lg:gap-8">
+                      {/* celular e tablet: botões curtos; computador: as perguntas por extenso */}
+                      <div role="group" aria-label="Perguntas sobre o procedimento" className="grid grid-cols-3 gap-1.5 lg:flex lg:flex-col lg:gap-0 lg:border-t lg:border-vinho/15">
+                        {p.perguntas.map((x, j) => (
                           <button
-                            key={f.id}
+                            key={x.pergunta}
                             type="button"
-                            aria-pressed={fio === f.id}
+                            aria-pressed={q === j}
+                            aria-controls={`proc-resposta-${k}-${j}`}
                             tabIndex={on ? 0 : -1}
-                            onClick={() => setFio(f.id)}
-                            className={`eyebrow rounded-full border px-3 py-2 !text-[0.55rem] transition-colors ${fio === f.id ? "border-caramelo bg-caramelo text-marfim" : "border-vinho/20 hover:border-caramelo"}`}
+                            onClick={() => setPergunta(j)}
+                            className={`min-h-10 rounded-sm border px-1.5 text-center text-[0.6rem] md:text-[0.7rem] leading-tight tracking-wide transition-colors focus-visible:outline-caramelo lg:min-h-0 lg:rounded-none lg:border-0 lg:border-b lg:border-vinho/15 lg:px-0 lg:py-[0.8vh] lg:text-left lg:text-[0.74rem] lg:leading-snug lg:tracking-normal ${
+                              q === j
+                                ? "border-caramelo bg-caramelo text-marfim lg:bg-transparent lg:text-caramelo"
+                                : "border-vinho/20 text-vinho/75 hover:border-caramelo hover:text-caramelo"
+                            }`}
                           >
-                            {f.nome}
+                            <span className="lg:hidden">{x.curto}</span>
+                            <span className="hidden lg:inline">{x.pergunta}</span>
                           </button>
                         ))}
                       </div>
-                    )}
-
-                    <div role="group" aria-label="Detalhes do procedimento" className="mt-1.5 grid grid-cols-3 border-b border-vinho/15 md:hidden">
-                      {TOPICS.map((label, j) => (
-                        <button
-                          key={label}
-                          type="button"
-                          aria-pressed={topic === j}
-                          tabIndex={on ? 0 : -1}
-                          onClick={() => setTopic(j)}
-                          className={`eyebrow -mb-px min-h-11 border-b-2 !text-[0.6rem] transition-colors ${topic === j ? "border-caramelo text-caramelo" : "border-transparent text-vinho/60"}`}
-                        >
-                          {label}
-                        </button>
-                      ))}
-                    </div>
-                    <dl className="text-[0.76rem] leading-relaxed max-md:min-h-[5.25rem] md:mt-3 md:border-t md:border-vinho/15 lg:col-span-2 lg:row-start-2 lg:mt-[1.8vh] lg:grid lg:grid-cols-[1.35fr_1fr_1.15fr] lg:gap-x-6 lg:border-t-0 lg:text-[0.74rem]">
-                      {[x.who, x.duration, x.result].map((v, j) => (
-                        <div key={TOPICS[j]} className={`grid-cols-1 gap-0.5 py-2.5 md:grid md:grid-cols-[5.6rem_minmax(0,1fr)] md:gap-3 md:border-b md:border-vinho/15 md:py-[0.75vh] lg:flex lg:flex-col lg:gap-1.5 lg:border-t lg:border-b-0 lg:pt-3 lg:pb-0 ${topic === j ? "grid" : "hidden"}`}>
-                          <dt className="eyebrow !text-[0.55rem] text-caramelo max-md:sr-only">{TOPICS[j]}</dt>
-                          <dd className="text-vinho/90">{v}</dd>
-                        </div>
-                      ))}
-                      <div className="col-span-full mt-3 hidden grid-cols-[6.5rem_minmax(0,1fr)] gap-5 border-t border-vinho/15 pt-3 [@media(min-width:1280px)_and_(min-height:1000px)]:grid">
-                        <dt className="eyebrow !text-[0.55rem] text-caramelo">Proporciona</dt>
-                        <dd className="text-vinho/90">{p.gives.join(" · ")}</dd>
+                      <div className="min-w-0">
+                        {p.perguntas.map((x, j) => (
+                          <div key={x.pergunta} id={`proc-resposta-${k}-${j}`} hidden={q !== j} className="pt-3 lg:pt-0">
+                            <p className="mb-1.5 text-[0.82rem] leading-snug text-caramelo lg:hidden">{x.pergunta}</p>
+                            <div className="space-y-2 text-[0.82rem] leading-relaxed text-vinho/90 lg:text-[0.82rem] lg:leading-[1.6]">
+                              {x.texto?.map((t) => <p key={t}>{t}</p>)}
+                              {x.lista && (
+                                <ul className="space-y-1 xl:columns-2 xl:gap-8">
+                                  {x.lista.map((t) => (
+                                    <li key={t} className="relative break-inside-avoid pl-3.5 before:absolute before:top-[0.62em] before:left-0 before:size-1 before:rounded-full before:bg-caramelo">
+                                      {t}
+                                    </li>
+                                  ))}
+                                </ul>
+                              )}
+                            </div>
+                          </div>
+                        ))}
                       </div>
-                    </dl>
-                    {k === 0 && <p className="mt-1 text-[0.66rem] leading-snug text-vinho/75 lg:col-span-2 lg:mt-3 lg:text-[0.7rem]">{FIO_ESCOLHA}</p>}
+                    </div>
 
                     <a
                       href={waLink(`Olá, Dra. Sandra! Gostaria de saber mais sobre ${p.full.toLowerCase()}.`)}
                       target="_blank"
                       rel="noopener noreferrer"
                       tabIndex={on ? 0 : -1}
-                      className="fat-sm link-draw mt-1 flex min-h-11 items-center justify-between md:mt-4 md:min-h-12 gap-3 border border-caramelo/40 px-4 text-sm text-caramelo transition-colors active:bg-caramelo/10 lg:col-start-2 lg:row-start-1 lg:mt-0 lg:inline-flex lg:min-h-0 lg:justify-start lg:border-0 lg:px-0 lg:text-[0.8rem]"
+                      className="fat-sm link-draw mt-3 flex min-h-11 items-center justify-between md:mt-4 md:min-h-12 gap-3 border border-caramelo/40 px-4 text-sm text-caramelo transition-colors active:bg-caramelo/10 lg:col-start-2 lg:row-start-1 lg:mt-0 lg:inline-flex lg:min-h-0 lg:justify-start lg:border-0 lg:px-0 lg:text-[0.8rem]"
                     >
                       <span>Perguntar sobre {p.name.toLowerCase()}</span>
                       <span aria-hidden>→</span>
@@ -437,10 +295,10 @@ export function Procedures() {
                     <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-12 bg-gradient-to-b from-white/60 to-transparent" />
                     <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-[#ece7e0]/80 to-transparent" />
                   </div>
-                  <div aria-hidden className="eyebrow absolute top-4 left-4 !text-[0.66rem] md:!text-[0.5rem] lg:!text-[0.58rem]">
+                  <div aria-hidden className="eyebrow absolute top-4 left-4 !text-[0.66rem] md:!text-[0.5rem] lg:!text-[0.58rem] [text-shadow:0_0_2px_#fff,0_0_5px_#fff,0_0_9px_#fff]">
                     <p className="text-oliva">Anatomia 3D</p>
                     {/* dica de interação: some depois do primeiro arraste */}
-                    <p className={`mt-1 text-vinho/45 transition-opacity duration-700 ${dragged ? "opacity-0" : "opacity-100"}`}>
+                    <p className={`mt-1 text-vinho/70 transition-opacity duration-700 ${dragged ? "opacity-0" : "opacity-100"}`}>
                       <span className="pointer-coarse:hidden">Arraste para girar</span>
                       <span className="hidden pointer-coarse:inline">Deslize para girar</span>
                     </p>
