@@ -28,6 +28,13 @@ const stages = [
   },
 ];
 
+// cor e posição de cada camada
+const CAMADAS = [
+  "z-[1] bg-white text-vinho max-md:mr-6 md:mt-[7vh]",
+  "z-[2] bg-caramelo text-marfim max-md:-mt-3 max-md:mx-3 md:mt-[3.5vh]",
+  "z-[3] bg-vinho text-marfim max-md:-mt-3 max-md:ml-6",
+];
+
 /** Protocolo Sandra: bioestimulador, fios e plasma combinados em um plano individual. */
 export function Protocol() {
   return (
@@ -45,21 +52,20 @@ export function Protocol() {
           </p>
         </Item>
 
-        <ol className="relative mt-[3vh] grid gap-2 md:mt-[7vh] md:grid-cols-3 md:gap-10">
+        {/* camadas de um mesmo plano: no celular um cartão cobre a borda do anterior, no computador sobem em escada */}
+        <ol className="mt-[3vh] grid md:mt-[3.5vh] md:grid-cols-3 md:items-start md:gap-5">
           {stages.map((s, i) => (
             <ItemLi
               key={s.title}
-              className="group relative flex gap-4 border-t border-vinho/15 py-3 baixo:py-1.5 short:max-md:py-1.5 transition-colors duration-500 hover:border-caramelo md:block md:py-8"
+              className={`relative rounded-[1.75rem] px-5 pt-5 pb-6 shadow-[0_-10px_30px_-18px_rgba(42,17,19,0.55)] baixo:pt-3 baixo:pb-4 md:rounded-t-[7rem] md:rounded-b-[1.75rem] md:px-4 lg:px-7 md:pt-[min(3.5rem,6vh)] md:pb-[min(2.25rem,3vh)] ${CAMADAS[i]}`}
             >
-              <span aria-hidden className="font-display w-10 shrink-0 text-[2rem] leading-none text-caramelo/70 transition-colors duration-500 group-hover:text-caramelo md:block md:w-auto md:text-[3.75rem]">
-                {String(i + 1).padStart(2, "0")}
+              <span aria-hidden className="font-display absolute top-3 right-5 text-[2.6rem] leading-none opacity-40 baixo:text-[2rem] md:static md:block md:text-[min(5rem,8vh)]">
+                {i + 1}
               </span>
-              <div className="md:mt-6">
-                <p className="eyebrow !text-[0.5rem] text-caramelo">{s.tag}</p>
-                <h3 className="mt-0.5 text-[1.15rem] leading-tight tracking-tight uppercase md:text-2xl">{s.title}</h3>
-                <p className="lead mt-1 text-[0.76rem] leading-snug short:max-md:leading-tight short:max-md:text-[0.72rem] text-vinho/85 md:mt-3 md:text-sm md:leading-relaxed">{s.text}</p>
-                <p className="eyebrow mt-2 hidden !text-[0.52rem] text-caramelo md:mt-4 md:block">{s.note}</p>
-              </div>
+              <p className="eyebrow !text-[0.55rem] opacity-80 md:mt-2">{s.tag}</p>
+              <h3 className="mt-0.5 text-[1.3rem] leading-tight tracking-tight uppercase baixo:text-[1.1rem] md:mt-[1.6vh] md:text-[clamp(1.05rem,2.2vw,1.7rem)]">{s.title}</h3>
+              <p className="lead mt-1.5 text-[0.76rem] leading-snug baixo:text-[0.72rem] baixo:leading-tight short:max-md:text-[0.72rem] short:max-md:leading-tight md:mt-[1.2vh] md:text-sm md:leading-relaxed">{s.text}</p>
+              <p className="eyebrow mt-[1.6vh] hidden !text-[0.52rem] opacity-80 md:block">{s.note}</p>
             </ItemLi>
           ))}
         </ol>

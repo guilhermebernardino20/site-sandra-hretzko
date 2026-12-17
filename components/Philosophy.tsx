@@ -7,24 +7,30 @@ import { cases } from "@/lib/cases";
 
 const principles = ["Anatomia antes da técnica", "Menos, e melhor indicado", "Você, apenas descansada"];
 
-/** O medo do artificial: foco em quem quer envelhecer bem (público 40+). */
+/** O medo do artificial: a frase da paciente num balão de fala, e a resposta logo abaixo (público 40+). */
 export function Philosophy() {
   return (
     <Section id="filosofia" theme="wine">
-      <Stagger className="grid items-center gap-[3vh] md:grid-cols-12 md:gap-14">
+      <Stagger className="grid items-center gap-[2.4vh] md:grid-cols-12 md:gap-14">
         <div className="md:col-span-6">
           <Item>
-            <p className="eyebrow kicker mb-[2vh] text-[#DAD4C9]">Envelhecer bem</p>
-            <h2 className="text-[clamp(2.1rem,min(9.6vw,7.4vh),6rem)] md:text-[clamp(2.2rem,min(6.6vw,8vh),6rem)] leading-[0.95] tracking-tighter uppercase">
-              O medo do <span className="text-areia">artificial.</span>
-            </h2>
+            <p className="eyebrow kicker mb-[2vh] text-[#DAD4C9]">O medo do artificial</p>
+            {/* balão de fala: o canto reto embaixo à esquerda é o "rabicho" */}
+            <div className="relative rounded-[2rem] rounded-bl-[0.25rem] bg-marfim px-6 pt-10 pb-5 text-vinho baixo:pt-8 baixo:pb-4 md:px-10 md:pt-[min(4rem,7vh)] md:pb-[min(2.25rem,3.5vh)]">
+              <span aria-hidden className="font-display pointer-events-none absolute top-2 left-5 text-[5rem] leading-none text-caramelo/45 md:top-3 md:left-8 md:text-[8rem]">
+                “
+              </span>
+              <h2 className="text-[clamp(1.6rem,min(8vw,4.4vh),3.4rem)] leading-[1.02] tracking-tighter uppercase md:text-[clamp(1.8rem,min(3.6vw,5vh),3.4rem)]">
+                Eu não quero ficar com cara de <span className="text-caramelo">outra pessoa.</span>
+              </h2>
+            </div>
           </Item>
           <Item>
-            <p className="lead mt-[2.4vh] text-[1rem] leading-[1.45] baixo:text-[0.88rem] baixo:leading-[1.4] short:max-md:text-[0.78rem] md:text-[1.45rem] md:leading-[1.4]">
-              “Eu não quero ficar com cara de outra pessoa.” Depois dos 40, o receio quase nunca é envelhecer. É perder a{" "}
-              <strong className="fat text-[#DAD4C9]">expressão</strong> que levou uma vida para construir.
+            <p className="lead mt-[2.4vh] text-[0.95rem] leading-[1.5] baixo:text-[0.82rem] baixo:leading-[1.4] short:max-md:text-[0.75rem] md:text-[1.25rem]">
+              Depois dos 40, muitas mulheres não têm medo de envelhecer. Têm medo de fazer procedimentos estéticos e deixar de se{" "}
+              <strong className="fat text-[#DAD4C9]">reconhecer</strong> no próprio rosto.
             </p>
-            <p className="mt-[1.5vh] text-[0.9rem] leading-snug text-marfim/90 baixo:text-[0.8rem] short:max-md:text-[0.74rem] md:text-[1.2rem]">
+            <p className="mt-[1.4vh] text-[0.82rem] leading-snug text-marfim/80 baixo:text-[0.74rem] short:max-md:hidden md:text-[1rem]">
               Por isso o objetivo aqui nunca é <strong className="fat text-[#DAD4C9]">transformar</strong>. É devolver firmeza,
               sustentação e um aspecto <strong className="fat text-[#DAD4C9]">descansado</strong>, respeitando a anatomia e a
               identidade de cada paciente.
@@ -41,7 +47,8 @@ export function Philosophy() {
         </div>
         <Item className="md:col-span-6">
           <p className="eyebrow mb-1.5 !text-[0.55rem] text-[#DAD4C9]">Arraste para comparar</p>
-          <BeforeAfter data={cases[0]} className="w-full short:max-md:aspect-[2/1]" />
+          {/* cantos de cima em arco, como a moldura da foto da primeira tela */}
+          <BeforeAfter data={cases[0]} className="w-full !rounded-t-[5rem] max-md:aspect-[8/5] baixo:max-md:aspect-[2/1] short:max-md:aspect-[2/1] md:!rounded-t-[10rem]" />
           <p className="mt-2 hidden text-[0.7rem] leading-snug text-marfim/70 md:block md:text-xs">
             {[cases[0].patient, cases[0].procedure, cases[0].time].filter(Boolean).join(" · ")}
           </p>

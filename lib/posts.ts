@@ -64,6 +64,9 @@ export const posts: Post[] = [
   },
 ];
 
+/** Do mais novo para o mais antigo, pela data de publicação. */
+export const recentPosts = [...posts].sort((a, b) => b.date.localeCompare(a.date));
+
 export const getPost = (slug: string) => posts.find((p) => p.slug === slug);
 
 export const formatDate = (iso: string) =>

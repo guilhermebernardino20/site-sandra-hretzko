@@ -52,14 +52,3 @@ export function Reveal({ children, className = "" }: { children: React.ReactNode
     </m.div>
   );
 }
-
-/** Linha que se desenha da esquerda para a direita ao entrar na tela (use dentro de <Stagger>). */
-export function DrawLine({ className = "", delay = 0 }: { className?: string; delay?: number }) {
-  return (
-    <m.span
-      aria-hidden
-      variants={{ hidden: { scaleX: 0 }, visible: { scaleX: 1, transition: { duration: 1.3, delay, ease: [0.16, 1, 0.3, 1] as const } } }}
-      className={`block h-px origin-left ${className}`}
-    />
-  );
-}

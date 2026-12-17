@@ -1,15 +1,16 @@
 "use client";
 
+import { ClipboardList, Eye, MessageCircle, Sparkles } from "lucide-react";
 import { Section } from "./Section";
 import { Button } from "./Button";
-import { DrawLine, Item, ItemLi, Stagger } from "./Motion";
+import { Item, ItemLi, Stagger } from "./Motion";
 import { whatsappUrl } from "@/lib/site";
 
 const steps = [
-  { title: "Agende", text: "Um toque no WhatsApp e escolhemos o melhor horário." },
-  { title: "Avaliação", text: "Consulta longa, atenção ao olhar e escuta da sua queixa." },
-  { title: "Plano", text: "Só o que faz sentido para você, inclusive esperar." },
-  { title: "Resultado", text: "Você, descansada, e se reconhecendo no espelho." },
+  { icon: MessageCircle, title: "Agende", text: "Um toque no WhatsApp e escolhemos o melhor horário." },
+  { icon: Eye, title: "Avaliação", text: "Consulta longa, atenção ao olhar e escuta da sua queixa." },
+  { icon: ClipboardList, title: "Plano", text: "Só o que faz sentido para você, inclusive esperar." },
+  { icon: Sparkles, title: "Resultado", text: "Você, descansada, e se reconhecendo no espelho." },
 ];
 
 export function Steps() {
@@ -23,14 +24,25 @@ export function Steps() {
             ao <span className="text-caramelo">espelho.</span>
           </h2>
         </Item>
-        <ol className="mt-[4vh] grid gap-0 md:mt-[8vh] md:grid-cols-4 md:gap-10">
+        {/* um caminho do primeiro contato ao resultado: na vertical no celular, na horizontal no computador */}
+        <ol className="relative mt-[4vh] md:mt-[9vh] md:grid md:grid-cols-4 md:gap-10">
           {steps.map((s, i) => (
-            <ItemLi key={s.title} className="group relative flex gap-4 border-t border-vinho/15 py-[1.6vh] short:max-md:py-[1.2vh] transition-colors duration-500 hover:border-caramelo md:block md:pt-8">
-              <DrawLine className="absolute -top-px left-0 w-full bg-caramelo max-md:hidden" delay={i * 0.25} />
-              <span className="font-display block w-11 shrink-0 text-[2rem] leading-none text-caramelo/70 transition-colors duration-500 group-hover:text-caramelo md:w-auto md:text-[3.75rem]">0{i + 1}</span>
-              <div className="md:mt-6">
-                <h3 className="text-lg tracking-tight uppercase md:text-2xl">{s.title}</h3>
-                <p className="lead mt-1 text-[0.82rem] md:mt-3 md:leading-relaxed leading-snug text-vinho/90 md:text-sm">{s.text}</p>
+            <ItemLi key={s.title} className="group relative flex gap-5 pb-[3.2vh] last:pb-0 baixo:pb-[2.2vh] md:block md:pb-0">
+              {/* trecho do caminho até o próximo marco */}
+              {i < steps.length - 1 && (
+                <span aria-hidden className="absolute top-14 bottom-0 left-7 w-px bg-caramelo/35 md:top-10 md:right-[-2.5rem] md:bottom-auto md:left-20 md:h-px md:w-auto" />
+              )}
+              <span
+                aria-hidden
+                className={`flex size-14 shrink-0 items-center justify-center rounded-full border transition-colors duration-500 md:size-20 ${
+                  i === steps.length - 1 ? "border-vinho bg-vinho text-marfim" : "border-caramelo/45 text-caramelo group-hover:border-caramelo group-hover:bg-caramelo group-hover:text-marfim"
+                }`}
+              >
+                <s.icon className="size-5 md:size-7" strokeWidth={1.25} />
+              </span>
+              <div className="min-w-0 pt-1 md:mt-7 md:pt-0">
+                <h3 className="text-[1.25rem] leading-tight tracking-tight uppercase md:text-2xl">{s.title}</h3>
+                <p className="lead mt-1 text-[0.82rem] leading-snug text-vinho/85 md:mt-3 md:text-sm md:leading-relaxed">{s.text}</p>
               </div>
             </ItemLi>
           ))}

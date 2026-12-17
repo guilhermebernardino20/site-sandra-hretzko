@@ -43,7 +43,7 @@ export function Faq() {
     if (window.matchMedia("(max-height: 620px)").matches) setOpen(null);
   }, []);
   return (
-    <Section id="duvidas" theme="white">
+    <Section id="duvidas" theme="white" topo>
       <Stagger className="grid gap-[3vh] md:grid-cols-12 md:gap-14">
         <Item className="md:col-span-5">
           <p className="eyebrow kicker mb-[1.5vh] text-caramelo">Dúvidas frequentes</p>

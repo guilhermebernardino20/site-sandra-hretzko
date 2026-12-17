@@ -38,7 +38,43 @@ export function Results() {
           <p className="hidden max-w-xs leading-snug text-marfim/85 md:block md:text-base">Quem vê, nota você, não o procedimento.</p>
         </Item>
 
-        <Item className="mt-[3vh] grid grid-cols-[minmax(0,1fr)] items-center gap-[2vh] baixo:mt-[2vh] baixo:gap-[1.2vh] md:grid-cols-12 md:gap-12">
+        {/* os casos se escolhem logo abaixo do título, antes da foto, para serem vistos de cara */}
+        <Item className="mt-[2.2vh] baixo:mt-[1.4vh]">
+          <div className="flex items-center gap-2 md:max-w-xl">
+            <button type="button" onClick={() => go(-1)} aria-label="Caso anterior" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-marfim/40 transition-colors hover:bg-marfim hover:text-caramelo">
+              <ChevronLeft size={18} strokeWidth={1.5} />
+            </button>
+            <div role="tablist" aria-label="Casos" ref={strip} className="relative flex min-w-0 flex-1 gap-2 md:max-lg:gap-1 overflow-x-auto scroll-smooth py-1 [&::-webkit-scrollbar]:hidden">
+              {cases.map((x, k) => (
+                <button
+                  key={x.id}
+                  type="button"
+                  role="tab"
+                  id={`case-tab-${k}`}
+                  aria-selected={k === i}
+                  aria-controls="case-panel"
+                  aria-label={`Caso ${k + 1}`}
+                  tabIndex={k === i ? 0 : -1}
+                  onClick={() => setI(k)}
+                  onKeyDown={(e) => tabKeys(e, k, cases.length, setI, "case-tab")}
+                  className={`fat-sm h-10 w-10 md:max-lg:h-8 md:max-lg:w-8 shrink-0 rounded-full border text-[0.8rem] transition-all duration-300 ${
+                    k === i ? "border-[#DAD4C9] bg-[#DAD4C9] text-vinho" : "border-marfim/40 text-marfim hover:border-marfim hover:bg-marfim/10"
+                  }`}
+                >
+                  {String(k + 1).padStart(2, "0")}
+                </button>
+              ))}
+            </div>
+            <button type="button" onClick={() => go(1)} aria-label="Próximo caso" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-marfim/40 transition-colors hover:bg-marfim hover:text-caramelo">
+              <ChevronRight size={18} strokeWidth={1.5} />
+            </button>
+            <span className="eyebrow hidden shrink-0 !text-[0.6rem] text-[#DAD4C9] sm:block md:max-lg:hidden">
+              {String(i + 1).padStart(2, "0")} / {String(cases.length).padStart(2, "0")}
+            </span>
+          </div>
+        </Item>
+
+        <Item className="mt-[1.8vh] grid grid-cols-[minmax(0,1fr)] items-center gap-[2vh] baixo:mt-[1.2vh] baixo:gap-[1.2vh] md:grid-cols-12 md:gap-12">
           <div className="md:col-span-7">
             <BeforeAfter key={c.id} data={c} className="w-full" />
           </div>
@@ -69,38 +105,6 @@ export function Results() {
             </AnimatePresence>
             </div>
 
-            <div className="mt-[2.5vh] flex items-center gap-2 baixo:mt-[1.2vh]">
-              <button type="button" onClick={() => go(-1)} aria-label="Caso anterior" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-marfim/40 transition-colors hover:bg-marfim hover:text-caramelo">
-                <ChevronLeft size={18} strokeWidth={1.5} />
-              </button>
-              <div role="tablist" aria-label="Casos" ref={strip} className="relative flex min-w-0 flex-1 gap-2 md:max-lg:gap-1 overflow-x-auto scroll-smooth py-1 [&::-webkit-scrollbar]:hidden">
-                {cases.map((x, k) => (
-                  <button
-                    key={x.id}
-                    type="button"
-                    role="tab"
-                    id={`case-tab-${k}`}
-                    aria-selected={k === i}
-                    aria-controls="case-panel"
-                    aria-label={`Caso ${k + 1}`}
-                    tabIndex={k === i ? 0 : -1}
-                    onClick={() => setI(k)}
-                    onKeyDown={(e) => tabKeys(e, k, cases.length, setI, "case-tab")}
-                    className={`fat-sm h-10 w-10 md:max-lg:h-8 md:max-lg:w-8 shrink-0 rounded-full border text-[0.8rem] transition-all duration-300 ${
-                      k === i ? "border-[#DAD4C9] bg-[#DAD4C9] text-vinho" : "border-marfim/40 text-marfim hover:border-marfim hover:bg-marfim/10"
-                    }`}
-                  >
-                    {String(k + 1).padStart(2, "0")}
-                  </button>
-                ))}
-              </div>
-              <button type="button" onClick={() => go(1)} aria-label="Próximo caso" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-marfim/40 transition-colors hover:bg-marfim hover:text-caramelo">
-                <ChevronRight size={18} strokeWidth={1.5} />
-              </button>
-              <span className="eyebrow hidden shrink-0 !text-[0.6rem] text-[#DAD4C9] sm:block md:max-lg:hidden">
-                {String(i + 1).padStart(2, "0")} / {String(cases.length).padStart(2, "0")}
-              </span>
-            </div>
             <div className="mt-[2vh] hidden md:block">
               <Button href={whatsappUrl} variant="light">
                 Quero um resultado natural

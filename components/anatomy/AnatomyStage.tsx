@@ -409,12 +409,12 @@ function drawTube(m: THREE.Mesh, prog: number) {
 }
 
 /** Fios: trajetos genéricos e ilustrativos, um conjunto para cada tipo, assentados sobre a pele. */
-function buildThreads(pele: THREE.BufferGeometry, fios: { lado: number; pts: number[][] }[]) {
+function buildThreads(pele: THREE.BufferGeometry) {
   const mk = () => new THREE.MeshStandardMaterial({ color: "#8a5416", roughness: 0.38, metalness: 0.2, emissive: "#6a4316", emissiveIntensity: 0.25, transparent: true, opacity: 0 });
   return FIOS.map(({ id }) => {
     // um material por lado: cada lado só aparece quando está voltado para a câmera
     const mats = { [-1]: mk(), [1]: mk() } as Record<number, THREE.MeshStandardMaterial>;
-    const lista = trajetos(pele, fios, id);
+    const lista = trajetos(pele, id);
     const meshes = lista.map(({ lado, pts, raio }) => {
       const m = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), pts.length * 3, raio, 6, false), mats[lado]);
       m.renderOrder = 4.75;
@@ -422,7 +422,8 @@ function buildThreads(pele: THREE.BufferGeometry, fios: { lado: number; pts: num
     });
     // o rótulo fica no meio de um trajeto do lado visto
     const visto = lista.filter((t) => t.lado < 0);
-    const meio = visto[id === "lisos" ? 3 : 1] ?? visto[0];
+    // multifilamentar: o último trajeto do lado visto é o do bigode chinês, longe das outras linhas
+    const meio = id === "multi" ? visto[visto.length - 1] : (visto[id === "lisos" ? 3 : 1] ?? visto[0]);
     const anchor = meio ? meio.pts[Math.floor(meio.pts.length * 0.6)] : null;
     return { id, meshes, mats, op: 0, anchor };
   });
@@ -616,9 +617,9 @@ function Head({ index, fio, reduced, vis, shared, onReady, onError, onIdle }: { 
             }
             const lip = ud.contorno as { sup: number[][]; inf: number[][] } | undefined;
             if (lip) for (const pts of [lip.sup, lip.inf]) lines.current.push({ m: surfaceLine(pts, lineMat.labios, 0.045), fx: "labios" });
-            const fios = ud.fios as { lado: number; pts: number[][] }[] | undefined;
-            if (fios) {
-              threads.current = buildThreads(mesh.geometry, fios);
+            // a malha da pele é a que traz os trajetos gravados
+            if (ud.fios) {
+              threads.current = buildThreads(mesh.geometry);
               for (const th of threads.current) {
                 for (const { m } of th.meshes) {
                   m.visible = false;
@@ -1393,7 +1394,7 @@ const SURF = new THREE.Color("#e6c1ab");
 const FRESH = new THREE.Color("#f4dccd");
 
 /** Câmera: órbita em torno do enquadramento de cada cena, com molas; entre rosto e corte da pele passa pela bochecha. */
-function Rig({ index, reduced, drag, vis }: { index: number; reduced: boolean; drag: Drag; vis: Vis }) {
+function Rig({ index, fio, reduced, drag, vis }: { index: number; fio: Fio; reduced: boolean; drag: Drag; vis: Vis }) {
   const { camera } = useThree();
   const R = useRef({ x: sp(0), y: sp(0), z: sp(0), dist: sp(80), yaw: sp(-0.3), pitch: sp(0.05), dy: sp(0), dp: sp(0), init: false });
   const tr = useRef({ kind: SCENES[index].kind, t0: -100 });
@@ -1402,7 +1403,7 @@ function Rig({ index, reduced, drag, vis }: { index: number; reduced: boolean; d
   useEffect(() => {
     drag.current.yaw = 0;
     drag.current.pitch = 0;
-  }, [index, drag]);
+  }, [index, fio, drag]);
 
   useFrame((state, delta) => {
     const dt = Math.min(delta, 0.05);
@@ -1424,12 +1425,14 @@ function Rig({ index, reduced, drag, vis }: { index: number; reduced: boolean; d
     vis.current.block = damp(vis.current.block, blockT, kv, dt);
 
     // enquadramento: na primeira parte da ida para o corte, a câmera passa perto da bochecha
-    const f: Frame = !reduced && toBlock && p < 0.42 ? CHEEK_FRAME : sc.frame;
+    // o enquadramento da cena, ou o do tipo de fio escolhido
+    const proprio = (sc.kind === "face" && sc.fx === "fios" && FIOS.find((x) => x.id === fio)?.frame) || sc.frame;
+    const f: Frame = !reduced && toBlock && p < 0.42 ? CHEEK_FRAME : proprio;
     const cam = camera as THREE.PerspectiveCamera;
     const v = THREE.MathUtils.degToRad(cam.fov) / 2;
     const hf = Math.atan(Math.tan(v) * cam.aspect);
     // faixa baixa (celular): nos fios os botões ficam embaixo, então o rosto sobe e afasta um pouco
-    const sobBotoes = state.size.height < 320 && sc.kind === "face" && sc.fx === "fios" && f === sc.frame;
+    const sobBotoes = state.size.height < 320 && sc.kind === "face" && sc.fx === "fios" && f === proprio;
     // e o corte da pele desce e afasta: o rótulo do topo não disputa espaço com "Deslize para girar"
     const corteBaixo = state.size.height < 320 && sc.kind === "bloco" && f === sc.frame;
     const folga = sobBotoes ? 1.18 : corteBaixo ? 1.14 : 1;
@@ -1676,7 +1679,7 @@ export default function AnatomyStage({ index, fio, reduced, active, onReady, onE
         <directionalLight position={[-1, -7, 4]} intensity={0.18} color="#ffd9c4" />
         <directionalLight position={[5, 4, -8]} intensity={1.35} color="#ffffff" />
         <directionalLight position={[-8, 3, -6]} intensity={0.75} color="#fff0e4" />
-        <Rig index={index} reduced={reduced} drag={drag} vis={vis} />
+        <Rig index={index} fio={fio} reduced={reduced} drag={drag} vis={vis} />
         <Head index={index} fio={fio} reduced={reduced} vis={vis} shared={shared} onReady={onReady} onError={onError} onIdle={() => setIdle(true)} />
         {block && <SkinBlock index={index} reduced={reduced} vis={vis} shared={shared} />}
         <Labels index={index} reduced={reduced} drag={drag} vis={vis} shared={shared} els={els} />

@@ -15,10 +15,11 @@ export type Look = Record<Layer, LayerLook>;
 /** Tipos de fio mostrados na primeira cena. */
 export type Fio = "lisos" | "tracao" | "multi";
 
-export const FIOS: { id: Fio; nome: string; legenda: string }[] = [
+/** `frame`: enquadramento próprio, quando os trajetos do tipo pedem outro ângulo que o da cena. */
+export const FIOS: { id: Fio; nome: string; legenda: string; frame?: Frame }[] = [
   { id: "lisos", nome: "Lisos", legenda: "Fios lisos · produzem colágeno · ilustrativo" },
   { id: "tracao", nome: "Tração", legenda: "Fios de tração · sustentação · ilustrativo" },
-  { id: "multi", nome: "Multifilamentar", legenda: "Fio multifilamentar · ilustrativo" },
+  { id: "multi", nome: "Multifilamentar", legenda: "Fio multifilamentar · ilustrativo", frame: { c: [0, -1.1, 4], w: 6.6, h: 8.4, yaw: 0, pitch: 0.03 } },
 ];
 
 export type Fx = "fios" | "botox" | "labios" | "olheira" | "mandibula" | "full" | "bio" | "micro" | "peel" | "prp" | "prf";

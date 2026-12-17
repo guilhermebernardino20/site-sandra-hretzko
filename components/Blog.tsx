@@ -4,12 +4,12 @@ import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { Section } from "./Section";
 import { Item, Stagger } from "./Motion";
-import { posts } from "@/lib/posts";
+import { recentPosts } from "@/lib/posts";
 import { EditorialPhoto } from "./EditorialPhoto";
 
 export function Blog() {
   return (
-    <Section id="blog" theme="sand">
+    <Section id="blog" theme="sand" topo>
       <Stagger>
         <Item className="flex items-end justify-between gap-4">
           <div>
@@ -27,13 +27,13 @@ export function Blog() {
         </Item>
 
         <div className="mt-[3vh] grid gap-3 md:grid-cols-3 md:gap-6">
-          {posts.map((p, i) => (
-            <Item key={p.slug} className={`h-full ${i > 1 ? "hidden md:block" : ""}`}>
+          {recentPosts.slice(0, 3).map((p) => (
+            <Item key={p.slug} className="h-full">
               <Link
                 href={`/blog/${p.slug}`}
                 className="group flex h-full items-center gap-4 border-t border-vinho/15 bg-transparent py-3 transition-colors duration-500 hover:border-caramelo md:min-h-[24rem] md:flex-col md:items-stretch md:pt-5"
               >
-                <EditorialPhoto src={p.image} sizes="(min-width: 768px) 30vw, 30vw" className="h-[13vh] w-[28%] shrink-0 rounded-sm md:h-[24vh] md:w-full" />
+                <EditorialPhoto src={p.image} sizes="(min-width: 768px) 30vw, 30vw" className="h-[13vh] baixo:h-[11vh] w-[28%] shrink-0 rounded-sm md:h-[24vh] md:w-full" />
                 <div className="flex min-w-0 flex-1 flex-col">
                   <p className="eyebrow whitespace-nowrap !text-[0.6rem] text-caramelo md:!text-[0.7rem]">{p.category} · {p.readTime}</p>
                   <h3 className="mt-1 line-clamp-3 min-h-[3.3em] text-[0.92rem] leading-tight tracking-tight md:mt-2 md:min-h-[3.75em] md:text-xl">{p.title}</h3>

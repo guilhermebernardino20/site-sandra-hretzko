@@ -28,16 +28,17 @@ function Linha({ children }: { children: ReactNode }) {
  */
 export function Hero() {
   return (
-    <Section id="inicio" theme="white" compact>
+    /* celular: a foto vira o fundo da tela inteira e o texto, claro, fica embaixo dela */
+    <Section id="inicio" theme="white" compact className="isolate max-md:bg-[#2a1113] max-md:text-marfim max-md:[&>div]:static max-md:[&>div]:mb-0 max-md:[&>div]:pb-[max(4vh,1.75rem)]">
       <div className="grid items-center gap-[2.5vh] md:grid-cols-12 md:gap-16">
         <div className="@container md:col-span-7">
           <div className="entra" style={ordem(0)}>
-            <p className="eyebrow kicker mb-[2.4vh] text-caramelo">Especialista em Harmonização Orofacial</p>
+            <p className="eyebrow kicker mb-[2.4vh] text-caramelo max-md:text-areia">Especialista em Harmonização Orofacial</p>
           </div>
           <h1 className="text-[clamp(2rem,min(12.2cqw,12.5vh),8.2rem)] leading-[0.95] whitespace-nowrap">
             <Linha>Realçar</Linha>
             <Linha>
-              o que já é <span className="text-caramelo">seu</span>
+              o que já é <span className="text-caramelo max-md:text-areia">seu</span>
             </Linha>
           </h1>
           <div className="entra" style={ordem(2)}>
@@ -46,7 +47,7 @@ export function Hero() {
             </p>
           </div>
           <div className="entra mt-[3.4vh] flex flex-wrap items-center gap-3" style={ordem(3)}>
-            <Button href={whatsappUrl} variant="brown">
+            <Button href={whatsappUrl} variant="brown" className="max-md:border-marfim max-md:bg-marfim max-md:text-vinho">
               Agendar avaliação
             </Button>
             <div className="hidden sm:block">
@@ -67,14 +68,16 @@ export function Hero() {
           </div>
         </div>
 
-        <div className="entra md:col-span-5" style={ordem(5)}>
-          <div className="relative mx-auto w-full md:max-w-[24rem]">
+        <div className="entra max-md:absolute max-md:inset-0 max-md:-z-10 md:col-span-5" style={ordem(5)}>
+          <div className="relative mx-auto w-full max-md:h-full md:max-w-[24rem]">
             {/* contorno em arco, levemente deslocado, como moldura */}
             <div aria-hidden className="absolute inset-0 hidden translate-x-4 translate-y-4 rounded-t-[999px] border border-caramelo/50 md:block" />
-            <div className="relative h-[34vh] w-full overflow-hidden baixo:h-[32vh] short:max-md:h-[22vh] rounded-sm md:h-[67vh] md:rounded-t-[999px] md:rounded-b-none">
+            <div className="relative h-full w-full overflow-hidden md:h-[67vh] md:rounded-t-[999px]">
               <div className="entra-foto absolute inset-0" style={ordem(5)}>
-                <Image src={photos.hero} alt={`${site.name}, ${site.profession.toLowerCase()}`} fill loading="eager" fetchPriority="high" sizes="(min-width: 768px) 26vw, 90vw" className="parallax object-cover object-[50%_22%] md:object-[56%_40%]" />
+                <Image src={photos.hero} alt={`${site.name}, ${site.profession.toLowerCase()}`} fill loading="eager" fetchPriority="high" sizes="(min-width: 768px) 26vw, 135vw" className="parallax object-cover object-[46%_0%] max-md:opacity-80 md:object-[56%_40%]" />
               </div>
+              {/* celular: escurece a parte de baixo para o texto ler bem */}
+              <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-[#2a1113] from-12% via-[#2a1113]/75 via-40% to-transparent to-68% md:hidden" />
             </div>
             <p className="eyebrow mt-[2.2vh] hidden !text-[0.56rem] md:block" style={{ textAlign: "right" }}>
               {site.name} · {site.profession}

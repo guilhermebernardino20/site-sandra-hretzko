@@ -8,8 +8,8 @@ import { sectionIds } from "./Header";
 
 // celular: nestas telas já existe um botão de WhatsApp, e o flutuante cobriria o conteúdo
 const hasOwnButton = new Set(["inicio", "procedimentos", "contato"]);
-// fundos vinho: o botão fica claro para não sumir
-const dark = new Set(["filosofia", "resultados"]);
+// fundos escuros: o botão fica claro para não sumir (a experiência só é escura no celular; no computador vale o md:)
+const dark = new Set(["filosofia", "resultados", "experiencia"]);
 
 export function FloatingCTA() {
   const active = useActiveSection(sectionIds);

@@ -59,6 +59,8 @@ export function Header() {
   const bar = useRef<HTMLSpanElement>(null);
   const [open, setOpen] = useState(false);
   const dark = darkSections.has(active) && !open;
+  // celular: a home e a experiência têm foto escura em tela cheia (feito só com classes, para já nascer claro)
+  const sobreFoto = ((active === "inicio" && !scrolled) || active === "experiencia") && !open;
 
   // O scroll acontece no <main> (scroll-snap), não na janela
   useEffect(() => {
@@ -102,7 +104,7 @@ export function Header() {
               : dark
                 ? "border-transparent bg-transparent text-marfim"
                 : "border-transparent bg-transparent text-vinho"
-          }`}
+          } ${sobreFoto ? "max-md:border-transparent max-md:bg-transparent max-md:text-marfim" : ""}`}
         >
           <div className={`mx-auto grid max-w-[90rem] grid-cols-[1fr_auto_1fr] items-center px-5 transition-all duration-700 md:px-10 ${scrolled ? "py-2 md:py-3" : "py-4 md:py-6"}`}>
             {/* Esquerda: links (desktop) */}
@@ -116,9 +118,9 @@ export function Header() {
             {/* Centro: logotipo oficial */}
             <a href="#inicio" onClick={() => setOpen(false)} className="relative block px-3 sm:px-6" aria-label="Dra. Sandra Hretzko, início">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img id="nav-logo" src="/brand/logo-linha-vinho.svg" alt="" className={`nav-logo w-auto transition-all duration-700 ${scrolled ? "h-[0.95rem] sm:h-6 xl:h-[1.75rem]" : "h-[1.05rem] sm:h-7 xl:h-9"} ${dark ? "opacity-0" : "opacity-100"}`} />
+              <img id="nav-logo" src="/brand/logo-linha-vinho.svg" alt="" className={`nav-logo w-auto transition-all duration-700 ${scrolled ? "h-[0.95rem] sm:h-6 xl:h-[1.75rem]" : "h-[1.05rem] sm:h-7 xl:h-9"} ${dark ? "opacity-0" : "opacity-100"} ${sobreFoto ? "max-md:opacity-0" : ""}`} />
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/brand/logo-linha-claro.svg" alt="" className={`nav-logo absolute inset-x-3 top-1/2 -translate-y-1/2 w-auto transition-all duration-700 sm:inset-x-6 ${scrolled ? "h-[0.95rem] sm:h-6 xl:h-[1.75rem]" : "h-[1.05rem] sm:h-7 xl:h-9"} ${dark ? "opacity-100" : "opacity-0"}`} />
+              <img src="/brand/logo-linha-claro.svg" alt="" className={`nav-logo absolute inset-x-3 top-1/2 -translate-y-1/2 w-auto transition-all duration-700 sm:inset-x-6 ${scrolled ? "h-[0.95rem] sm:h-6 xl:h-[1.75rem]" : "h-[1.05rem] sm:h-7 xl:h-9"} ${dark ? "opacity-100" : "opacity-0"} ${sobreFoto ? "max-md:opacity-100" : ""}`} />
             </a>
 
             {/* Direita: links, agendar e menu */}
@@ -146,7 +148,7 @@ export function Header() {
                 aria-label={open ? "Fechar menu" : "Abrir menu"}
                 aria-expanded={open}
                 aria-controls="menu-mobile"
-                className={`relative flex h-10 w-10 shrink-0 md:h-11 md:w-11 items-center justify-center rounded-full border transition-colors xl:hidden ${dark ? "border-marfim/30 hover:bg-marfim/15" : "border-vinho/15 hover:bg-vinho/5"}`}
+                className={`relative flex h-10 w-10 shrink-0 md:h-11 md:w-11 items-center justify-center rounded-full border transition-colors xl:hidden ${dark ? "border-marfim/30 hover:bg-marfim/15" : "border-vinho/15 hover:bg-vinho/5"} ${sobreFoto ? "max-md:border-marfim/40" : ""}`}
               >
                 <span aria-hidden className={`absolute block h-px w-4 bg-current transition-[translate,rotate] duration-400 ease-out motion-reduce:transition-none ${open ? "rotate-45" : "-translate-y-[3px]"}`} />
                 <span aria-hidden className={`absolute block h-px w-4 bg-current transition-[translate,rotate] duration-400 ease-out motion-reduce:transition-none ${open ? "-rotate-45" : "translate-y-[3px]"}`} />

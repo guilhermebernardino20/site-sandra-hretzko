@@ -118,8 +118,62 @@ export const macaDoRosto = (g: THREE.BufferGeometry) => colado(g, [4.3, -2.2, 5.
 
 export type Trajeto = { lado: number; pts: THREE.Vector3[]; raio: number };
 
+/**
+ * Trajetos marcados pela Dra. para tração e multifilamentar (lado x positivo; o outro é o espelho): posição vista de
+ * frente e, nas laterais, também a profundidade. A linha é sempre assentada sobre a pele.
+ */
+type Marca = [number, number, number?];
+const TRACAO: Marca[][] = [
+  // leque que parte da têmpora, acima da orelha
+  [[6.0, 1.6, 1.8], [2.2, -3.4]],
+  [[6.0, 1.45, 1.8], [2.8, -5.2]],
+  [[6.0, 1.3, 1.8], [3.2, -6.7]],
+  [[6.0, 1.15, 1.8], [3.9, -7.7]],
+  // duas linhas paralelas acompanhando a mandíbula, de baixo da orelha até perto do queixo
+  [[6.2, -4.4, 0], [5.0, -6.2, 1.6], [2.2, -8.1]],
+  [[5.9, -5.3, 0], [4.6, -7.1, 1.6], [1.9, -8.8]],
+];
+const MULTI: Marca[][] = [
+  [[0.55, 4.1], [0.8, 2.1]], // entre as sobrancelhas
+  [[1.6, -1.45], [3.9, -2.2]], // abaixo dos olhos, sobre a maçã
+  [[1.95, -4.0], [3.3, -6.4]], // bigode chinês
+];
+
+const EIXO_Z = -1; // eixo vertical da cabeça, de onde se mede o ângulo em volta do rosto
+
+/** Ponto mais à frente da pele nesta posição vista de frente. */
+function frente(g: THREE.BufferGeometry, x: number, y: number) {
+  const P = g.getAttribute("position");
+  let z = 0;
+  for (let i = 0; i < P.count; i++) if ((P.getX(i) - x) ** 2 + (P.getY(i) - y) ** 2 < 0.16) z = Math.max(z, P.getZ(i));
+  return z;
+}
+
+/**
+ * Linha suave pelos pontos marcados. É interpolada em (ângulo em volta da cabeça, altura), para contornar o rosto em vez
+ * de atravessá-lo, e então assentada sobre a pele.
+ */
+function linha(g: THREE.BufferGeometry, marcas: Marca[], lado: number, n: number, folga: number) {
+  const P = g.getAttribute("position");
+  const curva = new THREE.CatmullRomCurve3(marcas.map(([x, y, z]) => new THREE.Vector3(Math.atan2(x, (z ?? frente(g, x, y)) - EIXO_Z) * 6, y, 0)));
+  const amostras = curva.getSpacedPoints(n).map((p) => {
+    const ang = p.x / 6;
+    let raio = 0;
+    for (let i = 0; i < P.count; i++) {
+      if (Math.abs(P.getY(i) - p.y) > 0.3) continue;
+      const x = Math.abs(P.getX(i)), z = P.getZ(i) - EIXO_Z;
+      if (Math.abs(Math.atan2(x, z) - ang) < 0.06 && x < 6.6) raio = Math.max(raio, Math.hypot(x, z));
+    }
+    return { ang, y: p.y, raio };
+  });
+  // tira os degraus da malha antes de assentar
+  for (let passo = 0; passo < 4; passo++)
+    for (let i = 1; i < n; i++) amostras[i].raio = (amostras[i - 1].raio + 2 * amostras[i].raio + amostras[i + 1].raio) / 4;
+  return amostras.map(({ ang, y, raio }) => assentar(g, [lado * raio * Math.sin(ang), y, EIXO_Z + raio * Math.cos(ang)], folga));
+}
+
 /** Trajetos de cada tipo de fio, assentados sobre a pele para serem vistos com o rosto inteiro. */
-export function trajetos(g: THREE.BufferGeometry, fios: { lado: number; pts: number[][] }[], tipo: Fio): Trajeto[] {
+export function trajetos(g: THREE.BufferGeometry, tipo: Fio): Trajeto[] {
   if (tipo === "lisos") {
     // fios curtos e retos, cruzados em malha na bochecha
     const out: Trajeto[] = [];
@@ -140,23 +194,24 @@ export function trajetos(g: THREE.BufferGeometry, fios: { lado: number; pts: num
       }
     return out;
   }
-  const base = fios.filter((f) => f.pts.length >= 4).map((f) => ({ lado: f.lado, curva: new THREE.CatmullRomCurve3(f.pts.map(v)) }));
-  if (tipo === "tracao") return base.map(({ lado, curva }) => ({ lado, pts: curva.getSpacedPoints(24).map((p) => assentar(g, p.toArray(), 0.06)), raio: 0.078 }));
+  if (tipo === "tracao") return [-1, 1].flatMap((lado) => TRACAO.map((pts) => ({ lado, pts: linha(g, pts, lado, 28, 0.08), raio: 0.065 })));
   // multifilamentar: vários filamentos finos torcidos em torno do mesmo trajeto
-  return base.flatMap(({ lado, curva }) => {
-    const eixo = curva.getSpacedPoints(56).map((p) => assentar(g, p.toArray(), 0.21));
-    return [0, 1, 2].map((n) => ({
-      lado,
-      raio: 0.033,
-      pts: eixo.map((p, i) => {
-        const a = i * 0.55 + (n * Math.PI * 2) / 3;
-        const dir = eixo[Math.min(i + 1, eixo.length - 1)].clone().sub(eixo[Math.max(i - 1, 0)]).normalize();
-        const lado1 = new THREE.Vector3().crossVectors(dir, p.clone().setY(0).normalize()).normalize();
-        const lado2 = new THREE.Vector3().crossVectors(dir, lado1);
-        return p.clone().addScaledVector(lado1, 0.15 * Math.cos(a)).addScaledVector(lado2, 0.15 * Math.sin(a));
-      }),
-    }));
-  });
+  return [-1, 1].flatMap((lado) =>
+    MULTI.flatMap((pts) => {
+      const eixo = linha(g, pts, lado, 30, 0.2);
+      return [0, 1, 2].map((n) => ({
+        lado,
+        raio: 0.033,
+        pts: eixo.map((p, i) => {
+          const a = i * 0.7 + (n * Math.PI * 2) / 3;
+          const dir = eixo[Math.min(i + 1, eixo.length - 1)].clone().sub(eixo[Math.max(i - 1, 0)]).normalize();
+          const lado1 = new THREE.Vector3().crossVectors(dir, p.clone().setY(0).normalize()).normalize();
+          const lado2 = new THREE.Vector3().crossVectors(dir, lado1);
+          return p.clone().addScaledVector(lado1, 0.13 * Math.cos(a)).addScaledVector(lado2, 0.13 * Math.sin(a));
+        }),
+      }));
+    }),
+  );
 }
 
 // ——— Platisma ———

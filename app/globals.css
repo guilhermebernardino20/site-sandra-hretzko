@@ -75,19 +75,9 @@ body *:not(h1):not(h2):not(h3):not(.font-display):not(h1 *):not(h2 *):not(h3 *):
   font-weight: 600;
 }
 
-/* Chamada de cada seção: um traço fino antes do rótulo, com mais ar entre as letras */
+/* Chamada de cada seção: rótulo com mais ar entre as letras */
 body main p.kicker.kicker.kicker {
-  display: flex;
-  align-items: center;
-  gap: 0.9rem;
   letter-spacing: 0.24em !important;
-}
-.kicker::before {
-  content: "";
-  width: 2.25rem;
-  height: 1px;
-  background: currentColor;
-  opacity: 0.55;
 }
 
 /* Textos corridos */
