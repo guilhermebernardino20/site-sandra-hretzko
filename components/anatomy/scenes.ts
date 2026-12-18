@@ -17,7 +17,7 @@ export type Fio = "lisos" | "tracao" | "multi";
 
 /** `frame`: enquadramento próprio, quando os trajetos do tipo pedem outro ângulo que o da cena. */
 export const FIOS: { id: Fio; nome: string; legenda: string; frame?: Frame }[] = [
-  { id: "lisos", nome: "Lisos", legenda: "Fios lisos · produzem colágeno · ilustrativo" },
+  { id: "lisos", nome: "Lisos", legenda: "Fios lisos · bioestimulando o colágeno · ilustrativo" },
   { id: "tracao", nome: "Tração", legenda: "Fios de tração · sustentação · ilustrativo" },
   { id: "multi", nome: "Multifilamentar", legenda: "Fio multifilamentar · ilustrativo", frame: { c: [0, -1.1, 4], w: 6.6, h: 8.4, yaw: 0, pitch: 0.03 } },
 ];
@@ -79,14 +79,7 @@ export const SCENES: Scene[] = [
     look: { pele: { op: 0.6 }, musculo: { op: 0.95, foco: EXPRESSAO, resto: 0 } },
     olhos: 1,
     brilho: EXPRESSAO,
-    rotulos: [
-      { t: "Testa", a: "bt_testa", dir: "e" },
-      { t: "Bravo", a: "bt_bravo", dir: "d" },
-      { t: "Pés de galinha", a: "bt_pes", dir: "e" },
-      { t: "Nariz", a: "bt_nariz", dir: "d" },
-      { t: "Depressor do ângulo da boca", a: "bt_dao", dir: "b" },
-      { t: "Platisma (pescoço)", a: "bt_pescoco", dir: "d" },
-    ],
+    // sem rótulos: a Dra. pediu só os pontos, sem nomes
   },
   {
     kind: "face",
@@ -103,13 +96,10 @@ export const SCENES: Scene[] = [
   {
     kind: "face",
     fx: "olheira",
-    legenda: "Pálpebra inferior e região infraorbital",
+    legenda: "Região da olheira",
     frame: { c: [-3.0, -0.85, 6.0], w: 2.35, h: 3.3, yaw: -0.34, pitch: 0.06 },
     look: SO_PELE,
-    rotulos: [
-      { t: "Pálpebra inferior", a: "palpebra", dir: "e" },
-      { t: "Sulco lacrimal", a: "sulcoLacrimal", dir: "b" },
-    ],
+    // sem rótulos: a Dra. pediu para tirar "pálpebra inferior" e "sulco lacrimal"
   },
   {
     kind: "face",

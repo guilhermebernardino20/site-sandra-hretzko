@@ -24,7 +24,7 @@ const faqs = [
   },
   {
     q: "Quanto tempo dura o resultado?",
-    a: "Varia com o organismo, a região e o produto. Em média: botox de 3 a 6 meses, preenchimentos de 8 a 24 meses e fios faciais de 12 a 24 meses. Na avaliação você recebe uma estimativa para o seu caso.",
+    a: "Varia com o organismo, a região e o produto. Em média: botox de 3 a 6 meses, preenchimentos de 9 a 24 meses e fios faciais de 12 a 24 meses. Na avaliação você recebe uma estimativa para o seu caso.",
   },
   {
     q: "Quando o resultado aparece?",

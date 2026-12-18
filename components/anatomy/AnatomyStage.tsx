@@ -1492,7 +1492,6 @@ type Els = MutableRefObject<Map<string, LabelEl>>;
 
 type Margem = { x: number; top: number; bottom: number };
 const MARGEM: Margem = { x: 8, top: 40, bottom: 46 }; // longe da marca "Anatomia 3D", do botão de informação e da legenda
-const MARGEM_BAIXA: Margem = { x: 8, top: 8, bottom: 26 };
 
 function place(e: LabelEl, x: number, y: number, W: number, H: number, SAFE: Margem) {
   const tw = e.tw || (e.tw = e.text.offsetWidth);
@@ -1531,13 +1530,8 @@ function Labels({ index, reduced, drag, vis, shared, els }: { index: number; red
     const shown = sc.kind === "bloco" ? vis.current.block : vis.current.face;
     const d = drag.current;
     const still = performance.now() - d.t > 700 && Math.abs(d.yaw) < 0.3 && Math.abs(d.pitch) < 0.16;
-    // botox numa faixa baixa: os seis rótulos não cabem juntos, então aparecem um de cada vez (as marcas ficam todas)
-    const revezam = sc.fx === "botox" && H < 330;
-    const vez = revezam ? Math.floor(Math.max(0, ts - t0) / 1.8) % els.current.size : 0;
-    const SAFE = revezam ? MARGEM_BAIXA : MARGEM;
-    let n = 0;
+    const SAFE = MARGEM;
     for (const e of els.current.values()) {
-      const fora = revezam && n++ !== vez;
       let target = 0;
       const a = shared.current.anchors.get(e.l.a);
       if (a) {
@@ -1547,7 +1541,7 @@ function Labels({ index, reduced, drag, vis, shared, els }: { index: number; red
         const inside = v.z < 1 && x > SAFE.x && x < W - SAFE.x && y > SAFE.top - 10 && y < H - SAFE.bottom + 10;
         // na faixa baixa o topo do bloco é pequeno: o rótulo do efeito cede o lugar a "Epiderme", que fica no mesmo ponto
         const coberto = H < 320 && (e.l.a === "microcanal" || e.l.a === "renovada");
-        target = inside && still && !coberto && !fora ? settle * shown : 0;
+        target = inside && still && !coberto ? settle * shown : 0;
         if (target > 0 || e.op > 0.004) place(e, x, y, W, H, SAFE);
       }
       e.op = damp(e.op, target, reduced ? 1e3 : 7, dt);

@@ -9,7 +9,7 @@ import { Section } from "./Section";
 import { Item, Stagger } from "./Motion";
 import { waLink } from "@/lib/site";
 import { useAnatomy } from "./anatomy/useAnatomy";
-import { PROCEDIMENTOS as procedures } from "@/lib/procedimentos";
+import { PROCEDIMENTOS as procedures, RESPOSTAS_FIO } from "@/lib/procedimentos";
 import { FIOS, SCENES, type Fio } from "./anatomy/scenes";
 
 // Anatomia 3D: só baixa o código (three.js) e os modelos quando o cartão se aproxima, e só no navegador
@@ -76,6 +76,13 @@ export function Procedures() {
     if (Math.abs(dx) > 56 && Math.abs(dx) > Math.abs(e.clientY - s0.y) * 1.6) setI((v) => Math.min(procedures.length - 1, Math.max(0, v + (dx < 0 ? 1 : -1))));
   };
 
+  // fios: ao escolher o tipo, abre a pergunta que muda com ele
+  const escolherFio = (id: Fio) => {
+    setFio(id);
+    const abre = RESPOSTAS_FIO[id]?.abre;
+    if (abre) setPergunta(procedures[0].perguntas.findIndex((x) => x.curto === abre));
+  };
+
   const legenda = i === 0 && on3d ? FIOS.find((f) => f.id === fio)!.legenda : SCENES[i].legenda;
 
   return (
@@ -84,8 +91,8 @@ export function Procedures() {
         <Item className="flex flex-col justify-between gap-3 md:flex-row md:items-end">
           <div>
             <p className="eyebrow kicker mb-[1.5vh] text-oliva">Procedimentos</p>
-            <h2 className="text-[clamp(2.1rem,min(9.6vw,7.4vh),5.4rem)] baixo:text-[2rem] md:text-[clamp(2.1rem,min(5.6vw,7.4vh),5.4rem)] lg:text-[clamp(2.4rem,min(3.6vw,6.4vh),3.6rem)] leading-[0.95] tracking-tighter uppercase">
-              Indicação precisa, <span className="text-caramelo">sempre.</span>
+            <h2 className="text-[clamp(1.1rem,min(5.2vw,2.8vh),2.2rem)] md:text-[clamp(1.7rem,min(3.3vw,4.2vh),2.6rem)] lg:text-[clamp(1.5rem,min(2.3vw,4.2vh),2.3rem)] leading-[1.08] uppercase">
+              A indicação é sempre individualizada. <span className="block text-caramelo">Depende de uma avaliação facial criteriosa.</span>
             </h2>
           </div>
           <p className="hidden max-w-[15rem] text-[0.8rem] leading-relaxed tall:block">
@@ -93,7 +100,7 @@ export function Procedures() {
           </p>
         </Item>
 
-        <Item className="mt-[2vh] grid grid-cols-[minmax(0,1fr)] gap-[1.6vh] lg:mt-[4vh] lg:grid-cols-[16rem_minmax(0,1fr)] lg:gap-8 xl:gap-10">
+        <Item className="mt-[2vh] grid grid-cols-[minmax(0,1fr)] gap-[1.6vh] lg:mt-[2.6vh] lg:grid-cols-[16rem_minmax(0,1fr)] lg:gap-8 xl:gap-10">
           {/* Lista (desktop) / abas rolantes (celular) */}
           <div className="min-w-0">
             <div ref={tabs} role="tablist" aria-label="Procedimentos" className="-mx-6 flex snap-x scroll-px-6 gap-2 overflow-x-auto px-6 pb-1 [mask-image:linear-gradient(to_right,transparent,#000_1.25rem,#000_calc(100%-1.75rem),transparent)] lg:mx-0 lg:scroll-px-0 lg:[mask-image:none] lg:h-full lg:flex-col lg:justify-between lg:gap-0 lg:overflow-visible lg:px-0 lg:pb-0 [&::-webkit-scrollbar]:hidden">
@@ -135,7 +142,7 @@ export function Procedures() {
               data-anatomia={on3d || undefined}
               data-tres={show3d || undefined}
               data-alto={(capable && !failed) || undefined}
-              className="group/card relative grid touch-pan-y overflow-hidden rounded-sm border border-vinho/10 bg-marfim p-3.5 text-vinho [--bh:clamp(6.5rem,15vh,9.5rem)] data-[alto]:[--bh:clamp(10rem,calc(100dvh-39rem),22rem)] max-[374px]:data-[alto]:[--bh:clamp(8.75rem,calc(100dvh-39rem),22rem)] [@media(max-height:700px)]:data-[alto]:[--bh:7rem] md:p-6 md:max-lg:data-[tres]:min-h-[min(31rem,50vh)] lg:overflow-visible lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0 lg:[--stage:clamp(11rem,calc(100dvh-37rem),26rem)]"
+              className="group/card relative grid touch-pan-y overflow-hidden rounded-sm border border-vinho/10 bg-marfim p-3.5 text-vinho [--bh:clamp(6.5rem,15vh,9.5rem)] data-[alto]:[--bh:clamp(10rem,calc(100dvh-39rem),22rem)] max-[374px]:data-[alto]:[--bh:clamp(8.75rem,calc(100dvh-39rem),22rem)] [@media(max-height:700px)]:data-[alto]:[--bh:7rem] md:p-6 md:max-lg:data-[tres]:min-h-[min(31rem,50vh)] lg:overflow-visible lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0 lg:[--stage:clamp(11rem,calc(100dvh-38.5rem),26rem)]"
             >
               {/* celular: a ilustração anatômica em quadro fixo (renderizado do próprio modelo 3D), sem o custo do WebGL
                   nem gesto disputando a rolagem; só o quadro do procedimento aberto é baixado */}
@@ -186,6 +193,24 @@ export function Procedures() {
                     <div className="min-w-0 flex-1 lg:grid lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center lg:gap-x-6">
                     <h3 className="text-[0.95rem] leading-[1.15] tracking-tight lg:text-[1.2rem] xl:text-[1.35rem]">{p.titulo}</h3>
 
+                    {/* sem os botões sobre o 3D (aparelho sem 3D ou tela baixa), o tipo de fio é escolhido aqui */}
+                    {k === 0 && (
+                      <div role="group" aria-label="Tipos de fio" className={`mt-2 flex-wrap gap-1 lg:col-span-2 ${show3d ? "hidden short:max-md:flex" : "flex"}`}>
+                        {FIOS.map((f) => (
+                          <button
+                            key={f.id}
+                            type="button"
+                            aria-pressed={fio === f.id}
+                            tabIndex={on ? 0 : -1}
+                            onClick={() => escolherFio(f.id)}
+                            className={`eyebrow rounded-full border px-3 py-2 !text-[0.55rem] transition-colors ${fio === f.id ? "border-caramelo bg-caramelo text-marfim" : "border-vinho/20 hover:border-caramelo"}`}
+                          >
+                            {f.nome}
+                          </button>
+                        ))}
+                      </div>
+                    )}
+
                     <div className="mt-2 lg:col-span-2 lg:mt-[1.6vh] lg:grid lg:grid-cols-[minmax(0,18rem)_minmax(0,1fr)] lg:gap-8">
                       {/* celular e tablet: botões curtos; computador: as perguntas por extenso */}
                       <div role="group" aria-label="Perguntas sobre o procedimento" className="grid grid-cols-3 gap-1.5 lg:flex lg:flex-col lg:gap-0 lg:border-t lg:border-vinho/15">
@@ -209,11 +234,21 @@ export function Procedures() {
                         ))}
                       </div>
                       <div className="min-w-0">
-                        {p.perguntas.map((x, j) => (
+                        {p.perguntas.map((geral, j) => {
+                          const doTipo = k === 0 ? RESPOSTAS_FIO[fio]?.respostas[geral.curto] : undefined;
+                          const x = doTipo ? { ...geral, texto: undefined, lista: undefined, ...doTipo } : geral;
+                          return (
                           <div key={x.pergunta} id={`proc-resposta-${k}-${j}`} hidden={q !== j} className="pt-3 lg:pt-0">
                             <p className="mb-1.5 text-[0.82rem] leading-snug text-caramelo lg:hidden">{x.pergunta}</p>
                             <div className="space-y-2 text-[0.82rem] leading-relaxed text-vinho/90 lg:text-[0.82rem] lg:leading-[1.6]">
+                              {doTipo && <p className="eyebrow !text-[0.6rem] text-caramelo">{RESPOSTAS_FIO[fio]!.nome}</p>}
                               {x.texto?.map((t) => <p key={t}>{t}</p>)}
+                              {x.etapas?.map((e) => (
+                                <div key={e.titulo} className="border-l border-caramelo/40 pl-3">
+                                  <p className="font-semibold">{e.titulo}</p>
+                                  <p>{e.texto}</p>
+                                </div>
+                              ))}
                               {x.lista && (
                                 <ul className="space-y-1 xl:columns-2 xl:gap-8">
                                   {x.lista.map((t) => (
@@ -225,7 +260,8 @@ export function Procedures() {
                               )}
                             </div>
                           </div>
-                        ))}
+                          );
+                        })}
                       </div>
                     </div>
 
@@ -322,7 +358,7 @@ export function Procedures() {
                           key={f.id}
                           type="button"
                           aria-pressed={fio === f.id}
-                          onClick={() => setFio(f.id)}
+                          onClick={() => escolherFio(f.id)}
                           tabIndex={on3d ? 0 : -1}
                           className={`eyebrow rounded-full border px-2.5 py-2 !text-[0.62rem] md:px-1.5 md:py-1 md:!text-[0.47rem] lg:px-3 lg:py-1.5 lg:!text-[0.55rem] transition-colors duration-300 focus-visible:outline-caramelo ${
                             fio === f.id ? "border-caramelo bg-caramelo text-marfim" : "border-vinho/20 bg-white/70 text-vinho hover:border-caramelo"

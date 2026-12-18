@@ -1,3 +1,5 @@
+import type { Fio } from "@/components/anatomy/scenes";
+
 // Texto dos procedimentos, como a Dra. Sandra enviou (17/12/2026): não reescrever nem resumir sem o pedido dela.
 // Só foram corrigidos erros de digitação (acento, espaço, ponto final).
 // TODO: conferir as regras de publicidade do CFO antes de publicar.
@@ -9,10 +11,16 @@ export type Pergunta = {
   /** um item por parágrafo */
   texto?: string[];
   lista?: string[];
+  /** trechos com subtítulo (linha do tempo do fio de tração) */
+  etapas?: { titulo: string; texto: string }[];
 };
 
 const paraQuem = (...texto: string[]): Pergunta => ({ curto: "Para quem", pergunta: "Para quem é indicado?", texto });
-const duracao = (...texto: string[]): Pergunta => ({ curto: "Duração", pergunta: "Quanto tempo dura o resultado?", texto });
+// frase que a Dra. pediu em todos os procedimentos (a composição e estrutura, só nos fios)
+const DEPENDE = "Dependendo da resposta individual do paciente.";
+const DEPENDE_FIO = "Dependendo da resposta individual do paciente e da composição e estrutura do fio.";
+const prazo = (texto: string[]): Pergunta => ({ curto: "Duração", pergunta: "Quanto tempo dura o resultado?", texto });
+const duracao = (...texto: string[]) => prazo([...texto, DEPENDE]);
 const efeito = (...texto: string[]): Pergunta => ({ curto: "Efeito", pergunta: "Qual é o efeito desejado?", texto });
 const doi = (...texto: string[]): Pergunta => ({ curto: "Dói?", pergunta: "O procedimento dói?", texto });
 const quando = (pergunta: string, ...texto: string[]): Pergunta => ({ curto: "Resultado", pergunta, texto });
@@ -29,6 +37,35 @@ export type Procedimento = {
   perguntas: Pergunta[];
 };
 
+/**
+ * Fios: o que muda na resposta conforme o tipo escolhido (textos da Dra., 17/12/2026).
+ * A chave é o rótulo curto da pergunta; o que não está aqui usa a resposta geral dos fios.
+ */
+export const RESPOSTAS_FIO: Partial<Record<Fio, { nome: string; abre: string; respostas: Record<string, Pick<Pergunta, "texto" | "etapas">> }>> = {
+  lisos: {
+    nome: "Fios lisos",
+    abre: "Efeito",
+    respostas: { Efeito: { texto: ["Bioestimulando o colágeno."] } },
+  },
+  tracao: {
+    nome: "Fios de tração",
+    abre: "Resultado",
+    respostas: {
+      Resultado: {
+        etapas: [
+          {
+            titulo: "Imediatamente após a aplicação",
+            texto:
+              "Os fios de tração promovem sustentação mecânica. Suas garras ou espículas se prendem aos tecidos, permitindo reposicionar determinadas estruturas e produzir efeito lifting imediato.",
+          },
+          { titulo: "De 2 a 6 meses", texto: "O fio passa por degradação progressiva. Enquanto isso, ocorre remodelação do tecido e formação de fibras colágenas." },
+        ],
+      },
+      Duração: { texto: ["De 6 a 18 meses. Dependendo da resposta individual do paciente e da composição e estrutura do fio."] },
+    },
+  },
+};
+
 export const PROCEDIMENTOS: Procedimento[] = [
   {
     name: "Fios faciais",
@@ -39,9 +76,10 @@ export const PROCEDIMENTOS: Procedimento[] = [
       paraQuem(
         "Os fios faciais são indicados para pessoas que apresentam flacidez leve a moderada e desejam melhorar a firmeza, a sustentação e a qualidade da pele. Também podem ser utilizados para estimular a produção de colágeno, auxiliando no tratamento dos sinais do envelhecimento. A indicação depende da avaliação facial e do tipo de fio escolhido.",
       ),
-      duracao(
+      prazo([
         "A durabilidade varia conforme o tipo de fio, o material utilizado, o grau de flacidez e a resposta individual do organismo. Em geral, os efeitos podem durar de 12 a 24 meses, podendo variar de acordo com a técnica e o objetivo do tratamento.",
-      ),
+        DEPENDE_FIO,
+      ]),
       efeito(
         "O objetivo é melhorar a sustentação dos tecidos, estimular a produção natural de colágeno e proporcionar uma pele com aspecto mais firme e rejuvenescido. Dependendo do tipo de fio, também é possível promover um efeito de reposicionamento dos tecidos, melhorando o contorno facial.",
       ),
@@ -101,7 +139,7 @@ export const PROCEDIMENTOS: Procedimento[] = [
       paraQuem(
         "O preenchimento labial é indicado para pessoas que desejam melhorar o formato dos lábios, aumentar o volume, definir o contorno ou recuperar o volume perdido com o passar do tempo. Também é uma excelente opção para quem possui lábios naturalmente finos ou deseja melhorar pequenas assimetrias, respeitando sempre as características individuais.",
       ),
-      duracao("Em média, o resultado dura de 8 a 12 meses, podendo variar conforme o organismo, o tipo de produto utilizado, a quantidade aplicada e o metabolismo de cada paciente."),
+      duracao("Em média, o resultado dura de 12 a 18 meses, podendo variar conforme o organismo, o tipo de produto utilizado, a quantidade aplicada e o metabolismo de cada paciente."),
       efeito(
         "O objetivo é proporcionar lábios mais definidos, hidratados e volumosos na medida certa. O tratamento permite melhorar o contorno, valorizar o arco do cupido, equilibrar proporções e trazer mais harmonia ao sorriso.",
       ),
