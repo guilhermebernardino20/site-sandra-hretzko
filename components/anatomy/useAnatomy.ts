@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, type RefObject } from "react";
+import { scrollRoot, scrollTarget } from "@/lib/scroller";
 
 let webglOk: boolean | undefined;
 function hasWebGL() {
@@ -56,14 +57,15 @@ export function useAnatomy(ref: RefObject<HTMLElement | null>) {
     const el = ref.current;
     if (!el || !ok) return;
     // a página rola dentro de #conteudo: é ele a raiz para a margem de pré-carga funcionar
-    const root = document.getElementById("conteudo");
+    const root = scrollRoot("conteudo");
+    const target = scrollTarget("conteudo");
     // montar o 3D ocupa o processador por um instante: espera a rolagem parar para não engasgar o gesto
     let timer = 0;
     let idle = 0;
     const cancel = () => {
       clearTimeout(timer);
       if (idle) window.cancelIdleCallback?.(idle);
-      root?.removeEventListener("scroll", arm);
+      target?.removeEventListener("scroll", arm);
     };
     const go = () => {
       cancel();
@@ -79,7 +81,7 @@ export function useAnatomy(ref: RefObject<HTMLElement | null>) {
     const pre = new IntersectionObserver(
       ([e]) => {
         if (!e.isIntersecting) return cancel();
-        root?.addEventListener("scroll", arm, { passive: true });
+        target?.addEventListener("scroll", arm, { passive: true });
         arm();
       },
       // celular: quem não chega aos procedimentos não baixa o 3D (são quase 2 MB)

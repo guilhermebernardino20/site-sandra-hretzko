@@ -1,14 +1,19 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { scrollMetrics, scrollTarget } from "@/lib/scroller";
 
 /** Barra de progresso de leitura (o scroll acontece em #blog-scroll). */
 export function ReadingProgress() {
   const [p, setP] = useState(0);
   useEffect(() => {
-    const el = document.getElementById("blog-scroll");
+    // no modo doc-scroll (lib/scroller.ts) quem rola é a janela
+    const el = scrollTarget("blog-scroll");
     if (!el) return;
-    const on = () => setP(el.scrollTop / Math.max(1, el.scrollHeight - el.clientHeight));
+    const on = () => {
+      const m = scrollMetrics("blog-scroll");
+      if (m) setP(m.top / m.max);
+    };
     on();
     el.addEventListener("scroll", on, { passive: true });
     return () => el.removeEventListener("scroll", on);

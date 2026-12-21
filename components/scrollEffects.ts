@@ -1,6 +1,7 @@
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SplitText } from "gsap/SplitText";
+import { scrollRoot } from "@/lib/scroller";
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
 
@@ -21,9 +22,10 @@ gsap.registerPlugin(ScrollTrigger, SplitText);
  * aqui entra só o que elas não fazem.
  */
 export function startScrollEffects(): () => void {
-    const scroller = document.getElementById("conteudo");
-    if (!scroller) return () => {};
-    ScrollTrigger.defaults({ scroller });
+    if (!document.getElementById("conteudo")) return () => {};
+    // no modo doc-scroll (lib/scroller.ts) quem rola é a janela, o padrão do ScrollTrigger
+    const scroller = scrollRoot("conteudo");
+    if (scroller) ScrollTrigger.defaults({ scroller });
 
     const mm = gsap.matchMedia();
     mm.add(

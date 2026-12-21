@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { docScroll } from "@/lib/scroller";
 
 const GESTURE_GAP = 180; // ms sem eventos: começa um novo gesto
 const QUIET = 160; // depois de chegar, a roda precisa parar este tempo para valer de novo
@@ -14,7 +15,8 @@ const DURATION = 1100; // tempo da passagem entre seções (ms); maior = mais le
 export function SmoothWheel() {
   useEffect(() => {
     const main = document.getElementById("conteudo");
-    if (!main) return;
+    // no modo doc-scroll (navegadores do iPhone fora o Safari) não há roda de mouse: rolagem nativa
+    if (!main || docScroll()) return;
 
     let mouse = false;
     let last = 0;

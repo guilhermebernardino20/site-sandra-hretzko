@@ -268,7 +268,17 @@ html[data-logo-landed] .nav-logo { transition-property: height !important; }
 }
 @media (max-height: 620px) {
   #conteudo { scroll-snap-type: y proximity; }
+  html.doc-scroll:has(#conteudo > section) { scroll-snap-type: y proximity; }
 }
+
+/* Chrome, Firefox e Edge no iPhone (lib/scroller.ts): a página rola no documento, não dentro de <main>,
+   para as barras de cima e de baixo do navegador recolherem e não cobrirem o conteúdo.
+   O encaixe por seção continua, agora no <html>. Safari e computador não recebem a classe. */
+html.doc-scroll { height: auto; }
+html.doc-scroll body { height: auto; overflow: visible; }
+html.doc-scroll #conteudo,
+html.doc-scroll #blog-scroll { height: auto; overflow: visible; scroll-snap-type: none; }
+html.doc-scroll:has(#conteudo > section) { scroll-snap-type: y mandatory; }
 
 /* Texto sempre alinhado à esquerda: em caixa-alta espaçada, a justificação abre buracos entre as palavras */
 main blockquote, main blockquote p { text-align: left; }

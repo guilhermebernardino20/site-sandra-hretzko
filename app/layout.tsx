@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Bodoni_Moda, Hanken_Grotesk } from "next/font/google";
 import { Providers } from "@/components/Providers";
 import { CookieNotice } from "@/components/CookieNotice";
+import { DOC_SCROLL_UA } from "@/lib/scroller";
 import { site, siteUrl } from "@/lib/site";
 import "./globals.css";
 
@@ -52,8 +53,15 @@ export const viewport: Viewport = { themeColor: "#FFFFFF", width: "device-width"
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="pt-BR" className={`${body.variable} ${display.variable}`}>
+    <html lang="pt-BR" className={`${body.variable} ${display.variable}`} suppressHydrationWarning>
       <body>
+        {/* Chrome, Firefox e Edge no iPhone: a página rola no documento para as barras do navegador não cobrirem o conteúdo (lib/scroller.ts) */}
+        <script
+          dangerouslySetInnerHTML={{
+            // ?doc-scroll na URL força o modo em qualquer navegador, para testar no computador
+            __html: `if(${DOC_SCROLL_UA}.test(navigator.userAgent)||/[?&]doc-scroll\\b/.test(location.search))document.documentElement.classList.add("doc-scroll")`,
+          }}
+        />
         <a href="#conteudo" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[60] focus:rounded-full focus:bg-marfim focus:px-4 focus:py-2">
           Pular para o conteúdo
         </a>

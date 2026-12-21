@@ -7,6 +7,7 @@ import { useDialogFocus } from "@/lib/useDialogFocus";
 import { whatsappUrl } from "@/lib/site";
 import { useActiveSection } from "@/lib/useActiveSection";
 import { sectionList } from "@/lib/sections";
+import { docScroll, scrollMetrics, scrollTarget } from "@/lib/scroller";
 
 export const sectionIds = ["inicio", "filosofia", "procedimentos", "protocolo", "como-funciona", "experiencia", "resultados", "sobre", "blog", "duvidas", "como-chegar", "contato"];
 
@@ -64,16 +65,19 @@ export function Header() {
 
   // O scroll acontece no <main> (scroll-snap), não na janela
   useEffect(() => {
-    const main = document.querySelector("main");
-    if (!main) return;
+    // no modo doc-scroll (lib/scroller.ts) quem rola é a janela
+    const target = scrollTarget("conteudo");
+    if (!target) return;
     // a barra é atualizada direto no elemento: o cabeçalho só re-renderiza quando muda de estado
     const onScroll = () => {
-      setScrolled(main.scrollTop > 40);
-      if (bar.current) bar.current.style.transform = `scaleX(${main.scrollTop / Math.max(1, main.scrollHeight - main.clientHeight)})`;
+      const m = scrollMetrics("conteudo");
+      if (!m) return;
+      setScrolled(m.top > 40);
+      if (bar.current) bar.current.style.transform = `scaleX(${m.top / m.max})`;
     };
     onScroll();
-    main.addEventListener("scroll", onScroll, { passive: true });
-    return () => main.removeEventListener("scroll", onScroll);
+    target.addEventListener("scroll", onScroll, { passive: true });
+    return () => target.removeEventListener("scroll", onScroll);
   }, []);
 
   // Menu aberto: trava o scroll, tira o resto da página do alcance do teclado e do leitor de tela
@@ -85,7 +89,8 @@ export function Header() {
     const main = document.querySelector("main") as HTMLElement | null;
     const aside = document.querySelector("aside") as HTMLElement | null;
     if (main) {
-      main.style.overflowY = open ? "hidden" : "";
+      // trava quem rola: o <main> ou, no modo doc-scroll, o documento
+      (docScroll() ? document.documentElement : main).style.overflowY = open ? "hidden" : "";
       main.inert = open;
     }
     if (aside) aside.inert = open;
