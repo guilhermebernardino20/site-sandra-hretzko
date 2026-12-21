@@ -1,7 +1,11 @@
+"use client";
+
+import Link from "next/link";
 import { Car, Clock, MapPin, Navigation, Route } from "lucide-react";
 import { Section } from "./Section";
 import { Item, Reveal, Stagger } from "./Motion";
 import { maps, site } from "@/lib/site";
+import { useMapConsent } from "@/lib/consent";
 
 const info = [
   { icon: MapPin, label: "Endereço", value: site.address.join(", ") },
@@ -23,6 +27,7 @@ const options = [
  * No celular é um cartão-convite (mapa em cima, endereço em destaque e um picote); no computador, texto ao lado do mapa.
  */
 export function Location() {
+  const [consent, , setConsent] = useMapConsent();
   return (
     <Section id="como-chegar" theme="sand" topo>
       <Stagger className="grid gap-[2.2vh] md:grid-cols-12 md:grid-rows-[1fr_auto_auto_auto_1fr] md:items-center md:gap-x-8 md:gap-y-0">
@@ -36,14 +41,31 @@ export function Location() {
         <div className="max-md:overflow-hidden max-md:rounded-[1.75rem] max-md:bg-white max-md:shadow-[0_24px_48px_-32px_rgba(88,39,44,0.45)] md:contents">
           <Item className="md:col-span-7 md:col-start-6 md:row-start-1 md:row-end-6">
             <Reveal className="relative h-[33dvh] w-full overflow-hidden baixo:h-[27dvh] short:max-md:h-[19dvh] md:h-[62vh] md:rounded-sm md:border md:border-vinho/10">
-              <iframe
-                title="Mapa com a localização do consultório da Dra. Sandra Hretzko"
-                src={maps.embed}
-                loading="lazy"
-                referrerPolicy="no-referrer-when-downgrade"
-                allowFullScreen
-                className="h-full w-full border-0 grayscale-[0.85] sepia-[0.18] transition-[filter] duration-700 hover:grayscale-0 hover:sepia-0"
-              />
+              {/* o mapa do Google só carrega com permissão (ele pode gravar cookies do Google) */}
+              {consent === "aceito" ? (
+                <iframe
+                  title="Mapa com a localização do consultório da Dra. Sandra Hretzko"
+                  src={maps.embed}
+                  loading="lazy"
+                  referrerPolicy="no-referrer-when-downgrade"
+                  allowFullScreen
+                  className="h-full w-full border-0 grayscale-[0.85] sepia-[0.18] transition-[filter] duration-700 hover:grayscale-0 hover:sepia-0"
+                />
+              ) : (
+                <div className="flex h-full w-full flex-col items-center justify-center gap-3 bg-areia/60 px-6 text-center text-vinho">
+                  <MapPin size={22} strokeWidth={1.5} className="text-caramelo" aria-hidden />
+                  <p className="max-w-xs text-[0.8rem] leading-snug">
+                    O mapa é do Google e pode gravar cookies. <Link href="/privacidade" className="underline underline-offset-2">Saiba mais</Link>
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setConsent("aceito")}
+                    className="fat-sm min-h-11 border border-vinho px-5 text-[0.66rem] tracking-[0.18em] uppercase transition-colors hover:bg-vinho hover:text-marfim"
+                  >
+                    Mostrar o mapa
+                  </button>
+                </div>
+              )}
             </Reveal>
           </Item>
 

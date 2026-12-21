@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { AtSign, Clock, MapPin, MessageCircle } from "lucide-react";
 import { Section } from "./Section";
 import { Button } from "./Button";
@@ -84,7 +85,10 @@ export function AboutFooter() {
             </ul>
             <p className="mt-[2.5vh] text-[0.68rem] tracking-[0.16em] text-marfim/75 uppercase">
               {site.name} · {site.profession}
-              {site.cro ? ` · ${site.cro}` : ""} · CNPJ {site.cnpj}
+              {site.cro ? ` · ${site.cro}` : ""} · CNPJ {site.cnpj} ·{" "}
+              <Link href="/privacidade" className="underline underline-offset-2 hover:text-areia">
+                Privacidade e cookies
+              </Link>
             </p>
             <div className="mt-[3vh] flex border-t border-marfim/25 pt-[2vh] md:justify-center">
               <JozziCredit />
