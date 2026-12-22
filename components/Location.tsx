@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useState } from "react";
 import { Car, Clock, MapPin, Navigation, Route } from "lucide-react";
 import { Section } from "./Section";
 import { Item, Reveal, Stagger } from "./Motion";
@@ -28,6 +29,7 @@ const options = [
  */
 export function Location() {
   const [consent, , setConsent] = useMapConsent();
+  const [mapaLivre, setMapaLivre] = useState(false);
   return (
     <Section id="como-chegar" theme="sand" topo>
       <Stagger className="grid gap-[2.2vh] md:grid-cols-12 md:grid-rows-[1fr_auto_auto_auto_1fr] md:items-center md:gap-x-8 md:gap-y-0">
@@ -39,18 +41,29 @@ export function Location() {
         </Item>
 
         <div className="max-md:overflow-hidden max-md:rounded-[1.75rem] max-md:bg-white max-md:shadow-[0_24px_48px_-32px_rgba(88,39,44,0.45)] md:contents">
-          <Item className="md:col-span-7 md:col-start-6 md:row-start-1 md:row-end-6">
+          <div onMouseLeave={() => setMapaLivre(false)} className="md:col-span-7 md:col-start-6 md:row-start-1 md:row-end-6">
+          <Item>
             <Reveal className="relative h-[33dvh] w-full overflow-hidden baixo:h-[27dvh] short:max-md:h-[19dvh] md:h-[62vh] md:rounded-sm md:border md:border-vinho/10">
               {/* o mapa do Google só carrega com permissão (ele pode gravar cookies do Google) */}
               {consent === "aceito" ? (
-                <iframe
-                  title="Mapa com a localização do consultório da Dra. Sandra Hretzko"
-                  src={maps.embed}
-                  loading="lazy"
-                  referrerPolicy="no-referrer-when-downgrade"
-                  allowFullScreen
-                  className="h-full w-full border-0 grayscale-[0.85] sepia-[0.18] transition-[filter] duration-700 hover:grayscale-0 hover:sepia-0"
-                />
+                <>
+                  <iframe
+                    title="Mapa com a localização do consultório da Dra. Sandra Hretzko"
+                    src={maps.embed}
+                    loading="lazy"
+                    referrerPolicy="no-referrer-when-downgrade"
+                    allowFullScreen
+                    className="h-full w-full border-0 grayscale-[0.85] sepia-[0.18] transition-[filter] duration-700 hover:grayscale-0 hover:sepia-0"
+                  />
+                  {/* com mouse, o mapa engolia a roda e a página travava: ele só passa a responder depois de um clique */}
+                  {!mapaLivre && (
+                    <button type="button" onClick={() => setMapaLivre(true)} className="group/mapa absolute inset-0 hidden cursor-pointer pointer-fine:block">
+                      <span className="eyebrow absolute bottom-3 left-3 rounded-full bg-white/90 px-3 py-2 text-vinho opacity-0 transition-opacity group-hover/mapa:opacity-100 group-focus-visible/mapa:opacity-100">
+                        Clique para mover o mapa
+                      </span>
+                    </button>
+                  )}
+                </>
               ) : (
                 <div className="flex h-full w-full flex-col items-center justify-center gap-3 bg-areia/60 px-6 text-center text-vinho">
                   <MapPin size={22} strokeWidth={1.5} className="text-caramelo" aria-hidden />
@@ -68,6 +81,7 @@ export function Location() {
               )}
             </Reveal>
           </Item>
+          </div>
 
           <Item className="max-md:px-5 md:col-span-4 md:row-start-3">
             <ul className="max-md:grid max-md:grid-cols-[1.15fr_1fr] max-md:gap-x-3 md:mt-[2.5vh] md:border-t md:border-vinho/15">

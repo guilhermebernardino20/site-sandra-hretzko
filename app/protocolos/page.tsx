@@ -1,31 +1,13 @@
 import type { Metadata } from "next";
 import { Button } from "@/components/Button";
 import { waLink } from "@/lib/site";
+import { protocolos } from "@/lib/protocolos";
 
 export const metadata: Metadata = {
   title: "Protocolos 30+, 40+ e 50+ | Dra. Sandra Hretzko",
   description: "Protocolos de harmonização orofacial pensados para cada fase da pele, definidos em avaliação individual.",
   alternates: { canonical: "/protocolos" },
 };
-
-// TODO: a Dra. deve revisar os textos e informar quais procedimentos compõem cada protocolo.
-const protocolos = [
-  {
-    idade: "30+",
-    foco: "Prevenir",
-    texto: "Para começar a cuidar antes que as marcas se instalem: qualidade da pele, estímulo de colágeno e linhas de expressão suavizadas com naturalidade.",
-  },
-  {
-    idade: "40+",
-    foco: "Firmar e sustentar",
-    texto: "Para quando a firmeza começa a mudar: estímulo de colágeno, sustentação e atenção ao contorno do rosto, sem alterar os seus traços.",
-  },
-  {
-    idade: "50+",
-    foco: "Restaurar com naturalidade",
-    texto: "Para cuidar da pele madura com respeito à sua história: firmeza, contorno e viço trabalhados em etapas, no seu ritmo.",
-  },
-];
 
 export default function Protocolos() {
   return (
@@ -42,8 +24,16 @@ export default function Protocolos() {
         {protocolos.map((p) => (
           <li key={p.idade} className="flex flex-col border-t border-vinho/25 pt-5">
             <h2 className="text-[3.5rem] leading-none text-caramelo md:text-[4.5rem]">{p.idade}</h2>
-            <p className="eyebrow mt-4">{p.foco}</p>
-            <p className="lead mt-3 text-[0.9rem] leading-relaxed text-vinho/85 md:flex-1">{p.texto}</p>
+            <p className="lead mt-4 text-[0.9rem] leading-relaxed"><strong>Objetivo:</strong> {p.objetivo}</p>
+            <ul className="mt-4 divide-y divide-vinho/15 md:flex-1">
+              {p.itens.map(([tratamento, detalhe, para]) => (
+                <li key={tratamento} className="py-3">
+                  <p className="text-[0.85rem] leading-snug font-semibold">{tratamento}</p>
+                  {detalhe && <p className="mt-0.5 text-[0.75rem] leading-snug text-caramelo">{detalhe}</p>}
+                  <p className="lead mt-1 text-[0.82rem] leading-relaxed text-vinho/80">{para}</p>
+                </li>
+              ))}
+            </ul>
             <Button href={waLink(`Olá, Dra. Sandra! Gostaria de saber mais sobre o protocolo ${p.idade}.`)} variant="ghost" className="mt-6 justify-center">
               Quero o {p.idade}
             </Button>

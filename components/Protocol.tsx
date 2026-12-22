@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { Section } from "./Section";
 import { Button } from "./Button";
 import { Item, ItemLi, Stagger } from "./Motion";
@@ -76,9 +75,9 @@ export function Protocol() {
               Conhecer o protocolo
             </Button>
           </span>
-          <Link href="/protocolos" className="eyebrow inline-flex min-h-11 items-center border-b border-caramelo text-vinho transition-colors hover:text-caramelo">
+          <a href="#protocolos" className="eyebrow inline-flex min-h-11 items-center border-b border-caramelo text-vinho transition-colors hover:text-caramelo">
             Protocolos 30+, 40+ e 50+
-          </Link>
+          </a>
         </Item>
       </Stagger>
     </Section>

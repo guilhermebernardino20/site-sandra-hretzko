@@ -37,7 +37,7 @@ export const posts: Post[] = [
     category: "Procedimentos",
     date: "2026-09-28",
     readTime: "5 min",
-    image: "/procedimentos/fios-faciais.jpg",
+    image: "/procedimentos/fios.jpg",
     body: [
       { type: "p", text: "Os fios faciais são utilizados para sustentar tecidos e estimular a produção de colágeno, ajudando a melhorar a firmeza e o contorno do rosto." },
       { type: "h2", text: "Para quem são indicados?" },
@@ -53,7 +53,7 @@ export const posts: Post[] = [
     category: "Cuidados",
     date: "2026-09-05",
     readTime: "4 min",
-    image: "/procedimentos/preenchimento-labial.jpg",
+    image: "/procedimentos/labial-foco.jpg",
     body: [
       { type: "p", text: "O preenchimento é uma ferramenta de harmonização e hidratação. Para que a experiência seja segura e confortável, alguns cuidados ajudam muito." },
       { type: "h2", text: "Antes" },

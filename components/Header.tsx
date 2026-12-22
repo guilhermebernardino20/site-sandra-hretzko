@@ -9,12 +9,13 @@ import { useActiveSection } from "@/lib/useActiveSection";
 import { sectionList } from "@/lib/sections";
 import { docScroll, scrollMetrics, scrollTarget } from "@/lib/scroller";
 
-export const sectionIds = ["inicio", "filosofia", "procedimentos", "protocolo", "como-funciona", "experiencia", "resultados", "sobre", "blog", "duvidas", "como-chegar", "contato"];
+export const sectionIds = ["inicio", "filosofia", "procedimentos", "protocolo", "protocolos", "como-funciona", "experiencia", "resultados", "sobre", "blog", "duvidas", "como-chegar", "contato"];
 
 const links = [
   { id: "filosofia", label: "Filosofia" },
   { id: "procedimentos", label: "Procedimentos" },
   { id: "protocolo", label: "Protocolo Sandra" },
+  { id: "protocolos", label: "Protocolos" },
   { id: "como-funciona", label: "Como funciona" },
   { id: "experiencia", label: "Experiência" },
   { id: "resultados", label: "Resultados" },

@@ -5,7 +5,7 @@ import { docScroll } from "@/lib/scroller";
 
 const GESTURE_GAP = 180; // ms sem eventos: começa um novo gesto
 const QUIET = 160; // depois de chegar, a roda precisa parar este tempo para valer de novo
-const DURATION = 1100; // tempo da passagem entre seções (ms); maior = mais lenta
+const DURATION = 800; // tempo da passagem entre seções (ms); maior = mais lenta
 
 /**
  * Roda do mouse (fio ou Bluetooth): cada giro leva até a seção seguinte, num deslizamento lento
@@ -23,6 +23,7 @@ export function SmoothWheel() {
     let raf = 0;
     let waiting = false; // ainda é o mesmo giro que já moveu a página
     let arrived = 0;
+    let target = 0; // para onde a passagem em curso vai
 
     // devolve a rolagem ao navegador (o encaixe nativo volta a valer)
     const release = () => {
@@ -33,6 +34,8 @@ export function SmoothWheel() {
     };
 
     const glide = (to: number) => {
+      cancelAnimationFrame(raf);
+      target = to;
       if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
         main.scrollTo({ top: to, behavior: "instant" });
         arrived = performance.now();
@@ -44,7 +47,7 @@ export function SmoothWheel() {
       main.style.scrollBehavior = "auto";
       const tick = (now: number) => {
         const t = Math.min(1, Math.max(0, (now - start) / DURATION));
-        const eased = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; // acelera e freia suave
+        const eased = -(Math.cos(Math.PI * t) - 1) / 2; // responde logo e freia suave
         main.scrollTop = from + (to - from) * eased;
         if (t < 1) raf = requestAnimationFrame(tick);
         else {
@@ -61,7 +64,8 @@ export function SmoothWheel() {
         const r = s.getBoundingClientRect();
         return { top: r.top - base, bottom: r.bottom - base };
       });
-      const y = main.scrollTop;
+      // um novo giro durante a passagem conta a partir do destino dela
+      const y = raf ? target : main.scrollTop;
       const vh = main.clientHeight;
       let k = 0;
       boxes.forEach((b, i) => {
@@ -95,8 +99,8 @@ export function SmoothWheel() {
       }
 
       e.preventDefault();
-      if (raf) return;
-      if (waiting && (gap < QUIET || now - arrived < QUIET)) return;
+      // o mesmo giro (ou a roda solta, que continua girando) não conta duas vezes
+      if (waiting && gap < QUIET) return;
       const to = destination(Math.sign(e.deltaY));
       if (to === undefined) return;
       waiting = true;

@@ -71,7 +71,7 @@ export const PROCEDIMENTOS: Procedimento[] = [
     name: "Fios faciais",
     full: "Fios faciais",
     titulo: "Fios Faciais – Sustentação e Bioestimulação de Colágeno",
-    photo: ["/procedimentos/fios-faciais.jpg", "50% 28%", "50% 38%"],
+    photo: ["/procedimentos/fios.jpg", "50% 45%", "50% 40%"],
     perguntas: [
       paraQuem(
         "Os fios faciais são indicados para pessoas que apresentam flacidez leve a moderada e desejam melhorar a firmeza, a sustentação e a qualidade da pele. Também podem ser utilizados para estimular a produção de colágeno, auxiliando no tratamento dos sinais do envelhecimento. A indicação depende da avaliação facial e do tipo de fio escolhido.",
@@ -106,7 +106,7 @@ export const PROCEDIMENTOS: Procedimento[] = [
     name: "Botox",
     full: "Botox (toxina botulínica)",
     titulo: "Botox",
-    photo: ["/procedimentos/botox.jpg", "50% 40%", "50% 38%"],
+    photo: ["/procedimentos/toxina.jpg", "50% 30%", "50% 32%"],
     perguntas: [
       paraQuem(
         "A toxina botulínica é indicada para pessoas que desejam suavizar rugas e linhas de expressão causadas pela movimentação dos músculos faciais, como os pés de galinha, as linhas da testa e entre as sobrancelhas. Também pode ser utilizada de forma preventiva, ajudando a evitar que essas marcas se tornem mais profundas com o passar do tempo.",
@@ -134,7 +134,7 @@ export const PROCEDIMENTOS: Procedimento[] = [
     name: "Preenchimento labial",
     full: "Preenchimento labial",
     titulo: "Preenchimento Labial",
-    photo: ["/procedimentos/preenchimento-labial.jpg", "50% 62%", "50% 52%"],
+    photo: ["/procedimentos/labial-foco.jpg", "50% 50%", "50% 50%"],
     perguntas: [
       paraQuem(
         "O preenchimento labial é indicado para pessoas que desejam melhorar o formato dos lábios, aumentar o volume, definir o contorno ou recuperar o volume perdido com o passar do tempo. Também é uma excelente opção para quem possui lábios naturalmente finos ou deseja melhorar pequenas assimetrias, respeitando sempre as características individuais.",
@@ -165,7 +165,7 @@ export const PROCEDIMENTOS: Procedimento[] = [
     name: "Olheira",
     full: "Preenchimento de olheira",
     titulo: "Preenchimento de Olheira",
-    photo: ["/procedimentos/olheira.jpg", "50% 25%", "50% 17%"],
+    photo: ["/procedimentos/olheiras-foco.jpg", "50% 50%", "50% 50%"],
     perguntas: [
       paraQuem(
         "O preenchimento de olheiras é indicado para pessoas que apresentam depressões na região abaixo dos olhos, o chamado sulco lacrimal, que criam sombras e dão um aspecto de olhar cansado ou envelhecido. É uma opção para quem deseja suavizar essa região e conquistar uma aparência mais descansada e harmoniosa. A indicação depende de uma avaliação individualizada, pois nem todos os tipos de olheiras são tratados com preenchimento.",
@@ -197,7 +197,7 @@ export const PROCEDIMENTOS: Procedimento[] = [
     name: "Mandíbula",
     full: "Preenchimento de mandíbula",
     titulo: "Preenchimento de Contorno Mandíbula com Ácido Hialurônico",
-    photo: ["/procedimentos/mandibula.jpg", "50% 62%", "50% 50%"],
+    photo: ["/procedimentos/contorno-mandibula.jpg", "30% 50%", "50% 45%"],
     perguntas: [
       paraQuem(
         "O preenchimento mandibular é indicado para pessoas que desejam melhorar a definição do contorno do rosto, evidenciar a linha da mandíbula, melhorar a proporção facial ou recuperar a sustentação e os contornos que foram perdidos com o envelhecimento. Também pode ser indicado para quem possui pouca definição mandibular naturalmente.",
@@ -228,7 +228,7 @@ export const PROCEDIMENTOS: Procedimento[] = [
     name: "Full Face",
     full: "Preenchimento Full Face",
     titulo: "Preenchimento com Ácido Hialurônico Full Face (toda face)",
-    photo: ["/procedimentos/full-face.jpg", "50% 35%", "50% 34%"],
+    photo: ["/procedimentos/rosto-full-face.jpg", "50% 50%", "50% 55%"],
     perguntas: [
       paraQuem(
         "O Full Face é indicado para pessoas que desejam melhorar a harmonia facial como um todo, recuperar volumes perdidos com o envelhecimento, melhorar a sustentação e valorizar os contornos do rosto. É especialmente interessante para quem apresenta sinais de envelhecimento, perda de definição ou deseja equilibrar as proporções faciais. O planejamento é individualizado, de acordo com as necessidades e características de cada paciente.",
@@ -262,7 +262,7 @@ export const PROCEDIMENTOS: Procedimento[] = [
     name: "Bioestimuladores",
     full: "Bioestimuladores de colágeno",
     titulo: "Bioestimuladores de Colágeno",
-    photo: ["/procedimentos/bioestimuladores.jpg", "50% 30%", "50% 40%"],
+    photo: ["/procedimentos/bioestimulador.jpg", "60% 45%", "50% 35%"],
     perguntas: [
       paraQuem(
         "Os bioestimuladores de colágeno são indicados para pessoas que apresentam flacidez, perda de firmeza, redução da qualidade da pele ou desejam prevenir e tratar os sinais do envelhecimento. São excelentes aliados para quem busca melhorar a sustentação e a firmeza facial de maneira gradual e natural.",
@@ -296,7 +296,7 @@ export const PROCEDIMENTOS: Procedimento[] = [
     name: "Microagulhamento",
     full: "Microagulhamento com ativos",
     titulo: "Microagulhamento",
-    photo: ["/procedimentos/microagulhamento.jpg", "40% 45%", "50% 52%"],
+    photo: ["/procedimentos/microagulha.jpg", "50% 45%", "50% 48%"],
     perguntas: [
       paraQuem(
         "O microagulhamento é indicado para pessoas que desejam melhorar a qualidade da pele, tratar manchas, poros dilatados, cicatrizes de acne, linhas finas, irregularidades na textura e sinais de envelhecimento. Os ativos utilizados são escolhidos individualmente, conforme as necessidades e características da pele de cada paciente.",
@@ -331,7 +331,7 @@ export const PROCEDIMENTOS: Procedimento[] = [
     name: "Peelings",
     full: "Peelings químicos",
     titulo: "Peelings Químicos",
-    photo: ["/procedimentos/peelings.jpg", "50% 35%", "50% 30%"],
+    photo: ["/procedimentos/peeling.jpg", "50% 35%", "50% 30%"],
     perguntas: [
       paraQuem(
         "Os peelings são indicados para pessoas que desejam melhorar a qualidade da pele, tratar manchas, melasma (em protocolos específicos), acne, marcas de acne, poros dilatados, linhas finas e irregularidades na textura. A escolha do tipo de peeling depende de uma avaliação individualizada, considerando as características e necessidades de cada pele.",
@@ -367,7 +367,7 @@ export const PROCEDIMENTOS: Procedimento[] = [
     name: "PRP",
     full: "PRP, plasma rico em plaquetas",
     titulo: "Plasma rico em plaquetas, preparado a partir do seu próprio sangue.",
-    photo: ["/procedimentos/bioestimuladores.jpg", "50% 45%", "50% 55%"],
+    photo: ["/procedimentos/prp.jpg", "40% 40%", "50% 35%"],
     perguntas: [
       paraQuem("Quem busca melhorar a qualidade, a textura e a luminosidade da pele. A indicação é feita na avaliação."),
       duracao("Definida na avaliação, conforme a pele e o número de sessões."),
@@ -379,7 +379,7 @@ export const PROCEDIMENTOS: Procedimento[] = [
     name: "i-PRF",
     full: "i-PRF, plasma rico em fibrina",
     titulo: "Plasma rico em fibrina, também preparado a partir do seu próprio sangue.",
-    photo: ["/procedimentos/bioestimuladores.jpg", "50% 25%", "50% 25%"],
+    photo: ["/procedimentos/i-prf-foco.jpg", "50% 50%", "50% 50%"],
     perguntas: [
       paraQuem("Quem busca cuidar da firmeza e da qualidade da pele com um componente do próprio organismo. A indicação é feita na avaliação."),
       duracao("Definida na avaliação, conforme a pele e o número de sessões."),

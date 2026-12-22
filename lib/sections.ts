@@ -4,6 +4,7 @@ export const sectionList = [
   { id: "filosofia", label: "Filosofia" },
   { id: "procedimentos", label: "Procedimentos" },
   { id: "protocolo", label: "Protocolo Sandra" },
+  { id: "protocolos", label: "Protocolos 30+, 40+ e 50+" },
   { id: "como-funciona", label: "Como funciona" },
   { id: "experiencia", label: "Experiência" },
   { id: "resultados", label: "Resultados" },

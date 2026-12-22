@@ -25,7 +25,7 @@ export function About() {
             </h2>
           </Item>
           <Item className="mt-[2.2vh] flex items-end gap-4 md:mt-[5vh] md:gap-7">
-            <p className="font-display text-[4.2rem] leading-[0.75] text-caramelo baixo:text-[3.2rem] md:text-[min(8rem,11vw)]">1998</p>
+            <p className="font-display text-[2.4rem] leading-[0.8] text-caramelo baixo:text-[2rem] md:text-[min(3.5rem,5vw)]">1998</p>
             <p className="lead text-[0.82rem] leading-snug md:max-w-[15rem] md:text-[1rem] md:leading-relaxed">Cirurgiã-dentista formada pela PUC-PR.</p>
           </Item>
           <Item>

@@ -7,7 +7,7 @@ import { useActiveSection } from "@/lib/useActiveSection";
 import { sectionIds } from "./Header";
 
 // celular: nestas telas já existe um botão de WhatsApp, e o flutuante cobriria o conteúdo
-const hasOwnButton = new Set(["inicio", "procedimentos", "contato"]);
+const hasOwnButton = new Set(["inicio", "procedimentos", "protocolos", "contato"]);
 // fundos escuros: o botão fica claro para não sumir (a experiência só é escura no celular; no computador vale o md:)
 const dark = new Set(["filosofia", "resultados", "experiencia"]);
 
