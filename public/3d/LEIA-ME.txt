@@ -1,5 +1,5 @@
-Modelos 3D da cabeça (cabeca-pele.glb, cabeca-musculos.glb, cabeca-ossos.glb)
-e quadros fixos em /public/anatomia (01.webp a 09.webp, ilustração de reserva quando o 3D não carrega no celular)
+Modelos 3D da cabeça (cabeca-pele.glb e cabeca-musculos.glb)
+e quadros fixos em /public/anatomia (01.webp a 11.webp, ilustração de reserva quando o 3D não carrega no celular)
 
 Origem: Z-Anatomy (https://www.z-anatomy.com, github.com/LluisV/Z-Anatomy),
 a partir do BodyParts3D © The Database Center for Life Science (DBCLS).
@@ -7,7 +7,7 @@ Licença: Creative Commons Atribuição-CompartilhaIgual 4.0 (CC BY-SA 4.0)
 https://creativecommons.org/licenses/by-sa/4.0/deed.pt-br
 
 Adaptações feitas para o site: seleção das peças da cabeça (regiões da pele,
-músculos da mímica e da mastigação, crânio, mandíbula e dentes), recentralização,
+músculos da mímica e da mastigação), recentralização,
 simplificação da malha, normais suaves e compressão meshopt.
 
 Pele (cabeca-pele.glb): reconstruída como uma superfície única e contínua a partir

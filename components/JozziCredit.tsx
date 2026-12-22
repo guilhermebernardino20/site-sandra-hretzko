@@ -6,7 +6,6 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useDialogFocus } from "@/lib/useDialogFocus";
 import { createPortal } from "react-dom";
 
-// TODO: confirmar o endereço do site e o texto institucional da Jozzi
 const JOZZI_URL = "https://jozzicreative.com.br";
 
 /** Logotipo da Jozzi pintado com a cor do texto (o SVG serve de máscara). */

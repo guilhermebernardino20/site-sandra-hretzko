@@ -8,7 +8,7 @@ import { Button } from "./Button";
 import { Item, Stagger } from "./Motion";
 import { waLink } from "@/lib/site";
 
-/** Baseado no checklist da Dra. Sandra (06/11/2026). TODO: ela deve revisar as respostas antes de publicar. */
+/** Baseado no checklist da Dra. Sandra (06/11/2026). */
 const faqs = [
   {
     q: "Vou ficar com aspecto artificial?",

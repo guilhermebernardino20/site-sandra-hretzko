@@ -8,13 +8,6 @@ import { tabKeys } from "@/lib/tabKeys";
 import { protocolos } from "@/lib/protocolos";
 import { waLink } from "@/lib/site";
 
-// cada fase um tom da marca, do mais claro ao mais profundo
-const TONS = [
-  { topo: "bg-marfim text-vinho", numero: "text-caramelo", aba: "border-caramelo bg-marfim text-vinho" },
-  { topo: "bg-caramelo text-marfim", numero: "text-marfim", aba: "border-caramelo bg-caramelo text-marfim" },
-  { topo: "bg-vinho text-marfim", numero: "text-marfim", aba: "border-vinho bg-vinho text-marfim" },
-];
-
 /** Protocolos por fase da pele: três colunas no computador; no celular um por vez, com o objetivo de cada tratamento ao toque. */
 export function ProtocolPlans() {
   const [i, setI] = useState(0);
@@ -52,27 +45,27 @@ export function ProtocolPlans() {
                 tabIndex={k === i ? 0 : -1}
                 onClick={() => trocar(k)}
                 onKeyDown={(e) => tabKeys(e, k, protocolos.length, trocar, "plano-tab")}
-                className={`font-display min-h-12 touch-manipulation rounded-full border text-[1.3rem] leading-none transition-colors ${k === i ? TONS[k].aba : "border-vinho/15 text-vinho/70"}`}
+                className={`font-display min-h-12 touch-manipulation rounded-full border text-[1.3rem] leading-none transition-colors ${k === i ? "border-caramelo bg-caramelo text-marfim" : "border-vinho/15 text-vinho/70"}`}
               >
                 {p.idade}
               </button>
             ))}
           </div>
 
-          <div className="mt-3 grid lg:mt-0 lg:grid-cols-3 lg:gap-5">
+          <div className="mt-3 grid lg:mt-0 lg:grid-cols-3 lg:grid-rows-[auto_1fr_auto] lg:gap-x-5">
             {protocolos.map((p, k) => (
               <article
                 key={p.idade}
                 id={`plano-${k}`}
                 aria-labelledby={`plano-titulo-${k}`}
-                className={`col-start-1 row-start-1 min-w-0 flex-col overflow-hidden rounded-3xl border border-vinho/10 bg-white shadow-[0_24px_50px_-34px_rgba(88,39,44,0.5)] lg:col-auto lg:row-auto lg:flex ${k === i ? "flex" : "hidden"}`}
+                className={`col-start-1 row-start-1 min-w-0 flex flex-col overflow-hidden rounded-3xl border border-vinho/10 bg-white shadow-[0_24px_50px_-34px_rgba(88,39,44,0.5)] lg:visible lg:col-auto lg:row-span-3 lg:row-start-1 lg:grid lg:grid-rows-subgrid ${k === i ? "" : "invisible"}`}
               >
-                <header className={`px-5 py-4 lg:py-[2vh] xl:px-6 ${TONS[k].topo}`}>
+                <header className={`px-5 py-4 lg:py-[2vh] xl:px-6 bg-marfim text-vinho`}>
                   <p className="eyebrow opacity-80">Protocolo</p>
-                  <h3 id={`plano-titulo-${k}`} className={`mt-1 text-[2.8rem] leading-[0.9] lg:text-[clamp(2.4rem,6vh,3.6rem)] ${TONS[k].numero}`}>
+                  <h3 id={`plano-titulo-${k}`} className={`mt-1 text-[2.8rem] leading-[0.9] lg:text-[clamp(2.4rem,6vh,3.6rem)] text-caramelo`}>
                     {p.idade}
                   </h3>
-                  <p className="lead mt-2 text-[0.72rem] leading-snug opacity-95 lg:min-h-[5.6em] lg:text-[0.68rem] xl:text-[0.72rem]">
+                  <p className="lead mt-2 min-h-[6.9em] text-[0.72rem] leading-snug opacity-95 lg:min-h-0 lg:text-[0.68rem] xl:text-[0.72rem]">
                     <span className="sr-only">Objetivo: </span>
                     {p.objetivo}
                   </p>

@@ -8,11 +8,6 @@ export const metadata: Metadata = {
 };
 
 // Aviso escrito com base no checklist de início (06/11/2026) e no que o código do site faz de fato.
-// PENDENTE antes de publicar (a Dra. precisa informar ou aprovar):
-// - razão social da empresa do CNPJ (o formulário trouxe só o número);
-// - quem é o encarregado pelos dados (LGPD, art. 41) ou a confirmação de que o canal é o e-mail abaixo;
-// - por quanto tempo guarda as conversas de WhatsApp de quem não vira paciente;
-// - aprovação do texto pela Dra. (e, se ela quiser, pelo advogado ou pelo CRO).
 const atualizado = "21 de dezembro de 2026";
 
 const secoes: { titulo: string; paragrafos: string[]; lista?: string[] }[] = [

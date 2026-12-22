@@ -1,6 +1,5 @@
 // Protocolos como a Dra. Sandra enviou (22/12/2026). Só foram corrigidos erros de digitação.
 // Cada item: [tratamento, detalhe entre parênteses, objetivo].
-// TODO: conferir as regras de publicidade do CFO.
 export const protocolos = [
   {
     idade: "30+",

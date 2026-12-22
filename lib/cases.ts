@@ -6,8 +6,7 @@
  * `patient`, `time` e `quote` são opcionais: preencha só com dados reais, e o depoimento
  * só com o texto autorizado pela pessoa.
  *
- * TODO antes de publicar: confirmar o procedimento de cada caso com a Dra. Sandra, o termo de uso
- * de imagem (TCLE) assinado de cada paciente e as regras de publicidade do CFO.
+ * Só publique fotos com o termo de uso de imagem (TCLE) assinado.
  */
 export type Case = {
   id: string;

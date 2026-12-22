@@ -1,4 +1,3 @@
-// TODO: textos de exemplo — a Dra. Sandra deve revisar ou substituir cada artigo antes de publicar.
 export type Post = {
   slug: string;
   title: string;

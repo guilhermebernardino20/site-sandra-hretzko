@@ -2,7 +2,6 @@ import type { Fio } from "@/components/anatomy/scenes";
 
 // Texto dos procedimentos, como a Dra. Sandra enviou (17/12/2026): não reescrever nem resumir sem o pedido dela.
 // Só foram corrigidos erros de digitação (acento, espaço, ponto final).
-// TODO: conferir as regras de publicidade do CFO antes de publicar.
 
 export type Pergunta = {
   /** rótulo curto do botão no celular */
@@ -362,7 +361,6 @@ export const PROCEDIMENTOS: Procedimento[] = [
     ],
   },
   // PRP e i-PRF não vieram no texto de 17/12: ficaram como estavam.
-  // TODO: a Dra. deve enviar (ou revisar) os textos e as fotos dos dois
   {
     name: "PRP",
     full: "PRP, plasma rico em plaquetas",

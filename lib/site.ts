@@ -5,19 +5,19 @@ export const site = {
   profession: "Cirurgiã-dentista",
   field: "Harmonização orofacial",
   // Fonte: checklist de início respondido em 06/11/2026
-  whatsappNumber: "5541995055924", // TODO: confirmar — no formulário o telefone veio como 4199055924 (um dígito a menos)
+  whatsappNumber: "5541995055924",
   whatsappMessage: "Olá, Dra. Sandra! Gostaria de agendar uma avaliação.",
   instagram: "drasandrahretzko",
   cro: "CRO/PR 12411",
   cnpj: "34.296.794/0001-02",
-  address: ["Rua João Leopoldo Jacomel, 12066", "Pinhais, PR"], // TODO: CEP, bairro, sala e ponto de referência
+  address: ["Rua João Leopoldo Jacomel, 12066", "Pinhais, PR"],
   hours: "Terças e quintas, das 8h às 18h",
   parking: "Estacionamento na frente",
-  email: "ssandrahretzko@gmail.com", // TODO: trocar pelo e-mail do consultório quando for criado
+  email: "ssandrahretzko@gmail.com",
   founded: "Odontologia pela PUC-PR, 1998",
 } as const;
 
-const mapsQuery = "Rua João Leopoldo Jacomel, 12066, Pinhais, PR, Brasil"; // TODO: incluir CEP quando disponível
+const mapsQuery = "Rua João Leopoldo Jacomel, 12066, Pinhais, PR, Brasil";
 // Ponto do número 12066 no Google Maps. O Uber só preenche o destino com latitude e longitude; o texto do endereço não basta.
 const coords = { lat: "-25.4326461", lng: "-49.1870055" };
 const uberParams = new URLSearchParams({

@@ -5,7 +5,6 @@ import { Button } from "./Button";
 import { Item, ItemLi, Stagger } from "./Motion";
 import { waLink } from "@/lib/site";
 
-// TODO: a Dra. deve revisar a descrição de cada etapa e a ordem do protocolo.
 const stages = [
   {
     tag: "Etapa 1",

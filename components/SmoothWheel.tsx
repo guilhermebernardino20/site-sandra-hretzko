@@ -22,7 +22,6 @@ export function SmoothWheel() {
     let last = 0;
     let raf = 0;
     let waiting = false; // ainda é o mesmo giro que já moveu a página
-    let arrived = 0;
     let target = 0; // para onde a passagem em curso vai
 
     // devolve a rolagem ao navegador (o encaixe nativo volta a valer)
@@ -38,7 +37,6 @@ export function SmoothWheel() {
       target = to;
       if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
         main.scrollTo({ top: to, behavior: "instant" });
-        arrived = performance.now();
         return;
       }
       const from = main.scrollTop;
@@ -51,7 +49,6 @@ export function SmoothWheel() {
         main.scrollTop = from + (to - from) * eased;
         if (t < 1) raf = requestAnimationFrame(tick);
         else {
-          arrived = performance.now();
           release();
         }
       };

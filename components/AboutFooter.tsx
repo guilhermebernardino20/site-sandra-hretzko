@@ -11,7 +11,7 @@ import { Blog } from "./Blog";
 import { Location } from "./Location";
 import { Item, Stagger } from "./Motion";
 import { JozziCredit } from "./JozziCredit";
-import { photos, site, whatsappUrl } from "@/lib/site";
+import { site, whatsappUrl } from "@/lib/site";
 
 export function AboutFooter() {
   return (
