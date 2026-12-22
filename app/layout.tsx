@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Bodoni_Moda, Hanken_Grotesk } from "next/font/google";
 import { Providers } from "@/components/Providers";
+import { EasterEgg } from "@/components/EasterEgg";
 import { CookieNotice } from "@/components/CookieNotice";
 import { DOC_SCROLL_UA } from "@/lib/scroller";
 import { site, siteUrl } from "@/lib/site";
@@ -66,7 +67,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           Pular para o conteúdo
         </a>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-        <Providers>{children}</Providers>
+        <Providers>
+          {children}
+          <EasterEgg />
+        </Providers>
         <CookieNotice />
       </body>
     </html>

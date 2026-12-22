@@ -54,4 +54,5 @@ export const photos = {
   experience: "/images/dra-sandra-experiencia.jpg", // sentada, painel de madeira (Como ser recebida em casa)
   about: "/images/dra-sandra-sobre.jpg", // atendendo uma paciente (Ciência com propósito)
   desk: "/images/dra-sandra-mesa.jpg", // retrato pequeno de autoria no blog
+  mirror: "/images/dra-sandra-espelho.jpg", // olhando pelo espelho (easter egg)
 } as const;
