@@ -41,8 +41,8 @@ export function EasterEgg() {
           className="fixed inset-0 z-[210] cursor-zoom-out overflow-hidden bg-vinho"
         >
           {/* aproximação leve e lenta */}
-          <m.div initial={{ scale: 1 }} animate={{ scale: 1.12 }} transition={{ duration: 3, ease: "easeOut" }} className="absolute inset-0 origin-[57%_35%]">
-            <Image src={photos.mirror} alt="Dra. Sandra Hretzko olhando para você" fill sizes="100vw" quality={75} className="object-cover object-[57%_30%]" />
+          <m.div initial={{ scale: 1 }} animate={{ scale: 1.12 }} transition={{ duration: 3, ease: "easeOut" }} className="absolute inset-0 origin-[67%_42%]">
+            <Image src={photos.extra} alt="Dra. Sandra Hretzko de perfil" fill sizes="100vw" quality={75} className="object-cover object-[75%_35%]" />
           </m.div>
           <button type="button" onClick={close} aria-label="Fechar" className="absolute top-4 right-4 flex size-11 items-center justify-center rounded-full bg-white/90 text-vinho transition-colors hover:bg-vinho hover:text-marfim">
             <X size={18} strokeWidth={1.5} />
