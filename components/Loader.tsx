@@ -3,7 +3,6 @@
 import { useReducedMotion } from "framer-motion";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { LOGO_CENTER_X, LOGO_VIEWBOX, PART_VIEWBOX, logoLeft, logoRight, logoSymbol, type Glyph } from "@/lib/logo";
-import { tween } from "@/lib/tween";
 
 const MIN_MS = 3600; // tempo mínimo, para a animação respirar
 const MAX_MS = 7000; // nunca prende o visitante, mesmo com rede lenta
@@ -78,17 +77,13 @@ function Pieces({ parts, vb, spread }: { parts: Part[]; vb: string; spread: bool
  * Tela de carregamento da home. O símbolo dos dois S se desenha no centro e,
  * dele, as palavras SANDRA e HRETZKO se abrem para os lados. Ao terminar,
  * o logotipo voa até a navbar e o fundo se dissolve no do site. Aparece em toda visita: mínimo 3,6 s, máximo 7 s;
- * o progresso acompanha as fontes e a página de verdade.
+ * a saída espera as fontes e a página de verdade.
  *
- * Desempenho: o movimento é todo CSS (compositor). O JavaScript só atualiza o número,
- * a barra de progresso e decide a hora de sair.
+ * Desempenho: o movimento é todo CSS (compositor). O JavaScript só decide a hora de sair.
  */
 export function Loader() {
   const reduce = useReducedMotion();
   const [phase, setPhase] = useState<"loading" | "exit" | "done">("loading");
-  const progress = useRef(0);
-  const bar = useRef<HTMLDivElement>(null);
-  const counter = useRef<HTMLSpanElement>(null);
   const root = useRef<HTMLDivElement>(null);
   const logo = useRef<HTMLDivElement>(null);
 
@@ -109,7 +104,7 @@ export function Loader() {
     };
   }, []);
 
-  // computador e tablet: o progresso acompanha as fontes e a página
+  // computador e tablet: espera as fontes e a página
   useEffect(() => {
     if (window.matchMedia(MOBILE).matches) return;
     const timers: ReturnType<typeof setTimeout>[] = [];
@@ -121,22 +116,12 @@ export function Loader() {
     });
     const cap = new Promise<void>((r) => timers.push(setTimeout(r, MAX_MS)));
 
-    const show = (v: number) => {
-      progress.current = v;
-      if (bar.current) bar.current.style.transform = `scaleX(${v / 100})`;
-      if (counter.current) counter.current.textContent = String(Math.round(v)).padStart(2, "0");
-    };
-    // sobe até 92% sozinho; o resto só chega quando tudo estiver pronto
-    let stop = tween(progress.current, 92, reduce ? 500 : 2900, show);
     let alive = true;
     Promise.race([Promise.all([minWait, fonts, loaded]), cap]).then(() => {
-      if (!alive) return;
-      stop();
-      stop = tween(progress.current, 100, 500, show, () => setPhase("exit"));
+      if (alive) timers.push(setTimeout(() => setPhase("exit"), 500));
     });
     return () => {
       alive = false;
-      stop();
       timers.forEach(clearTimeout);
     };
   }, [reduce]);
@@ -206,16 +191,6 @@ export function Loader() {
               <Pieces parts={[p]} vb={PART_VIEWBOX[p]} spread={false} />
             </div>
           ))}
-        </div>
-
-        {/* Progresso discreto: filete curto e número */}
-        <div aria-hidden className="ld-meter mt-[7vh] flex flex-col items-center gap-3">
-          <div className="h-px w-[min(44vw,12rem)] bg-vinho/15">
-            <div ref={bar} className="h-full origin-left bg-vinho will-change-transform [transform:scaleX(0)]" />
-          </div>
-          <span className="font-display text-[0.95rem] leading-none tracking-[0.25em] tabular-nums opacity-80">
-            <span ref={counter}>00</span>
-          </span>
         </div>
       </div>
     </div>
