@@ -81,6 +81,7 @@ export function SmoothWheel() {
     };
 
     const onWheel = (e: WheelEvent) => {
+      if (window.matchMedia("(max-width: 767px)").matches) return;
       if (e.ctrlKey || e.shiftKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
       const now = performance.now();
       const gap = now - last;

@@ -190,7 +190,7 @@ export function Procedures() {
                       <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-vinho/60 via-transparent to-transparent" />
                       <span aria-hidden className="fat absolute bottom-3 left-4 text-5xl leading-none text-marfim/90">{num(k)}</span>
                     </div>
-                    <div className={`min-w-0 flex-1 lg:grid lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center lg:gap-x-6 ${k === 0 && !show3d ? "lg:grid-rows-[auto_auto_1fr]" : "lg:grid-rows-[auto_1fr]"}`}>
+                    <div className={`min-w-0 flex-1 max-md:flex max-md:flex-col lg:grid lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center lg:gap-x-6 ${k === 0 && !show3d ? "lg:grid-rows-[auto_auto_1fr]" : "lg:grid-rows-[auto_1fr]"}`}>
                     <div className="flex items-center gap-3 lg:contents">
                       <div className="relative size-12 shrink-0 overflow-hidden rounded-full border border-caramelo/30 md:hidden">
                         <Image src={p.photo[0]} alt="" fill sizes="(max-width: 767px) 128px, 1px" style={{ objectPosition: p.photo[1] }} className="object-cover" />
@@ -216,7 +216,7 @@ export function Procedures() {
                       </div>
                     )}
 
-                    <div className="mt-2 lg:col-span-2 lg:mt-[1.6vh] lg:flex lg:flex-col lg:self-stretch">
+                    <div className="mt-2 max-md:order-last lg:col-span-2 lg:mt-[1.6vh] lg:flex lg:flex-col lg:self-stretch">
                       {/* celular e tablet: botões curtos; computador: as perguntas por extenso */}
                       <div role="group" aria-label="Perguntas sobre o procedimento" className="hidden grid-cols-3 gap-1.5 md:grid lg:grid-cols-6">
                         {p.perguntas.map((x, j) => (
