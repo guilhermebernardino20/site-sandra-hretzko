@@ -289,3 +289,10 @@ main blockquote, main blockquote p { text-align: left; }
     }
   }
 }
+
+/* Celular: rolagem livre. Há seções mais altas que a tela (procedimentos, protocolos), e o "encaixe"
+   por seção fazia a página pular para a próxima no meio da leitura. */
+@media (max-width: 767px) {
+  #conteudo,
+  html.doc-scroll:has(#conteudo > section) { scroll-snap-type: none; }
+}
