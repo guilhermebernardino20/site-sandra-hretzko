@@ -184,6 +184,7 @@ main footer p {
 @keyframes ld-out { to { opacity: 0; visibility: hidden; } }
 @media (max-width: 767px) {
   .ld-root { animation: ld-out 0.4s ease-out 1.15s forwards; }
+  .ld-glow { display: none; }
 }
 @media (max-width: 767px) and (prefers-reduced-motion: no-preference) {
   .ld-letter { animation-duration: 0.65s, 0.5s; animation-delay: calc(var(--d, 1s) * 0.22), calc(var(--d2, 1.2s) * 0.22); }

@@ -184,10 +184,10 @@ export function Loader() {
           <span aria-hidden className="ld-shine" />
         </div>
 
-        {/* Celular: empilhado, para as letras continuarem grandes */}
-        <div className="flex flex-col items-center gap-[3.5vh] sm:hidden" role="img" aria-label="Sandra Hretzko">
+        {/* Celular: empilhado, pequeno e com bastante respiro */}
+        <div className="flex flex-col items-center gap-5 sm:hidden" role="img" aria-label="Sandra Hretzko">
           {(["left", "symbol", "right"] as const).map((p) => (
-            <div key={p} className={`relative ${p === "symbol" ? "w-[26vw]" : "w-[62vw]"}`} style={aspect(PART_VIEWBOX[p])}>
+            <div key={p} className={`relative ${p === "symbol" ? "w-[13vw]" : "w-[38vw]"}`} style={aspect(PART_VIEWBOX[p])}>
               <Pieces parts={[p]} vb={PART_VIEWBOX[p]} spread={false} />
             </div>
           ))}
