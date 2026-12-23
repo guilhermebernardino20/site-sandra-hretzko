@@ -45,6 +45,7 @@ export function Procedures() {
   const [fio, setFio] = useState<Fio>("tracao");
   const [dragged, setDragged] = useState(false);
   const [pergunta, setPergunta] = useState(0); // uma pergunta por vez, a mesma ao trocar de procedimento
+  const [abertas, setAbertas] = useState<number[]>([0]); // celular: perguntas abertas
   const tabs = useRef<HTMLDivElement>(null);
   const swipe = useRef<{ x: number; y: number } | null>(null);
   const show3d = enabled && !failed;
@@ -80,7 +81,11 @@ export function Procedures() {
   const escolherFio = (id: Fio) => {
     setFio(id);
     const abre = RESPOSTAS_FIO[id]?.abre;
-    if (abre) setPergunta(procedures[0].perguntas.findIndex((x) => x.curto === abre));
+    if (abre) {
+      const j = procedures[0].perguntas.findIndex((x) => x.curto === abre);
+      setPergunta(j);
+      setAbertas((v) => (v.includes(j) ? v : [...v, j]));
+    }
   };
 
   const legenda = i === 0 && on3d ? FIOS.find((f) => f.id === fio)!.legenda : SCENES[i].legenda;
@@ -142,11 +147,11 @@ export function Procedures() {
               data-anatomia={on3d || undefined}
               data-tres={show3d || undefined}
               data-alto={(capable && !failed) || undefined}
-              className="group/card relative grid touch-pan-y overflow-hidden rounded-sm border border-vinho/10 bg-marfim p-3.5 text-vinho [--bh:clamp(6.5rem,15vh,9.5rem)] data-[alto]:[--bh:clamp(13.5rem,calc(100dvh-39rem),22rem)] max-[374px]:data-[alto]:[--bh:clamp(8.75rem,calc(100dvh-39rem),22rem)] [@media(max-height:700px)]:data-[alto]:[--bh:11rem] md:p-6 md:max-lg:data-[tres]:min-h-[min(31rem,50vh)] lg:overflow-visible lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0 lg:[--stage:clamp(11rem,calc(100dvh-41.25rem),28rem)]"
+              className="group/card relative grid touch-pan-y overflow-hidden rounded-sm border border-vinho/10 bg-marfim p-3.5 text-vinho max-md:rounded-xl max-md:border-0 max-md:bg-transparent max-md:p-0 [--bh:clamp(6.5rem,15vh,9.5rem)] data-[alto]:[--bh:clamp(13.5rem,calc(100dvh-39rem),22rem)] max-[374px]:data-[alto]:[--bh:clamp(8.75rem,calc(100dvh-39rem),22rem)] [@media(max-height:700px)]:data-[alto]:[--bh:11rem] md:p-6 md:max-lg:data-[tres]:min-h-[min(31rem,50vh)] lg:overflow-visible lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0 lg:[--stage:clamp(11rem,calc(100dvh-41.25rem),28rem)]"
             >
               {/* celular: a ilustração anatômica em quadro fixo (renderizado do próprio modelo 3D), sem o custo do WebGL
                   nem gesto disputando a rolagem; só o quadro do procedimento aberto é baixado */}
-              <div className="relative col-start-1 row-start-1 -mx-3.5 -mt-3.5 mb-3.5 h-[var(--bh)] overflow-hidden border-b border-vinho/10 bg-[radial-gradient(120%_75%_at_50%_40%,#ffffff_0%,rgb(244_241_238/0.85)_55%,rgb(218_212_201/0.55)_100%)] short:hidden md:hidden">
+              <div className="relative col-start-1 row-start-1 -mx-3.5 -mt-3.5 mb-3.5 h-[var(--bh)] overflow-hidden max-md:mx-0 max-md:mt-0 max-md:rounded-xl max-md:border border-b border-vinho/10 bg-[radial-gradient(120%_75%_at_50%_40%,#ffffff_0%,rgb(244_241_238/0.85)_55%,rgb(218_212_201/0.55)_100%)] short:hidden md:hidden">
                 <Image
                   key={i}
                   src={`/anatomia/${String(i + 1).padStart(2, "0")}.webp`}
@@ -239,14 +244,24 @@ export function Procedures() {
                         ))}
                       </div>
                       {/* a resposta num quadro próprio, com a pergunta por extenso em cima */}
-                      <div className="mt-2.5 grid min-w-0 content-start gap-6 md:gap-0 border-t border-caramelo/30 pt-3 md:rounded-xl md:border md:bg-white md:p-3.5 lg:flex-1 lg:mt-2 lg:px-5 lg:py-[1.4vh]">
+                      <div className="mt-2.5 grid min-w-0 content-start border-t border-caramelo/30 md:pt-3 md:rounded-xl md:border md:bg-white md:p-3.5 lg:flex-1 lg:mt-2 lg:px-5 lg:py-[1.4vh]">
                         {p.perguntas.map((geral, j) => {
                           const doTipo = k === 0 ? RESPOSTAS_FIO[fio]?.respostas[geral.curto] : undefined;
                           const x = doTipo ? { ...geral, texto: undefined, lista: undefined, ...doTipo } : geral;
                           return (
-                          <div key={x.pergunta} id={`proc-resposta-${k}-${j}`} className={`md:col-start-1 md:row-start-1 ${q === j ? "" : "md:invisible"}`}>
-                            <p className="fat-sm mb-2 border-b border-caramelo/20 pb-2 text-[0.86rem] leading-snug text-caramelo lg:text-[0.88rem]">{x.pergunta}</p>
-                            <div className="space-y-2 text-[0.82rem] leading-relaxed text-vinho lg:text-[0.82rem] lg:leading-[1.6]">
+                          <div key={x.pergunta} id={`proc-resposta-${k}-${j}`} className={`max-md:border-b max-md:border-caramelo/20 md:col-start-1 md:row-start-1 ${q === j ? "" : "md:invisible"}`}>
+                            <button
+                              type="button"
+                              aria-expanded={abertas.includes(j)}
+                              tabIndex={on ? 0 : -1}
+                              onClick={() => setAbertas((v) => (v.includes(j) ? v.filter((n) => n !== j) : [...v, j]))}
+                              className="fat-sm flex min-h-14 w-full items-center justify-between gap-4 py-3 text-left text-[0.86rem] leading-snug text-vinho md:hidden"
+                            >
+                              <span>{x.pergunta}</span>
+                              <span aria-hidden className={`shrink-0 text-xl font-light text-caramelo transition-transform duration-300 ${abertas.includes(j) ? "rotate-45" : ""}`}>+</span>
+                            </button>
+                            <p className="fat-sm mb-2 border-b border-caramelo/20 pb-2 max-md:hidden text-[0.86rem] leading-snug text-caramelo lg:text-[0.88rem]">{x.pergunta}</p>
+                            <div className={`${abertas.includes(j) ? "max-md:pb-5" : "max-md:hidden"} space-y-2 text-[0.82rem] leading-relaxed text-vinho lg:text-[0.82rem] lg:leading-[1.6]`}>
                               {doTipo && <p className="eyebrow !text-[0.6rem] text-caramelo">{RESPOSTAS_FIO[fio]!.nome}</p>}
                               {x.texto?.map((t) => <p key={t}>{t}</p>)}
                               {x.etapas?.map((e) => (
