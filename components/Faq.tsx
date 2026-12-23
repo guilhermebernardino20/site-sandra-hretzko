@@ -47,7 +47,7 @@ export function Faq() {
       <Stagger className="grid gap-[3vh] md:grid-cols-12 md:gap-14">
         <Item className="md:col-span-5">
           <p className="eyebrow kicker mb-[1.5vh] text-caramelo">Dúvidas frequentes</p>
-          <h2 className="text-[clamp(2.1rem,min(9.6vw,7.4vh),5.4rem)] md:text-[clamp(2.1rem,min(3.7vw,6.6vh),4.4rem)] leading-[0.98] tracking-tighter uppercase">
+          <h2 className="text-[clamp(2.1rem,min(9.6vw,7.4vh),5.4rem)] md:text-[clamp(2.1rem,min(3.7vw,6.6vh),4.4rem)] leading-[1.18] tracking-tighter uppercase">
             O que mais <span className="text-caramelo">perguntam.</span>
           </h2>
           <div className="mt-[3vh] hidden md:block">

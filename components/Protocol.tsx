@@ -68,15 +68,12 @@ export function Protocol() {
           ))}
         </ol>
 
-        <Item className="mt-[2vh] flex flex-wrap items-center gap-x-8 gap-y-3 md:mt-[3vh]">
-          <span className="hidden md:block">
+        <Item className="hidden md:mt-[3vh] md:block">
+          <span>
             <Button href={waLink("Olá, Dra. Sandra! Gostaria de saber mais sobre o Protocolo Sandra.")} variant="brown">
               Conhecer o protocolo
             </Button>
           </span>
-          <a href="#protocolos" className="eyebrow inline-flex min-h-11 items-center border-b border-caramelo text-vinho transition-colors hover:text-caramelo">
-            Protocolos 30+, 40+ e 50+
-          </a>
         </Item>
       </Stagger>
     </Section>
