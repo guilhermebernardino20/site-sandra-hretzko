@@ -10,7 +10,8 @@ export function useActiveSection(ids: string[]) {
     const root = scrollRoot("conteudo");
     const io = new IntersectionObserver(
       (entries) => entries.forEach((e) => e.isIntersecting && setActive(e.target.id)),
-      { root, threshold: 0.55 },
+      // vale a seção que passa sob o cabeçalho: funciona também com seções bem mais altas que a tela
+      { root, rootMargin: "-5% 0px -94% 0px" },
     );
     ids.forEach((id) => {
       const el = document.getElementById(id);

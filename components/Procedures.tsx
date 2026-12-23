@@ -91,7 +91,7 @@ export function Procedures() {
         <Item className="flex flex-col justify-between gap-3 md:flex-row md:items-end">
           <div>
             <p className="eyebrow kicker mb-[1.5vh] text-oliva">Procedimentos</p>
-            <h2 className="text-[clamp(1.1rem,min(5.2vw,2.8vh),2.2rem)] md:text-[clamp(1.7rem,min(3.3vw,4.2vh),2.6rem)] lg:text-[clamp(1.5rem,min(2.3vw,4.2vh),2.3rem)] leading-[1.08] uppercase">
+            <h2 className="text-[clamp(1rem,4.4vw,1.25rem)] md:text-[clamp(1.7rem,min(3.3vw,4.2vh),2.6rem)] lg:text-[clamp(1.5rem,min(2.3vw,4.2vh),2.3rem)] leading-[1.08] uppercase">
               A indicação é sempre individualizada. <span className="block text-caramelo">Depende de uma avaliação facial criteriosa.</span>
             </h2>
           </div>
@@ -142,7 +142,7 @@ export function Procedures() {
               data-anatomia={on3d || undefined}
               data-tres={show3d || undefined}
               data-alto={(capable && !failed) || undefined}
-              className="group/card relative grid touch-pan-y overflow-hidden rounded-sm border border-vinho/10 bg-marfim p-3.5 text-vinho [--bh:clamp(6.5rem,15vh,9.5rem)] data-[alto]:[--bh:clamp(10rem,calc(100dvh-39rem),22rem)] max-[374px]:data-[alto]:[--bh:clamp(8.75rem,calc(100dvh-39rem),22rem)] [@media(max-height:700px)]:data-[alto]:[--bh:7rem] md:p-6 md:max-lg:data-[tres]:min-h-[min(31rem,50vh)] lg:overflow-visible lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0 lg:[--stage:clamp(11rem,calc(100dvh-41.25rem),28rem)]"
+              className="group/card relative grid touch-pan-y overflow-hidden rounded-sm border border-vinho/10 bg-marfim p-3.5 text-vinho [--bh:clamp(6.5rem,15vh,9.5rem)] data-[alto]:[--bh:clamp(13.5rem,calc(100dvh-39rem),22rem)] max-[374px]:data-[alto]:[--bh:clamp(8.75rem,calc(100dvh-39rem),22rem)] [@media(max-height:700px)]:data-[alto]:[--bh:11rem] md:p-6 md:max-lg:data-[tres]:min-h-[min(31rem,50vh)] lg:overflow-visible lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0 lg:[--stage:clamp(11rem,calc(100dvh-41.25rem),28rem)]"
             >
               {/* celular: a ilustração anatômica em quadro fixo (renderizado do próprio modelo 3D), sem o custo do WebGL
                   nem gesto disputando a rolagem; só o quadro do procedimento aberto é baixado */}
@@ -181,7 +181,7 @@ export function Procedures() {
                     id={`proc-panel-${k}`}
                     aria-labelledby={`proc-tab-${k}`}
                     aria-hidden={!on}
-                    className={`col-start-1 row-start-2 transition-[opacity,transform,visibility] duration-500 short:row-start-1 md:row-start-1 lg:flex lg:flex-col lg:pt-[calc(var(--stage)+1.1rem)] ${on ? "visible translate-y-0 opacity-100" : "invisible translate-y-3 opacity-0"}`}
+                    className={`col-start-1 row-start-2 transition-[opacity,transform,visibility] duration-500 short:row-start-1 md:row-start-1 lg:flex lg:flex-col lg:pt-[calc(var(--stage)+1.1rem)] ${on ? "visible translate-y-0 opacity-100" : "max-md:hidden invisible translate-y-3 opacity-0"}`}
                   >
                     <div className="flex gap-4 lg:flex-1">
                     {/* foto do procedimento (tablet) */}
@@ -192,7 +192,7 @@ export function Procedures() {
                     </div>
                     <div className={`min-w-0 flex-1 lg:grid lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center lg:gap-x-6 ${k === 0 && !show3d ? "lg:grid-rows-[auto_auto_1fr]" : "lg:grid-rows-[auto_1fr]"}`}>
                     <div className="flex items-center gap-3 lg:contents">
-                      <div className="relative size-16 shrink-0 overflow-hidden rounded-full border border-caramelo/30 md:hidden">
+                      <div className="relative size-12 shrink-0 overflow-hidden rounded-full border border-caramelo/30 md:hidden">
                         <Image src={p.photo[0]} alt="" fill sizes="(max-width: 767px) 128px, 1px" style={{ objectPosition: p.photo[1] }} className="object-cover" />
                       </div>
                       <h3 className="lg:flex lg:min-h-[2.4em] lg:items-center text-[0.95rem] leading-[1.15] tracking-tight lg:text-[1.2rem] xl:text-[1.35rem]">{p.titulo}</h3>
@@ -218,7 +218,7 @@ export function Procedures() {
 
                     <div className="mt-2 lg:col-span-2 lg:mt-[1.6vh] lg:flex lg:flex-col lg:self-stretch">
                       {/* celular e tablet: botões curtos; computador: as perguntas por extenso */}
-                      <div role="group" aria-label="Perguntas sobre o procedimento" className="grid grid-cols-3 gap-1.5 lg:grid-cols-6">
+                      <div role="group" aria-label="Perguntas sobre o procedimento" className="hidden grid-cols-3 gap-1.5 md:grid lg:grid-cols-6">
                         {p.perguntas.map((x, j) => (
                           <button
                             key={x.pergunta}
@@ -227,11 +227,11 @@ export function Procedures() {
                             aria-controls={`proc-resposta-${k}-${j}`}
                             tabIndex={on ? 0 : -1}
                             onClick={() => setPergunta(j)}
-                            className={`fat-sm flex min-h-12 flex-col items-center justify-center gap-1 rounded-lg border px-1 py-1.5 text-center text-[0.66rem] leading-tight transition-colors focus-visible:outline-caramelo lg:min-h-11 lg:py-[0.6vh] ${
+                            className={`fat-sm flex min-h-10 flex-col items-center justify-center gap-1 rounded-full border px-1 py-1 md:min-h-12 md:rounded-lg md:py-1.5 text-center text-[0.66rem] leading-tight transition-colors focus-visible:outline-caramelo lg:min-h-11 lg:py-[0.6vh] ${
                               q === j ? "border-caramelo bg-caramelo text-marfim" : "border-caramelo/30 bg-white text-vinho hover:border-caramelo"
                             }`}
                           >
-                            <span aria-hidden className={`grid size-5 shrink-0 place-items-center rounded-full text-[0.62rem] ${q === j ? "bg-marfim text-caramelo" : "bg-marfim text-caramelo"}`}>
+                            <span aria-hidden className={`hidden size-5 shrink-0 md:grid place-items-center rounded-full text-[0.62rem] ${q === j ? "bg-marfim text-caramelo" : "bg-marfim text-caramelo"}`}>
                               {j + 1}
                             </span>
                             <span>{x.curto}</span>
@@ -239,12 +239,12 @@ export function Procedures() {
                         ))}
                       </div>
                       {/* a resposta num quadro próprio, com a pergunta por extenso em cima */}
-                      <div className="mt-2.5 grid min-w-0 content-start rounded-xl border border-caramelo/30 bg-white p-3.5 lg:flex-1 lg:mt-2 lg:px-5 lg:py-[1.4vh]">
+                      <div className="mt-2.5 grid min-w-0 content-start gap-6 md:gap-0 border-t border-caramelo/30 pt-3 md:rounded-xl md:border md:bg-white md:p-3.5 lg:flex-1 lg:mt-2 lg:px-5 lg:py-[1.4vh]">
                         {p.perguntas.map((geral, j) => {
                           const doTipo = k === 0 ? RESPOSTAS_FIO[fio]?.respostas[geral.curto] : undefined;
                           const x = doTipo ? { ...geral, texto: undefined, lista: undefined, ...doTipo } : geral;
                           return (
-                          <div key={x.pergunta} id={`proc-resposta-${k}-${j}`} className={`col-start-1 row-start-1 ${q === j ? "" : "invisible"}`}>
+                          <div key={x.pergunta} id={`proc-resposta-${k}-${j}`} className={`md:col-start-1 md:row-start-1 ${q === j ? "" : "md:invisible"}`}>
                             <p className="fat-sm mb-2 border-b border-caramelo/20 pb-2 text-[0.86rem] leading-snug text-caramelo lg:text-[0.88rem]">{x.pergunta}</p>
                             <div className="space-y-2 text-[0.82rem] leading-relaxed text-vinho lg:text-[0.82rem] lg:leading-[1.6]">
                               {doTipo && <p className="eyebrow !text-[0.6rem] text-caramelo">{RESPOSTAS_FIO[fio]!.nome}</p>}
